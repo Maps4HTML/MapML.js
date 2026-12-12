@@ -5224,33 +5224,33 @@
       "results": {
         "MapML-MapLibre": {
           "passed": 22,
-          "failed": 0,
+          "failed": 1,
           "flaky": 0,
           "skipped": 1,
-          "build": "cross-port-tests@df97311",
-          "date": "2026-12-09"
+          "build": "cross-port-tests@dba34ad",
+          "date": "2026-12-12"
         },
         "MapML.js": {
           "passed": 5,
           "failed": 0,
           "flaky": 0,
-          "skipped": 18,
-          "build": "cross-port-tests@62e011a",
-          "date": "2026-12-09"
+          "skipped": 19,
+          "build": "cross-port-tests@4e87520",
+          "date": "2026-12-12"
         },
         "MapML-OpenLayers": {
           "passed": 5,
           "failed": 0,
           "flaky": 0,
-          "skipped": 18,
-          "build": "cross-port-tests@031ac52",
-          "date": "2026-12-09"
+          "skipped": 19,
+          "build": "cross-port-tests@108fe22",
+          "date": "2026-12-12"
         },
         "gcds-ext-map": {
           "passed": 5,
           "failed": 0,
           "flaky": 0,
-          "skipped": 18,
+          "skipped": 19,
           "build": "cross-port-tests@d8eb3bc",
           "date": "2026-12-12"
         }

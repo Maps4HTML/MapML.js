@@ -1984,6 +1984,12 @@ from MapML zoom 13 in OSMTILE), the zoom there is the flat map's, and the
 two meet across a fade below it, where a pan can leave the zoom between
 levels until it settles on the nearest one. Switching view keeps the zoom.
 
+On a globe the `scale-control` (see "Scale bar") is measured across the
+100 px centred on the map, at half its height, not from its left edge:
+there the globe's surface is foreshortened towards its limb, or isn't the
+globe at all, but the sky beside it (at zoom 5 over Canada a wide map's
+left edge read `1 m`). Rounding, units and `aria-label` are unchanged.
+
 The `view-control` (opt-in) is one button that switches to the next camera in
 the cycle `map` → `globe` → `perspective` → `map`, skipping `globe` outside
 OSMTILE. It is named with the locale's `btnView`, the current camera and the
@@ -2001,7 +2007,7 @@ bounds at its width and height, not the pixel clicked on the screen.
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MapML.js         | no capability (ignores `view`, `pitch`, `bearing` and the tokens)                                                                                                                                                                                                             |
 | MapML-OpenLayers | no capability (likewise)                                                                                                                                                                                                                                                      |
-| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/viewAttribute` commits (the first added the `view-control` and `compass-control` testids; the second made a globe's zoom its size, which a pan used to change, and kept wheel zooms on whole levels in one move, at the minimum too) |
+| MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/viewAttribute` commits (the first added the `view-control` and `compass-control` testids; the second made a globe's zoom its size, which a pan used to change, and kept wheel zooms on whole levels in one move, at the minimum too) and its `cross-port: contract — a globe's scale bar is measured at its centre` commit (measured from the map's left edge, beside a wide map's globe, it read 1 m, millions of px long) |
 
 ## Fitting the map to a box: `zoomToExtent`
 

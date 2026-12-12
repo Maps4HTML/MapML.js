@@ -598,5 +598,21 @@ test.describe('zoom levels', () => {
       expect((await view(page)).zoom).toBe(0);
       expect(Math.abs((await globeDiameter(page)) - before)).toBeLessThanOrEqual(2);
     });
+
+    // On a globe the scale bar is measured across the 100 px centred on the
+    // map (docs/CONTRACT.md, "View modes"). At zoom 1 this globe is about
+    // 163 px across, so the map's left edge is off it: measured there, the
+    // bar read 1 m and was millions of px long.
+    test('the scale bar is measured at the centre of the globe', async ({
+      page
+    }) => {
+      const control = viewer(page).getByTestId('scale-control');
+      await zoomTo(page, 30, -100, 1);
+      await expect(control).toHaveText(/^5000\s*km$/);
+      expect((await control.boundingBox()).width).toBeLessThanOrEqual(100);
+      await zoomTo(page, 62, -100, 2);
+      await expect(control).toHaveText(/^3000\s*km$/);
+      expect((await control.boundingBox()).width).toBeLessThanOrEqual(100);
+    });
   });
 });
