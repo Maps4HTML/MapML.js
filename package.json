@@ -47,7 +47,7 @@
     "@playwright/test": "^1.61.1",
     "@types/css-tree": "^2.3.11",
     "@types/node": "^26.0.1",
-    "mapml-extension": "git+https://github.com/prushforth/mapml-extension.git#6f2b51f582112fa3786f10f4057e3f7613a512cf",
+    "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension.git#3b838e8809ae77cdfc551f7b7f80ac134a0ddb4f",
     "playwright": "^1.61.1",
     "typescript": "^5.5.0",
     "vite": "^8.1.5",
