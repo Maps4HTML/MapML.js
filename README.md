@@ -241,3 +241,11 @@ selectors to the `data-testid` contract.
 This started as `cross-port-test/` on the `cross-port-tests` branch of
 MapML-OpenLayers (history carried over with `git subtree split`), where it ran
 upstream's suite against the OpenLayers port through Vite.
+
+## License
+
+All Reports in this Repository are licensed by Contributors under the
+[W3C Software and Document License](https://www.w3.org/copyright/software-license-2023/).
+Contributions to Specifications are made under the
+[W3C CLA](https://www.w3.org/community/about/agreements/cla/).
+See [LICENSE.md](LICENSE.md).

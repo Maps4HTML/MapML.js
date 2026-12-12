@@ -1,6 +1,7 @@
 {
   "name": "mapml-test",
   "version": "0.0.0",
+  "license": "W3C",
   "private": true,
   "description": "MapML.js's e2e suite, run against any MapML.js-derived implementation (MapML.js, MapML-OpenLayers, MapML-MapLibre)",
   "type": "module",
