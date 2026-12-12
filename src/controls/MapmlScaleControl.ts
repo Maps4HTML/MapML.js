@@ -31,6 +31,12 @@ import type { Locale } from '../i18n/locale';
  * height, where MapLibre measures `maxWidth` px centred on the map. In
  * a conic CRS the scale varies across the view, so in CBMTILE at zoom 0
  * MapLibre's ruler read 3000 km where MapML.js's reads 2000 km.
+ *
+ * On a globe the ruler is measured centred, as MapLibre does (contract
+ * "View modes"): the left edge is near the globe's limb, where the
+ * surface is foreshortened (zoom 5 over Canada read 2000 km), or off the
+ * globe, where both points fall on the horizon and the ruler read `1 m`,
+ * millions of pixels long.
  */
 /** Leaflet's `CRS.Earth.R`, which every MapML.js CRS uses for `map.distance`. */
 const EARTH_RADIUS = 6371000;
@@ -53,9 +59,13 @@ export class MapmlScaleControl extends maplibregl.ScaleControl {
     if (!map || !container) return;
     const maxWidth = this.options.maxWidth ?? 100;
     const y = map.getContainer().clientHeight / 2;
+    const x =
+      map.getProjection()?.type === 'globe'
+        ? (map.getContainer().clientWidth - maxWidth) / 2
+        : 0;
     const maxMeters = leafletDistance(
-      map.unproject([0, y]),
-      map.unproject([maxWidth, y])
+      map.unproject([x, y]),
+      map.unproject([x + maxWidth, y])
     );
     if (!maxMeters) return;
     if (this.options.unit === 'imperial') {
@@ -78,6 +88,7 @@ export class MapmlScaleControl extends maplibregl.ScaleControl {
   #output: HTMLOutputElement | undefined;
   #canvasFocusHandler: (() => void) | undefined;
   #moveHandler: (() => void) | undefined;
+  #projectionHandler: (() => void) | undefined;
   #mapForCleanup: MapLibreMap | undefined;
 
   override onAdd(map: MapLibreMap): HTMLElement {
@@ -112,6 +123,13 @@ export class MapmlScaleControl extends maplibregl.ScaleControl {
     // fire those on ScaleControl itself, so we take `move` instead).
     this.#moveHandler = (): void => this.#refresh();
     map.on('move', this.#moveHandler);
+    // Switching to or from the globe changes where the ruler is measured,
+    // and needn't move the camera.
+    this.#projectionHandler = (): void => {
+      this._onMove();
+      this.#refresh();
+    };
+    map.on('projectiontransition', this.#projectionHandler);
 
     // Re-announce on canvas focus (matches MapML.js which listens on
     // `map._container` focus). Screen-reader users hear the current
@@ -126,11 +144,13 @@ export class MapmlScaleControl extends maplibregl.ScaleControl {
     const map = this.#mapForCleanup;
     if (map) {
       if (this.#moveHandler) map.off('move', this.#moveHandler);
+      if (this.#projectionHandler) map.off('projectiontransition', this.#projectionHandler);
       if (this.#canvasFocusHandler) {
         map.getCanvas().removeEventListener('focus', this.#canvasFocusHandler);
       }
     }
     this.#moveHandler = undefined;
+    this.#projectionHandler = undefined;
     this.#canvasFocusHandler = undefined;
     this.#output?.remove();
     this.#output = undefined;
