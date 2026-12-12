@@ -22,7 +22,7 @@
   "devDependencies": {
     "@playwright/test": "^1.64.1",
     "express": "^4.21.2",
-    "mapml-extension": "git+https://github.com/prushforth/mapml-extension.git#6f2b51f582112fa3786f10f4057e3f7613a512cf",
+    "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension.git#3b838e8809ae77cdfc551f7b7f80ac134a0ddb4f",
     "playwright": "^1.64.1",
     "proj4": "^2.23.0"
   }
