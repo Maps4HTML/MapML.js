@@ -1,17 +1,20 @@
 // The MapML.js-derived implementations this suite can test. The three in this
-// repository (`dir`, under packages/) share its npm workspace; an external one
-// (`dirs`, e.g. gcds-ext-map) is a sibling checkout, by default next to this
-// repository. scripts/run.mjs builds each with `build`, then copies `include`
-// from its `dist` into `dist/<name>/` here.
+// repository (`dir`, under packages/) share its npm workspace; scripts/run.mjs
+// builds each with `build`, and the suite tests its release folder, dist/
+// mapml-<release>/ at the root of the repository (scripts/dist.mjs assembles
+// it). An external one (`dirs`, e.g. gcds-ext-map) is a sibling checkout, by
+// default next to this repository: run.mjs copies `include` from its `dist`
+// into test/dist/<name>/.
 //
-// Every build must expose `mapml.js` at the root of `dist/<name>/`, because
-// that is what the upstream fixtures load. The three in this repository build
-// one; for another (gcds-ext-map) run.mjs writes a shim that imports `entry`. When an implementation's viewer
-// element isn't `<mapml-viewer>` (`viewerTag`), the shim also defines
-// `<mapml-viewer>` as a subclass of it, so the fixtures and specs run as they
-// are.
-import { existsSync, readdirSync, statSync } from 'node:fs';
+// Every build must expose `mapml.js` at the root of the folder the suite
+// serves, because that is what the upstream fixtures load. The three in this
+// repository build one; for another, run.mjs writes a shim that imports
+// `entry`. When an implementation's viewer element isn't `<mapml-viewer>`
+// (`viewerTag`), the shim also defines `<mapml-viewer>` as a subclass of it,
+// so the fixtures and specs run as they are.
+import { existsSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { releaseDir } from '../scripts/dist.mjs';
 
 // The MapML.js repository, whose test/ folder this is.
 export const REPO_ROOT = resolve(import.meta.dirname, '..');
@@ -48,10 +51,10 @@ export const IMPLEMENTATIONS = [
     name: 'MapML.js',
     aliases: ['leaflet', 'mapmljs'],
     dir: 'packages/mapml-leaflet',
+    release: 'leaflet',
     // `grunt default` minus its `format` step, which rewrites the sources.
     build: ['npm', 'run', 'build'],
     dist: 'dist',
-    include: null, // everything: mapml.css, images/ and pmtilesRules.js too
     entry: 'mapml.js',
     // Its `experiments` target (scripts/experiments.mjs): `build` builds and
     // copies into the experiments checkout's dist/MapML-Leaflet/dist, `copy`
@@ -76,9 +79,9 @@ export const IMPLEMENTATIONS = [
     name: 'MapML-OpenLayers',
     aliases: ['openlayers', 'ol'],
     dir: 'packages/mapml-openlayers',
+    release: 'openlayers',
     build: ['npm', 'run', 'build'],
     dist: 'dist',
-    include: ['mapml.js', 'mapml.js.map'],
     entry: 'mapml.js',
     experiments: {
       build: ['npm', 'run', 'experiments'],
@@ -98,11 +101,9 @@ export const IMPLEMENTATIONS = [
     name: 'MapML-MapLibre',
     aliases: ['maplibre', 'ml'],
     dir: 'packages/mapml-maplibre',
+    release: 'maplibre',
     build: ['npm', 'run', 'build'],
     dist: 'dist',
-    // The runtime only: the bundle plus its hashed worker chunk. The type
-    // declarations (*.d.ts, controls/, core/, ...) are not needed.
-    include: ['mapml.js', 'mapml.js.map', 'assets'],
     entry: 'mapml.js',
     experiments: {
       build: ['npm', 'run', 'experiments'],
@@ -185,23 +186,37 @@ export function installDir(impl, dir) {
   return impl.dir ? REPO_ROOT : dir;
 }
 
-// The most recently built implementation in dist/, or undefined.
+// The folder the suite serves an implementation from: its release folder,
+// or, for an external one, test/dist/<name>/.
+export function distDir(impl, root) {
+  return impl.release
+    ? releaseDir(impl.release)
+    : resolve(root, 'dist', impl.name);
+}
+
+// What run.mjs records about an implementation's last build (its branch,
+// commit, ...), kept out of the release folders.
+export function buildInfoPath(impl, root) {
+  return join(root, 'reports', `${impl.name}.build-info.json`);
+}
+
+// The most recently built implementation, or undefined.
 export function lastBuilt(root) {
-  const dist = join(root, 'dist');
-  if (!existsSync(dist)) return undefined;
-  return readdirSync(dist)
-    .map((n) => ({ n, f: join(dist, n, 'build-info.json') }))
-    .filter(({ n, f }) => findImpl(n) && existsSync(f))
+  return IMPLEMENTATIONS.map((impl) => ({
+    n: impl.name,
+    f: buildInfoPath(impl, root)
+  }))
+    .filter(({ f }) => existsSync(f))
     .sort((a, b) => statSync(b.f).mtimeMs - statSync(a.f).mtimeMs)[0]?.n;
 }
 
 // Resolve MAPML_IMPL (or the last build, when unset) to a registry entry with
-// its `distDir` inside this repo.
+// its `distDir`.
 export function resolveImpl(name, { root }) {
   const chosen = name || lastBuilt(root);
   if (!chosen) {
     throw new Error(
-      'No implementation selected: set MAPML_IMPL, or build one with `node scripts/run.mjs <name> --build-only`.'
+      'No implementation selected: set MAPML_IMPL, or build one with `node test/scripts/run.mjs <name> --build-only`.'
     );
   }
   const impl = findImpl(chosen);
@@ -210,5 +225,5 @@ export function resolveImpl(name, { root }) {
       `Unknown implementation "${chosen}". Known: ${IMPLEMENTATIONS.map((i) => i.name).join(', ')}.`
     );
   }
-  return { ...impl, distDir: resolve(root, 'dist', impl.name) };
+  return { ...impl, distDir: distDir(impl, root) };
 }

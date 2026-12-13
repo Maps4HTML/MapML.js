@@ -38,10 +38,10 @@
     "test"
   ],
   "scripts": {
-    "build": "npm run build -w packages/mapml-leaflet -w packages/mapml-openlayers -w packages/mapml-maplibre",
-    "build:leaflet": "npm run build -w packages/mapml-leaflet",
-    "build:openlayers": "npm run build -w packages/mapml-openlayers",
-    "build:maplibre": "npm run build -w packages/mapml-maplibre",
+    "build": "npm run build -w packages/mapml-leaflet -w packages/mapml-openlayers -w packages/mapml-maplibre && node scripts/dist.mjs",
+    "build:leaflet": "npm run build -w packages/mapml-leaflet && node scripts/dist.mjs leaflet",
+    "build:openlayers": "npm run build -w packages/mapml-openlayers && node scripts/dist.mjs openlayers",
+    "build:maplibre": "npm run build -w packages/mapml-maplibre && node scripts/dist.mjs maplibre",
     "test": "node test/scripts/run.mjs",
     "test:leaflet": "node test/scripts/run.mjs leaflet",
     "test:openlayers": "node test/scripts/run.mjs openlayers",

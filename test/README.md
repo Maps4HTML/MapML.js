@@ -59,7 +59,7 @@ node test/scripts/run.mjs ol maplibre      # aliases: leaflet, ol, maplibre
 node test/scripts/run.mjs gcds             # gcds-ext-map, only when named
 node test/scripts/run.mjs ol -- test/e2e/core/mapElement.test.js -g "extent"
 node test/scripts/run.mjs all --no-build   # copy the implementations' existing dist/
-node test/scripts/run.mjs ol --no-copy     # test what is already in test/dist/
+node test/scripts/run.mjs ol --no-copy     # test what is already in dist/
 node test/scripts/run.mjs --build-only     # build + copy all, no tests
 node test/scripts/run.mjs --help
 ```
@@ -77,7 +77,7 @@ too:
 ```bash
 node test/scripts/run.mjs --converted                 # all three implementations
 node test/scripts/run.mjs ol --converted              # one of them
-node test/scripts/run.mjs ol --converted --no-copy    # what is already in test/dist/
+node test/scripts/run.mjs ol --converted --no-copy    # what is already in dist/
 node test/scripts/run.mjs all --converted -- test/e2e/api/locateApi.test.js
 ```
 
@@ -105,9 +105,10 @@ with any `--grep-invert` of your own).
 For each implementation, [scripts/run.mjs](scripts/run.mjs):
 
 1. builds it in its folder (`packages/<name>`, or its sibling checkout),
-2. copies its build output into `test/dist/<name>/` with a `build-info.json`
-   recording the branch, commit and whether its folder had uncommitted
-   changes,
+2. assembles its release folder, `dist/mapml-<impl>/` at the root of the
+   repository (`scripts/dist.mjs`; gcds-ext-map's build is copied into
+   `test/dist/gcds-ext-map/`), and records the branch, commit and whether its
+   folder had uncommitted changes in `test/reports/<name>.build-info.json`,
 3. runs Playwright with `MAPML_IMPL=<name>`, writing `reports/<name>.json`
    and `test-results/<name>/`,
 4. unless the run was filtered (see [Porting status](#porting-status)),
@@ -142,7 +143,7 @@ npm run test:openlayers -- --no-copy -- test/e2e/core/mapElement.test.js:38 --de
 cd test && MAPML_IMPL=ol npx playwright test e2e/core/mapElement.test.js:38 --debug
 ```
 
-- `--no-copy` debugs what is already in `test/dist/<name>/`. Use `--no-build`
+- `--no-copy` debugs what is already in `dist/mapml-<impl>/`. Use `--no-build`
   to re-copy the implementation's current `dist/` first, or neither to
   rebuild it.
 - `--debug` opens a headed browser and the Playwright Inspector, and turns off
@@ -179,13 +180,15 @@ step, so it may rewrite its sources (`npm run build` skips that step).
 - [server.js](server.js) is a port of MapML.js's former `test/server.js`:
   the same port (30001), directory flattening, content-type routes and search
   mocks. MapML.js served its own `dist/` at the root; here that is
-  `test/dist/<MAPML_IMPL>/`. `GET /__impl` reports which implementation is
+  the release folder of the implementation under test, `dist/mapml-<impl>/`
+  (`test/dist/<MAPML_IMPL>/` for gcds-ext-map). `GET /__impl` reports which
+  implementation is
   being served. Playwright starts a fresh server for every run and never
   reuses one: if port 30001 is already taken (say by another run), the run
   stops straight away with a clear error.
-- Fixtures load `mapml.js` exactly as upstream does. MapML.js builds one; for
-  the other implementations `run.mjs` writes a one-line `mapml.js` shim that
-  imports the real bundle.
+- Fixtures load `mapml.js` exactly as upstream does. Every implementation in
+  this repository builds one; for gcds-ext-map, `run.mjs` writes a `mapml.js`
+  shim that imports the real bundle.
 - [implementations.js](implementations.js) is the registry: folder (under
   `packages/`, or a sibling checkout), build command, which build files to
   copy, and the entry module. Add an implementation by adding an entry there.

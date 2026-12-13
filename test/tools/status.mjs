@@ -13,7 +13,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { IMPLEMENTATIONS, implDir } from '../implementations.js';
+import { IMPLEMENTATIONS, buildInfoPath, implDir } from '../implementations.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const E2E = join(ROOT, 'e2e');
@@ -109,7 +109,7 @@ function record(m, reportPath) {
   if (!impl) {
     throw new Error(`${reportPath}: no implementation in report metadata.`);
   }
-  const infoPath = join(ROOT, 'dist', impl.name, 'build-info.json');
+  const infoPath = buildInfoPath(impl, ROOT);
   const info = existsSync(infoPath)
     ? JSON.parse(readFileSync(infoPath, 'utf8'))
     : {};

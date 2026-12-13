@@ -14,7 +14,7 @@ const impl = resolveImpl(process.env.MAPML_IMPL, {
 // test/helpers/capabilities.js, on the same implementation as the server.
 process.env.MAPML_IMPL = impl.name;
 if (!process.env.TEST_WORKER_INDEX) {
-  console.log(`mapml-test: testing ${impl.name} (dist/${impl.name}/)`);
+  console.log(`testing ${impl.name} (${impl.distDir})`);
 }
 
 export default defineConfig({

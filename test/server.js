@@ -3,11 +3,12 @@
 // content-type routes, same search mocks, so the specs can
 // `page.goto('someFixture.html')` exactly as they do upstream.
 //
-// The one difference: upstream serves its own `dist/` at the root, and here
-// that is `dist/<MAPML_IMPL>/`, the build of whichever implementation is under
-// test (copied there by scripts/run.mjs). Fixtures load `mapml.js` from the
-// root exactly as upstream; for non-Leaflet implementations it is a shim that
-// imports the real bundle.
+// The one difference: upstream served its own `dist/` at the root, and here
+// that is the release folder of whichever implementation is under test
+// (dist/mapml-<impl>/ at the root of the repository; for an external one,
+// test/dist/<MAPML_IMPL>/, copied there by scripts/run.mjs). Fixtures load
+// `mapml.js` from the root exactly as upstream; for an external
+// implementation it is a shim that imports the real bundle.
 //
 // Usage: MAPML_IMPL=MapML-OpenLayers node test/server.js
 import express from 'express';
@@ -330,7 +331,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   if (!existsSync(join(impl.distDir, 'mapml.js'))) {
     console.error(
-      `No build of ${impl.name} at ${impl.distDir}. Run: node scripts/run.mjs ${impl.name} --build-only`
+      `No build of ${impl.name} at ${impl.distDir}. Run: node test/scripts/run.mjs ${impl.name} --build-only`
     );
     process.exit(1);
   }

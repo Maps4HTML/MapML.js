@@ -152,8 +152,8 @@ need real copies of `mapml.css`, `images/` and `pmtilesRules.js`.
   warns instead.
 - Minify the ports' bundles: Vite's ES library build leaves them unminified
   (MapML-OpenLayers' bundle is 1.8 MB).
-- Leave MapML-MapLibre's TypeScript type files (`.d.ts`) out of its release
-  folder, or keep them for TypeScript users.
+- MapML-MapLibre's TypeScript type files (`.d.ts`) ship in its release
+  folder, for TypeScript users (decided in F2).
 
 ### Swapping implementations
 
@@ -284,9 +284,16 @@ Still to do, each its own commit:
 - F1. Both ports' bundles named `mapml.js` (`dist/mapml.js`, `mapml.js.map`).
   Done. The experiments checkout loads `mapml-ol.js` and `mapml-maplibre.js`:
   its `templates/experiment.js` must follow when the new builds are copied.
-- F. The release `dist/`: the root copy of the Leaflet build,
-  `dist/mapml-*/`, every bundle named `mapml.js`, the loader (steps 3.2 and
-  3.3 below). With `how-to-release.md`.
+- F2. The release `dist/`, assembled by `scripts/dist.mjs` (`npm run build`
+  at the root, or `npm run build:<impl>` for one): the root a copy of the
+  Leaflet build, `dist/mapml-<impl>/` each package's whole `dist/` with its
+  `LICENSE.md`, and `dist/mapml-loader.js`. The suite tests those folders
+  (`test/dist/` is only for gcds-ext-map); `build-info.json` moved to
+  `test/reports/`. Done.
+- F3. Each bundle says which implementation it is: a banner, a runtime
+  property, and a warning instead of an error when another implementation
+  already defined `<mapml-viewer>` (step 3.3 below).
+- F4. `how-to-release.md` for the new `dist/`.
 - G. Dependencies deduplicated and upgraded, then the full suite run.
 - H. The harness's `MapML.js` implementation renamed `MapML-Leaflet`
   (`MapML.js` kept as an alias; `porting.json` keys renamed), since
@@ -315,10 +322,8 @@ The original outline:
 
 ## Open questions
 
-- Folder names: `packages/mapml-leaflet` or `MapML-Leaflet`; align
-  experiments' `dist/MapML-*/dist` with the release folders or not.
-- The loader's file name.
-- Full root copy of the Leaflet build, or a root `mapml.js` that imports
-  `mapml-leaflet/mapml.js`.
+- Align experiments' `dist/MapML-*/dist` with the release folders or not.
+  (Settled: `packages/mapml-*`; the loader is `dist/mapml-loader.js`; the
+  root of `dist/` is a full copy of the Leaflet build.)
 - Whether to also publish each implementation as its own npm package.
 - Which `dist/` the sync workflow pushes to each downstream repository.
