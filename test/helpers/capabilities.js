@@ -13,7 +13,7 @@
 //
 // Call it in a describe body (before the hooks run) to skip beforeAll/beforeEach
 // too, or inside a single test to skip just that one.
-import { resolveImpl, supports } from '../../implementations.js';
+import { resolveImpl, supports } from '../implementations.js';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 

@@ -6,10 +6,10 @@
 // diffable against upstream. Nothing is vendored/committed: the strings are
 // generated in-memory whenever Vite (dev, build, vitest) resolves the module.
 import { readFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
-const here = dirname(fileURLToPath(import.meta.url));
+// mapml-extension in this package's node_modules or the workspace's.
+const require = createRequire(import.meta.url);
 
 // Rollup/Vite virtual-module convention: resolve the public id to a `\0`-
 // prefixed internal id so Vite's import-analysis leaves it alone.
@@ -25,14 +25,10 @@ export default function loadLocalePlugin() {
     },
     load(id) {
       if (id === RESOLVED_ID) {
-        const enMessagesPath = resolve(
-          here,
-          'node_modules/mapml-extension/src/_locales/en/messages.json'
-        );
-        const frMessagesPath = resolve(
-          here,
-          'node_modules/mapml-extension/src/_locales/fr/messages.json'
-        );
+        const enMessagesPath =
+          require.resolve('mapml-extension/src/_locales/en/messages.json');
+        const frMessagesPath =
+          require.resolve('mapml-extension/src/_locales/fr/messages.json');
 
         const enMessages = JSON.parse(readFileSync(enMessagesPath, 'utf-8'));
         const frMessages = JSON.parse(readFileSync(frMessagesPath, 'utf-8'));

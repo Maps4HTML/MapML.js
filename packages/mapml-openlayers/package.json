@@ -67,8 +67,5 @@
     "vite": "^6.0.0",
     "vitest": "^4.1.11"
   },
-  "license": "W3C",
-  "allowScripts": {
-    "esbuild@0.25.12": true
-  }
+  "license": "W3C"
 }

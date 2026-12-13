@@ -1,4 +1,7 @@
 module.exports = function(grunt) {
+  const path = require('path');
+  // A dependency's folder, in this package's node_modules or the workspace's.
+  const pkgDir = (name) => path.dirname(require.resolve(`${name}/package.json`));
   const rollup = require('rollup');
   const rollupConfig = require('./rollup.config.js');
   const Diff = require('diff');
@@ -11,7 +14,7 @@ module.exports = function(grunt) {
       },
       combine: {
         files: {
-          'dist/mapml.css': ['node_modules/leaflet/dist/leaflet.css', 'node_modules/leaflet.locatecontrol/dist/L.Control.Locate.css', 'src/mapml.css']
+          'dist/mapml.css': [pkgDir('leaflet') + '/dist/leaflet.css', pkgDir('leaflet.locatecontrol') + '/dist/L.Control.Locate.css', 'src/mapml.css']
         }
       }
     },
@@ -72,7 +75,7 @@ module.exports = function(grunt) {
         files: [
           {
             expand: true,
-            cwd: 'node_modules/leaflet/dist/images/',
+            cwd: pkgDir('leaflet') + '/dist/images/',
             flatten: true,
             filter: 'isFile',
             src: ['*.png'],
@@ -93,7 +96,7 @@ module.exports = function(grunt) {
             expand: true,
             cwd: 'dist',
             src: ['**'],
-            dest: '../experiments/dist/MapML-Leaflet/dist'
+            dest: '../../../experiments/dist/MapML-Leaflet/dist'
           }
         ]
       },
@@ -141,7 +144,7 @@ module.exports = function(grunt) {
       tidyup: ['dist/mapmlviewer.js'],
       experiments: {
         options: {force: true},
-        src: ['../experiments/dist/MapML-Leaflet/dist']
+        src: ['../../../experiments/dist/MapML-Leaflet/dist']
       },
       extension: {
         options: {force: true},

@@ -19,7 +19,7 @@ if (!process.env.TEST_WORKER_INDEX) {
 
 export default defineConfig({
   timeout: 30000,
-  testDir: './test/e2e',
+  testDir: './e2e',
   testMatch: /.*\.test\.js$/,
   // `*-leaflet.test.js` specs assert Leaflet internals, so only the reference
   // implementation can pass them.
@@ -29,7 +29,7 @@ export default defineConfig({
   metadata: { impl: impl.name },
   reporter: [['list'], ['json', { outputFile: `reports/${impl.name}.json` }]],
   webServer: {
-    command: 'node test/server.js',
+    command: 'node server.js',
     // Wait for the server's own "Serving" line rather than giving a `url` or
     // `port`: with either, Playwright first probes the port BEFORE launching,
     // and on a host whose firewall drops loopback SYNs to closed ports that

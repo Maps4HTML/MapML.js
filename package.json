@@ -1,0 +1,62 @@
+{
+  "name": "@maps4html/mapml",
+  "version": "0.18.1",
+  "description": "Custom <mapml-viewer> element suite",
+  "keywords": [
+    "mapml-viewer",
+    "mapml",
+    "web-components",
+    "web",
+    "maps",
+    "map",
+    "web-map",
+    "layer"
+  ],
+  "main": "dist/mapml.js",
+  "module": "dist/mapml.js",
+  "author": "Maps for HTML Community Group",
+  "repository": {
+    "type": "git",
+    "url": "git://github.com/Maps4HTML/MapML.js.git"
+  },
+  "website": "http://maps4html.org/Web-Map-Doc/",
+  "bugs": {
+    "url": "https://github.com/Maps4HTML/MapML.js/issues"
+  },
+  "license": "W3C",
+  "contributors": [
+    {
+      "name": "Maps for HTML community",
+      "email": "public-maps4html@w3.org",
+      "url": "https://github.com/Maps4HTML/MapML.js/graphs/contributors"
+    }
+  ],
+  "workspaces": [
+    "packages/mapml-leaflet",
+    "packages/mapml-openlayers",
+    "packages/mapml-maplibre",
+    "test"
+  ],
+  "scripts": {
+    "build": "npm run build -w packages/mapml-leaflet -w packages/mapml-openlayers -w packages/mapml-maplibre",
+    "build:leaflet": "npm run build -w packages/mapml-leaflet",
+    "build:openlayers": "npm run build -w packages/mapml-openlayers",
+    "build:maplibre": "npm run build -w packages/mapml-maplibre",
+    "test": "node test/scripts/run.mjs",
+    "test:leaflet": "node test/scripts/run.mjs leaflet",
+    "test:openlayers": "node test/scripts/run.mjs openlayers",
+    "test:maplibre": "node test/scripts/run.mjs maplibre"
+  },
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  },
+  "files": [
+    "dist",
+    "LICENSE.md",
+    "README.md",
+    "CONTRIBUTING.md"
+  ]
+}

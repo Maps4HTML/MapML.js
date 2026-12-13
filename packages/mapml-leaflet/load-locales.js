@@ -12,8 +12,8 @@ function loadLocalePlugin() {
     load(id) {
       if (id === 'generated-locale') {
         // Load and process each language's messages.json file
-        const enMessagesPath = path.resolve(__dirname, 'node_modules/mapml-extension/src/_locales/en/messages.json');
-        const frMessagesPath = path.resolve(__dirname, 'node_modules/mapml-extension/src/_locales/fr/messages.json');
+        const enMessagesPath = require.resolve('mapml-extension/src/_locales/en/messages.json');
+        const frMessagesPath = require.resolve('mapml-extension/src/_locales/fr/messages.json');
 
         const enMessages = JSON.parse(fs.readFileSync(enMessagesPath, 'utf-8'));
         const frMessages = JSON.parse(fs.readFileSync(frMessagesPath, 'utf-8'));

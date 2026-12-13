@@ -14,10 +14,10 @@ import express from 'express';
 import { existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveImpl } from '../implementations.js';
+import { resolveImpl } from './implementations.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(here, '..');
+const ROOT = here;
 const E2E = join(here, 'e2e');
 const PORT = Number(process.env.PORT) || 30001;
 

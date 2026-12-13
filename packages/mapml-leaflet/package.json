@@ -1,5 +1,6 @@
 {
-  "name": "@maps4html/mapml",
+  "name": "@maps4html/mapml-leaflet",
+  "private": true,
   "version": "0.18.1",
   "description": "Custom <mapml-viewer> element suite",
   "keywords": [
@@ -32,6 +33,7 @@
     }
   ],
   "scripts": {
+    "build": "grunt clean:dist copy:main copy:images customRollup cssmin",
     "test-serve": "node test/server.js",
     "postinstall": "npx playwright install",
     "test": "npx playwright test --retries=3 --workers=1"

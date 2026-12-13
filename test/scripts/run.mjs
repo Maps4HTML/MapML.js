@@ -6,15 +6,18 @@
 //
 //   <impl>         MapML.js | MapML-OpenLayers | MapML-MapLibre | gcds-ext-map,
 //                  or an alias (leaflet, openlayers/ol, maplibre/ml, gcds).
-//                  Default: all.
-//   --no-build     Don't build; copy the sibling's existing dist/ instead.
+//                  Default, and `all`: the three in this repository
+//                  (packages/); gcds-ext-map, a sibling checkout, only when
+//                  named.
+//   --no-build     Don't build; copy the implementation's existing dist/.
 //   --no-copy      Don't build or copy; test what is already in dist/<name>/.
 //   --build-only   Build and copy, but don't run the tests.
 //   --converted    Run only the specs marked "converted" in the committed
 //                  porting.json (HEAD), i.e. conversions that have been
 //                  committed. Any spec files after -- are run as well.
-//   --siblings DIR Where the sibling checkouts live (default: this repo's
-//                  parent; or set MAPML_SIBLINGS).
+//   --siblings DIR Where external implementations' checkouts (gcds-ext-map)
+//                  live (default: the MapML.js repository's parent; or set
+//                  MAPML_SIBLINGS).
 //   --one-projection[=CBMTILE|OSMTILE]
 //                  Quicker, less thorough: in spec files that run in both
 //                  CBMTILE and OSMTILE, run only the given projection's tests
@@ -36,9 +39,16 @@ import {
   rmSync,
   writeFileSync
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { IMPLEMENTATIONS, findImpl, siblingDir } from '../implementations.js';
+import {
+  IN_REPO,
+  SIBLINGS,
+  findImpl,
+  implDir,
+  installDir
+} from '../implementations.js';
 import { updateStatus } from '../tools/status.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -54,7 +64,7 @@ function parseArgs(argv) {
     test: true,
     converted: false,
     oneProjection: null,
-    siblings: process.env.MAPML_SIBLINGS || resolve(ROOT, '..'),
+    siblings: SIBLINGS,
     playwrightArgs: dashdash === -1 ? [] : argv.slice(dashdash + 1)
   };
   for (let i = 0; i < own.length; i++) {
@@ -72,14 +82,14 @@ function parseArgs(argv) {
     else if (a === '--siblings') opts.siblings = resolve(own[++i]);
     else if (a === '-h' || a === '--help') usage(0);
     else if (a.startsWith('-')) usage(1, `Unknown option ${a}`);
-    else if (a === 'all') opts.impls.push(...IMPLEMENTATIONS);
+    else if (a === 'all') opts.impls.push(...IN_REPO);
     else {
       const impl = findImpl(a);
       if (!impl) usage(1, `Unknown implementation "${a}"`);
       opts.impls.push(impl);
     }
   }
-  if (!opts.impls.length) opts.impls = [...IMPLEMENTATIONS];
+  if (!opts.impls.length) opts.impls = [...IN_REPO];
   opts.impls = [...new Set(opts.impls)];
   return opts;
 }
@@ -114,13 +124,13 @@ function git(cwd, ...args) {
 // The spec files porting.json marks "converted", read from HEAD so that only
 // committed conversions count.
 function convertedSpecs() {
-  const committed = git(ROOT, 'show', 'HEAD:porting.json');
+  const committed = git(ROOT, 'show', 'HEAD:./porting.json');
   if (committed === null) {
     throw new Error('--converted: cannot read porting.json from HEAD.');
   }
   const specs = Object.entries(JSON.parse(committed).specs)
     .filter(([, s]) => s.status === 'converted')
-    .map(([file]) => `test/e2e/${file}`);
+    .map(([file]) => `e2e/${file}`);
   if (!specs.length) {
     throw new Error('--converted: no spec is marked converted at HEAD.');
   }
@@ -185,38 +195,41 @@ function oneProjectionArgs(impl, keep, args) {
 }
 
 // The specs expect mapml-extension's English and French messages as installed
-// here; each implementation builds them in from its own install. A git
-// dependency isn't refreshed by `npm install` while its version is unchanged,
-// so a sibling's copy can be older than its lock file says.
+// for them; each implementation builds them in from its own install (the
+// workspace's, or a sibling checkout's). A git dependency isn't refreshed by
+// `npm install` while its version is unchanged, so a sibling's copy can be
+// older than its lock file says.
 function checkLocales(impl, src) {
-  const stale = ['en', 'fr'].filter((lang) => {
-    const file = (root) =>
-      join(
-        root,
-        'node_modules/mapml-extension/src/_locales',
-        lang,
-        'messages.json'
+  const messages = (from, lang) => {
+    try {
+      return readFileSync(
+        createRequire(join(from, 'package.json')).resolve(
+          `mapml-extension/src/_locales/${lang}/messages.json`
+        )
       );
-    const ours = file(ROOT);
-    const theirs = file(src);
-    return (
-      existsSync(ours) &&
-      (!existsSync(theirs) || !readFileSync(ours).equals(readFileSync(theirs)))
-    );
+    } catch {
+      return null;
+    }
+  };
+  const stale = ['en', 'fr'].filter((lang) => {
+    const ours = messages(ROOT, lang);
+    const theirs = messages(src, lang);
+    return ours && (!theirs || !ours.equals(theirs));
   });
   if (stale.length) {
     console.warn(
-      `WARNING: ${impl.name}: ${src}/node_modules/mapml-extension has other ${stale.join(' and ')} messages than mapml-test's; ` +
+      `WARNING: ${impl.name}: its mapml-extension has other ${stale.join(' and ')} messages than the suite's; ` +
         `its build won't have the messages the specs expect. ` +
-        `Reinstall it there: rm -rf node_modules/mapml-extension && npm install`
+        `Reinstall it: rm -rf node_modules/mapml-extension && npm install, in ${installDir(impl, src)}`
     );
   }
 }
 
 function build(impl, src) {
-  if (!existsSync(join(src, 'node_modules'))) {
+  const installed = installDir(impl, src);
+  if (!existsSync(join(installed, 'node_modules'))) {
     throw new Error(
-      `${impl.name}: ${src} has no node_modules; run \`npm ci\` there first.`
+      `${impl.name}: ${installed} has no node_modules; run \`npm ci\` there first.`
     );
   }
   const [cmd, ...args] = impl.build;
@@ -259,7 +272,8 @@ function copy(impl, src) {
     source: src,
     branch: git(src, 'rev-parse', '--abbrev-ref', 'HEAD'),
     commit: git(src, 'rev-parse', 'HEAD'),
-    dirty: Boolean(git(src, 'status', '--porcelain')),
+    // Changes in the implementation's own folder (all of a sibling checkout).
+    dirty: Boolean(git(src, 'status', '--porcelain', '--', '.')),
     builtAt: new Date().toISOString()
   };
   writeFileSync(join(to, 'build-info.json'), JSON.stringify(info, null, 2));
@@ -309,7 +323,7 @@ for (const impl of opts.impls) {
   console.log(`\n=== ${impl.name} ===`);
   try {
     if (opts.copy) {
-      const src = siblingDir(impl, opts.siblings);
+      const src = implDir(impl, opts.siblings);
       checkLocales(impl, src);
       if (opts.build) build(impl, src);
       copy(impl, src);

@@ -11,7 +11,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const E2E = fileURLToPath(new URL('../test/e2e/', import.meta.url));
+export const E2E = fileURLToPath(new URL('../e2e/', import.meta.url));
 
 // `leaflet-` class names the OpenLayers port still emits (see src/). A selector
 // using one of these resolves here, so it is NOT a Leaflet dependency.

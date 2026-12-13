@@ -44,14 +44,14 @@
 // in upstream's CBMTILE only (D3).
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import { requires } from '../../helpers/capabilities.js';
 
 // A mapml-extension catalogue, flattened as the implementations flatten
 // theirs (MapML.js load-locales.js).
 function loadLocale(lang) {
-  const file = new URL(
-    `../../../node_modules/mapml-extension/src/_locales/${lang}/messages.json`,
-    import.meta.url
+  const file = createRequire(import.meta.url).resolve(
+    `mapml-extension/src/_locales/${lang}/messages.json`
   );
   const messages = JSON.parse(fs.readFileSync(file, 'utf-8'));
   return Object.fromEntries(

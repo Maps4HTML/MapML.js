@@ -11,6 +11,7 @@
 // so a stale upstream can never silently drop strings from the generated copy.
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,7 +21,11 @@ const repoRoot = resolve(here, '..');
 // Only English and French are built in, as in MapML.js (load-locales.js);
 // other languages come from a <map-options> at runtime.
 const LANGS = ['en', 'fr'];
-const upstreamDir = resolve(repoRoot, 'node_modules/mapml-extension/src/_locales');
+// mapml-extension in this package's node_modules or the workspace's.
+const upstreamDir = resolve(
+  dirname(createRequire(import.meta.url).resolve('mapml-extension/package.json')),
+  'src/_locales'
+);
 const generatedDir = resolve(repoRoot, 'src/i18n/_locales');
 
 function fail(msg) {

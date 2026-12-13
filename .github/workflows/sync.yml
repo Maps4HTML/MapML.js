@@ -17,13 +17,13 @@ jobs:
         node-version: 22
         cache: npm
     - run: npm ci --ignore-scripts
-    - run: npx grunt default
+    - run: npm run build:leaflet
     - name: Pushes to requirements repo
       uses: ./.github/actions/sync-repo
       env:
         API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
       with:
-        source_folder: 'dist'
+        source_folder: 'packages/mapml-leaflet/dist'
         destination_repo: 'Maps4HTML/UCR-MapML-Matrix'
         destination_folder: 'dist'
         user_email: 'peter.rushforth@gmail.com'
@@ -35,7 +35,7 @@ jobs:
       env:
         API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
       with:
-        source_folder: 'dist'
+        source_folder: 'packages/mapml-leaflet/dist'
         destination_repo: 'Maps4HTML/web-map-doc'
         destination_folder: 'static/dist'
         user_email: 'peter.rushforth@gmail.com'
@@ -47,7 +47,7 @@ jobs:
       env:
         API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
       with:
-        source_folder: 'dist'
+        source_folder: 'packages/mapml-leaflet/dist'
         destination_repo: 'Maps4HTML/experiments'
         destination_folder: 'dist/MapML-Leaflet/dist'
         user_email: 'peter.rushforth@gmail.com'
@@ -59,7 +59,7 @@ jobs:
       env:
         API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
       with:
-        source_folder: 'dist'
+        source_folder: 'packages/mapml-leaflet/dist'
         destination_repo: 'Maps4HTML/mapml-extension'
         destination_folder: 'src/dist'
         user_email: 'peter.rushforth@gmail.com'
@@ -71,7 +71,7 @@ jobs:
       env:
         API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
       with:
-        source_folder: 'dist'
+        source_folder: 'packages/mapml-leaflet/dist'
         destination_repo: 'Maps4HTML/mapmlify'
         destination_folder: 'dist'
         user_email: 'peter.rushforth@gmail.com'

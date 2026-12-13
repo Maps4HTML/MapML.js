@@ -1,9 +1,9 @@
-// Publish one or all MapML.js-derived implementations to the sibling
-// `experiments` checkout, by running each project's own `experiments` target
-// (which builds, then copies dist/ into ../experiments/dist/<name>/dist, where
-// <name> is MapML-Leaflet for MapML.js). gcds-ext-map has no such target:
-// this script builds it and copies its dist into
-// ../experiments/dist/gcds-ext-map/dist/gcds-ext-map.
+// Publish one or all MapML.js-derived implementations to the `experiments`
+// checkout beside the MapML.js repository, by running each project's own
+// `experiments` target (which builds, then copies dist/ into
+// experiments/dist/<name>/dist, where <name> is MapML-Leaflet for MapML.js).
+// gcds-ext-map has no such target: this script builds it and copies its dist
+// into experiments/dist/gcds-ext-map/dist/gcds-ext-map.
 //
 // Usage:
 //   node scripts/experiments.mjs [<impl>... | all] [options]
@@ -12,8 +12,9 @@
 //                  or an alias (leaflet, openlayers/ol, maplibre/ml, gcds).
 //                  Default: all.
 //   --no-build     Don't build; copy each project's existing dist/ only.
-//   --siblings DIR Where the sibling checkouts live (default: this repo's
-//                  parent; or set MAPML_SIBLINGS).
+//   --siblings DIR Where the experiments and gcds-ext-map checkouts live
+//                  (default: the MapML.js repository's parent; or set
+//                  MAPML_SIBLINGS).
 //
 // Examples:
 //   node scripts/experiments.mjs
@@ -23,7 +24,13 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { IMPLEMENTATIONS, findImpl, siblingDir } from '../implementations.js';
+import {
+  IMPLEMENTATIONS,
+  SIBLINGS,
+  findImpl,
+  implDir,
+  installDir
+} from '../implementations.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLISHED = IMPLEMENTATIONS.filter((i) => i.experiments);
@@ -32,7 +39,7 @@ function parseArgs(argv) {
   const opts = {
     impls: [],
     build: true,
-    siblings: process.env.MAPML_SIBLINGS || resolve(ROOT, '..')
+    siblings: SIBLINGS
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -98,9 +105,12 @@ const results = {};
 for (const impl of opts.impls) {
   console.log(`\n=== ${impl.name} ===`);
   try {
-    const src = siblingDir(impl, opts.siblings);
-    if (!existsSync(join(src, 'node_modules'))) {
-      throw new Error(`${src} has no node_modules; run \`npm ci\` there first.`);
+    const src = implDir(impl, opts.siblings);
+    const installed = installDir(impl, src);
+    if (!existsSync(join(installed, 'node_modules'))) {
+      throw new Error(
+        `${installed} has no node_modules; run \`npm ci\` there first.`
+      );
     }
     // The copy steps clear the destination first, so never copy a missing build.
     if (!opts.build && !existsSync(join(src, impl.dist, impl.entry))) {

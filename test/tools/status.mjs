@@ -7,19 +7,18 @@
 //   node tools/status.mjs                     sync + render
 //   node tools/status.mjs --report FILE...    also record those runs' results
 //
-// "Sync" adds any new spec under test/e2e and any new port-specific test in a
-// sibling checkout as not-started / pending, and flags entries whose file has
+// "Sync" adds any new spec under e2e/ and any new port-specific test in an
+// implementation as not-started / pending, and flags entries whose file has
 // gone. It never changes a status you set by hand.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { IMPLEMENTATIONS } from '../implementations.js';
+import { IMPLEMENTATIONS, implDir } from '../implementations.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const E2E = join(ROOT, 'test', 'e2e');
+const E2E = join(ROOT, 'e2e');
 const MANIFEST = join(ROOT, 'porting.json');
 const RENDERED = join(ROOT, 'PORTING.md');
-const SIBLINGS = process.env.MAPML_SIBLINGS || resolve(ROOT, '..');
 
 export const SPEC_STATUSES = ['not-started', 'in-progress', 'converted'];
 export const PORT_TEST_STATUSES = ['pending', 'deleted', 'kept'];
@@ -35,10 +34,13 @@ function walk(dir, match, base = dir) {
   });
 }
 
+// The implementation's folder, or undefined without a checkout of it.
 function siblingDir(impl) {
-  return impl.dirs
-    .map((d) => join(SIBLINGS, d))
-    .find((d) => existsSync(join(d, 'package.json')));
+  try {
+    return implDir(impl);
+  } catch {
+    return undefined;
+  }
 }
 
 function load() {

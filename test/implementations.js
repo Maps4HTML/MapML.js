@@ -1,6 +1,8 @@
-// The MapML.js-derived implementations this suite can test. Each is a sibling
-// checkout (by default next to this repo). scripts/run.mjs builds it with
-// `build`, then copies `include` from its `dist` into `dist/<name>/` here.
+// The MapML.js-derived implementations this suite can test. The three in this
+// repository (`dir`, under packages/) share its npm workspace; an external one
+// (`dirs`, e.g. gcds-ext-map) is a sibling checkout, by default next to this
+// repository. scripts/run.mjs builds each with `build`, then copies `include`
+// from its `dist` into `dist/<name>/` here.
 //
 // Every build must expose `mapml.js` at the root of `dist/<name>/`, because
 // that is what the upstream fixtures load. MapML.js builds one; for the others
@@ -10,6 +12,11 @@
 // are.
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+
+// The MapML.js repository, whose test/ folder this is.
+export const REPO_ROOT = resolve(import.meta.dirname, '..');
+// Where external implementations' checkouts are.
+export const SIBLINGS = process.env.MAPML_SIBLINGS || resolve(REPO_ROOT, '..');
 
 // Capabilities a test can require (docs/PLAN.md, "Capabilities"). A test
 // tagged with one an implementation lacks is skipped for it, with a reason.
@@ -40,23 +47,15 @@ export const IMPLEMENTATIONS = [
   {
     name: 'MapML.js',
     aliases: ['leaflet', 'mapmljs'],
-    // Folder name differs between machines.
-    dirs: ['MapML.js', 'mapml.js'],
+    dir: 'packages/mapml-leaflet',
     // `grunt default` minus its `format` step, which rewrites the sources.
-    build: [
-      'npx',
-      'grunt',
-      'clean:dist',
-      'copy:main',
-      'copy:images',
-      'customRollup',
-      'cssmin'
-    ],
+    build: ['npm', 'run', 'build'],
     dist: 'dist',
     include: null, // everything: mapml.css, images/ and pmtilesRules.js too
     entry: 'mapml.js',
     // Its `experiments` target (scripts/experiments.mjs): `build` builds and
-    // copies into ../experiments/dist/MapML-Leaflet/dist, `copy` only copies.
+    // copies into the experiments checkout's dist/MapML-Leaflet/dist, `copy`
+    // only copies.
     experiments: {
       build: ['npx', 'grunt', 'experiments'],
       copy: ['npx', 'grunt', 'clean:experiments', 'copy:experiments']
@@ -76,7 +75,7 @@ export const IMPLEMENTATIONS = [
   {
     name: 'MapML-OpenLayers',
     aliases: ['openlayers', 'ol'],
-    dirs: ['MapML-OpenLayers'],
+    dir: 'packages/mapml-openlayers',
     build: ['npm', 'run', 'build'],
     dist: 'dist',
     include: ['mapml-ol.js', 'mapml-ol.js.map'],
@@ -98,7 +97,7 @@ export const IMPLEMENTATIONS = [
   {
     name: 'MapML-MapLibre',
     aliases: ['maplibre', 'ml'],
-    dirs: ['MapML-MapLibre'],
+    dir: 'packages/mapml-maplibre',
     build: ['npm', 'run', 'build'],
     dist: 'dist',
     // The runtime only: the bundle plus its hashed worker chunk. The type
@@ -162,8 +161,13 @@ export function findImpl(name) {
   );
 }
 
-// The implementation's sibling checkout in `siblings`.
-export function siblingDir(impl, siblings) {
+// The implementations in this repository: what `all` (and no name) means.
+export const IN_REPO = IMPLEMENTATIONS.filter((i) => i.dir);
+
+// The implementation's folder: under packages/ here, or its sibling checkout
+// in `siblings`.
+export function implDir(impl, siblings = SIBLINGS) {
+  if (impl.dir) return join(REPO_ROOT, impl.dir);
   const dir = impl.dirs
     .map((d) => join(siblings, d))
     .find((d) => existsSync(join(d, 'package.json')));
@@ -173,6 +177,12 @@ export function siblingDir(impl, siblings) {
     );
   }
   return dir;
+}
+
+// Where the implementation's dependencies are installed: the workspace's
+// node_modules for one in this repository, its own for a sibling checkout.
+export function installDir(impl, dir) {
+  return impl.dir ? REPO_ROOT : dir;
 }
 
 // The most recently built implementation in dist/, or undefined.

@@ -10,7 +10,11 @@ const scriptDir = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(scriptDir, '..');
 
 const src = resolve(projectRoot, 'dist');
-const dest = resolve(projectRoot, '../experiments/dist/MapML-OpenLayers/dist');
+// The experiments checkout is beside the MapML.js repository.
+const dest = resolve(
+  projectRoot,
+  '../../../experiments/dist/MapML-OpenLayers/dist'
+);
 
 if (!existsSync(src)) {
   console.error(
