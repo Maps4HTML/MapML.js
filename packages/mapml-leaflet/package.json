@@ -36,13 +36,11 @@
     "build": "grunt clean:dist copy:main copy:images customRollup cssmin"
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.1",
     "@rollup/plugin-alias": "^5.1.1",
     "@rollup/plugin-legacy": "^3.0.2",
     "@rollup/plugin-node-resolve": "^15.2.3",
     "@rollup/plugin-terser": "^0.4.4",
     "diff": "^5.1.0",
-    "express": "^4.17.1",
     "grunt": "^1.4.0",
     "grunt-contrib-clean": "^2.0.0",
     "grunt-contrib-concat": "~1.0.0",
@@ -57,13 +55,10 @@
     "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension.git#3b838e8809ae77cdfc551f7b7f80ac134a0ddb4f",
     "media-query-parser": "file:vendor/media-query-parser",
     "media-query-solver": "file:vendor/media-query-solver",
-    "path": "^0.12.7",
-    "playwright": "^1.64.1",
     "proj4": "^2.6.2",
     "proj4leaflet": "git+https://github.com/Maps4HTML/proj4leaflet.git#es-module",
     "protomaps-leaflet": "^4.0.1",
-    "rollup": "^3.29.5",
-    "serve-static": "^1.15.0"
+    "rollup": "^3.29.5"
   },
   "files": [
     "dist",

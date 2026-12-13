@@ -300,7 +300,12 @@ Still to do, each its own commit:
   (e.g. skip with a console warning) in `docs/CONTRACT.md`, with a test.
 - F4. `how-to-release.md` for the new `dist/`: one version, build and test
   before publishing, what `dist/` holds, the licenses that ship. Done.
-- G. Dependencies deduplicated and upgraded, then the full suite run.
+- G1. MapML-Leaflet's dependencies only its removed tests used (Playwright,
+  Express, serve-static, the npm `path` package) removed. Done.
+- G. Dependencies upgraded and deduplicated, then the full suite run.
+  `npm dedupe` fails as things stand: MapML-Leaflet's Rollup plugins accept
+  Rollup 3, the ports' Vite brings Rollup 4, and npm can't share one Rollup;
+  aligning versions comes first.
 - H. The harness's `MapML.js` implementation renamed `MapML-Leaflet`
   (`MapML.js` kept as an alias; `porting.json` keys renamed), since
   `MapML.js` now names the repository.
