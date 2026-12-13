@@ -104,8 +104,10 @@ below; `MapML-Leaflet` would match experiments' `dist/MapML-Leaflet/dist`.
   `node scripts/run.mjs all`).
 - `npm run test:leaflet`, `test:openlayers`, `test:maplibre`: the suite
   against one of them.
-- Each implementation's own tests run from its folder
-  (`npm test -w packages/mapml-openlayers`), as long as it has any.
+- `npm run test:packages`: every implementation's own tests (`test:unit`,
+  then `test:e2e`); `npm run test:unit -w packages/mapml-openlayers` (or
+  `cd packages/mapml-openlayers && npm run test:e2e`) for one. See "Port-specific
+  tests" below.
 
 ## Release: `dist/`
 
@@ -210,6 +212,28 @@ Document what isn't:
   they move to `packages/mapml-leaflet/test`, like the ports' remaining
   port-specific tests.
 
+### Port-specific tests
+
+Each implementation keeps the tests that are about it alone (its renderer,
+its internals, its own handling of input the contract doesn't cover), each
+with a reason in `porting.json` (`kept`). They stay in the implementation's
+folder and run with its own tools:
+
+| Package            | End to end (Playwright)                              | Unit (Vitest)                 |
+| ------------------ | ---------------------------------------------------- | ----------------------------- |
+| `mapml-leaflet`    | `test/e2e` (132 of 133 specs `MOVED`; prune, step C) | none                          |
+| `mapml-openlayers` | `test/*.test.js` (9 files; 8 kept, 1 pending)        | `test/unit` (7 files)         |
+| `mapml-maplibre`   | `tests/*.spec.ts` (19 files, kept)                   | `src/**/*.test.ts` (22 files) |
+
+Every package names its scripts the same way, `test:unit` and `test:e2e`,
+and the root runs them all with `npm run test:packages` (`npm test` runs the
+cross-port suite). The ports' end-to-end suites each start a Vite server on
+port 5173, so they run one after the other.
+
+A feature is developed in one implementation's folder against its own tests
+and the cross-port spec for it (`npm run test:openlayers -- e2e/<spec>`), then
+ported to the others, which the same spec then checks.
+
 ## CI
 
 - Today: MapML.js's PR workflow (`ci-testing.yml`) ran its own suite, which
@@ -230,13 +254,49 @@ Document what isn't:
 
 ## Steps
 
+Progress on the `monorepo` branch of MapML.js (not yet pushed):
+
+| Step                                                                             | Commit                             |
+| -------------------------------------------------------------------------------- | ---------------------------------- |
+| Leaflet moved into `packages/mapml-leaflet` (renames only)                       | `2ba55beb`                         |
+| MapML-OpenLayers, MapML-MapLibre, mapml-test added (`git subtree add`, ids kept) | `b05db703`, `22d7c8eb`, `0b0cb0b8` |
+| `test/test` flattened into `test/`                                               | `9cb81077`                         |
+| npm workspace, root scripts, one lockfile, harness and workflow paths            | `09a3c76c`                         |
+
+The root lockfile keeps each package's own dependency tree from its former
+lockfile (in `packages/<name>/node_modules`), so every bundle builds
+byte-identical to the separate repositories' builds. Deduplicating and
+upgrading come later (G).
+
+Still to do, each its own commit:
+
+- A. This plan brought up to date.
+- B. Port-specific tests run from the root: `test:unit` and `test:e2e` in
+  every package, `npm run test:packages` at the root.
+- C. Leaflet's `MOVED` specs removed, keeping what only Leaflet can test
+  (step 3.4 below).
+- D. READMEs and docs for the new setup (one `npm ci` at the root).
+- E. The two `.github/copilot-instructions.md` (the root's and `test/`'s)
+  merged.
+- F. The release `dist/`: the root copy of the Leaflet build,
+  `dist/mapml-*/`, every bundle named `mapml.js`, the loader (steps 3.2 and
+  3.3 below).
+- G. Dependencies deduplicated and upgraded, then the full suite run.
+- H. The harness's `MapML.js` implementation renamed `MapML-Leaflet`
+  (`MapML.js` kept as an alias; `porting.json` keys renamed), since
+  `MapML.js` now names the repository.
+- Then CI and `sync.yml` back on (step 3.5), and the PR to Maps4HTML.
+
+The original outline:
+
 1. Finish the prerequisites.
 2. Prepare the harness in this repository first: `implementations.js` and
    `run.mjs` accept workspace paths as well as sibling folders, so the move is
    only configuration.
 3. On a new branch off Maps4HTML/MapML.js `main`:
-   1. Import the histories into `packages/` and `test/` (`git subtree add` or
-      `git filter-repo`): one commit that moves files and changes no content.
+   1. Import the histories into `packages/` and `test/` (`git mv` for
+      MapML.js's own files, `git subtree add` for the others, which keeps
+      their commit ids): commits that move files and change no content.
    2. A separate commit adds npm workspaces, the root scripts, the release
       `dist/` layout and the loader.
    3. Rename the ports' bundles to `mapml.js`; add the banner, the
