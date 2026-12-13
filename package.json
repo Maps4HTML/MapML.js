@@ -45,7 +45,9 @@
     "test": "node test/scripts/run.mjs",
     "test:leaflet": "node test/scripts/run.mjs leaflet",
     "test:openlayers": "node test/scripts/run.mjs openlayers",
-    "test:maplibre": "node test/scripts/run.mjs maplibre"
+    "test:maplibre": "node test/scripts/run.mjs maplibre",
+    "test:unit": "npm run test:unit --workspaces --if-present",
+    "test:packages": "npm run test:unit --workspaces --if-present && npm run test:e2e --workspaces --if-present"
   },
   "engines": {
     "node": ">=22.22.2"

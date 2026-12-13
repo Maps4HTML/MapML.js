@@ -31,6 +31,7 @@
     "postinstall": "npm run sync:locales",
     "sync:locales": "node scripts/sync-locales.mjs",
     "test": "vitest run",
+    "test:unit": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test"
   },

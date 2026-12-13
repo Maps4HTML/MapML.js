@@ -38,6 +38,7 @@
     "experiments": "npm run build && node scripts/copy-to-experiments.js",
     "preview": "vite preview",
     "test": "playwright test",
+    "test:e2e": "playwright test",
     "test:ui": "playwright test --ui",
     "test:cross-port": "playwright test --config=playwright.cross-port.config.js",
     "test:unit": "vitest run",

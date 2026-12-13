@@ -227,8 +227,8 @@ folder and run with its own tools:
 
 Every package names its scripts the same way, `test:unit` and `test:e2e`,
 and the root runs them all with `npm run test:packages` (`npm test` runs the
-cross-port suite). The ports' end-to-end suites each start a Vite server on
-port 5173, so they run one after the other.
+cross-port suite). The ports' end-to-end suites start their own Vite
+server, MapML-OpenLayers' on port 5173 and MapML-MapLibre's on 5174.
 
 A feature is developed in one implementation's folder against its own tests
 and the cross-port spec for it (`npm run test:openlayers -- e2e/<spec>`), then
