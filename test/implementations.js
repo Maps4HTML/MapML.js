@@ -69,7 +69,7 @@ export const IMPLEMENTATIONS = [
       'map-area',
       'pmtiles-stylesheet'
     ],
-    // Its own e2e suite is the upstream of test/e2e; see docs/PLAN.md.
+    // Its own e2e suite became test/e2e; its *-leaflet specs are its own.
     portTests: null
   },
   {

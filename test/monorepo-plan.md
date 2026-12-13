@@ -86,7 +86,7 @@ reverted on its own, and git's rename detection keeps `blame` working.
 MapML.js/
   package.json             npm workspaces; the published @maps4html/mapml
   packages/
-    mapml-leaflet/         today's MapML.js (src/, Gruntfile.js, its own tests)
+    mapml-leaflet/         today's MapML.js (src/, Gruntfile.js)
     mapml-openlayers/      MapML-OpenLayers
     mapml-maplibre/        MapML-MapLibre
   test/                    this repository: harness, docs, porting.json, e2e/
@@ -207,10 +207,10 @@ Document what isn't:
   implementations in `packages/` instead of sibling checkouts; `--siblings`
   stays for gcds-ext-map, which remains a separate repository.
 - `porting.json` records one commit for all three.
-- MapML.js's own `test/e2e` goes. Before that, prune MapML.js's tests to the
-  ones that test behaviour the cross-port suite can't (Leaflet internals);
-  they move to `packages/mapml-leaflet/test`, like the ports' remaining
-  port-specific tests.
+- MapML.js's own `test/e2e` is gone (C): 132 of its 133 specs were `MOVED`
+  copies, and the last one was skipped and already removed from this suite.
+  Behaviour only Leaflet has is tested by the `*-leaflet` specs here, which
+  run only on it. Its Jest unit specs had not run since 2024 and went too.
 
 ### Port-specific tests
 
@@ -219,11 +219,11 @@ its internals, its own handling of input the contract doesn't cover), each
 with a reason in `porting.json` (`kept`). They stay in the implementation's
 folder and run with its own tools:
 
-| Package            | End to end (Playwright)                              | Unit (Vitest)                 |
-| ------------------ | ---------------------------------------------------- | ----------------------------- |
-| `mapml-leaflet`    | `test/e2e` (132 of 133 specs `MOVED`; prune, step C) | none                          |
-| `mapml-openlayers` | `test/*.test.js` (9 files; 8 kept, 1 pending)        | `test/unit` (7 files)         |
-| `mapml-maplibre`   | `tests/*.spec.ts` (19 files, kept)                   | `src/**/*.test.ts` (22 files) |
+| Package            | End to end (Playwright)                                                                          | Unit (Vitest)                 |
+| ------------------ | ------------------------------------------------------------------------------------------------ | ----------------------------- |
+| `mapml-leaflet`    | none: its `test/` was removed (C); the cross-port suite tests it, with its own `*-leaflet` specs | none                          |
+| `mapml-openlayers` | `test/*.test.js` (9 files; 8 kept, 1 pending)                                                    | `test/unit` (7 files)         |
+| `mapml-maplibre`   | `tests/*.spec.ts` (19 files, kept)                                                               | `src/**/*.test.ts` (22 files) |
 
 Every package names its scripts the same way, `test:unit` and `test:e2e`,
 and the root runs them all with `npm run test:packages` (`npm test` runs the
@@ -270,11 +270,11 @@ upgrading come later (G).
 
 Still to do, each its own commit:
 
-- A. This plan brought up to date.
+- A. This plan brought up to date. Done, `f349bb84`.
 - B. Port-specific tests run from the root: `test:unit` and `test:e2e` in
-  every package, `npm run test:packages` at the root.
-- C. Leaflet's `MOVED` specs removed, keeping what only Leaflet can test
-  (step 3.4 below).
+  every package, `npm run test:packages` at the root. Done, `d9fe190c`.
+- C. Done. Leaflet's old `test/` removed (step 3.4 below): nothing in it
+  ran, and the cross-port suite covers it.
 - D. READMEs and docs for the new setup (one `npm ci` at the root).
 - E. The two `.github/copilot-instructions.md` (the root's and `test/`'s)
   merged.

@@ -33,10 +33,7 @@
     }
   ],
   "scripts": {
-    "build": "grunt clean:dist copy:main copy:images customRollup cssmin",
-    "test-serve": "node test/server.js",
-    "postinstall": "npx playwright install",
-    "test": "npx playwright test --retries=3 --workers=1"
+    "build": "grunt clean:dist copy:main copy:images customRollup cssmin"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",

@@ -19,7 +19,7 @@ module.exports = function(grunt) {
       }
     },
     jshint: {
-      files: ['Gruntfile.js', 'src/**/*.js','test/**/*.spec.js'],
+      files: ['Gruntfile.js', 'src/**/*.js'],
       options: {
         // options here to override JSHint defaults
         globals: {
@@ -170,8 +170,7 @@ module.exports = function(grunt) {
       },
       files: {
         src: [
-          "src/**/*.js",
-          "test/**/*.js"
+          "src/**/*.js"
         ]
       }
     }

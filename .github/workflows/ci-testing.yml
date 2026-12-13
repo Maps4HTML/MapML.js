@@ -1,9 +1,8 @@
 name: Continuous Testing
 
-# Off for pull requests: MapML.js's e2e specs have moved to mapml-test
-# (https://github.com/prushforth/mapml-test), and the copies here are no
-# longer kept up to date. Pull requests will run mapml-test's suite once it
-# joins this repository. Can still be run by hand from the Actions tab.
+# The cross-port suite (test/) against the Leaflet implementation. Off for
+# pull requests until the monorepo's CI is settled (test/monorepo-plan.md);
+# can be run by hand from the Actions tab.
 on: [workflow_dispatch]
 
 jobs:
@@ -27,10 +26,10 @@ jobs:
         key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
     - run: npx playwright install --with-deps
       if: steps.playwright-cache.outputs.cache-hit != 'true'
+      working-directory: test
     - run: npx playwright install-deps
       if: steps.playwright-cache.outputs.cache-hit == 'true'
-    - run: npm run build:leaflet
-    - run: xvfb-run --auto-servernum -- npx playwright test --grep-invert="popupTabNavigation\.test\.js|layerContextMenuKeyboard\.test\.js"  --workers=1 --retries=3
-      working-directory: packages/mapml-leaflet
+      working-directory: test
+    - run: xvfb-run --auto-servernum -- npm run test:leaflet -- -- --workers=1 --retries=3
       env:
         CI: true
