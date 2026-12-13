@@ -1,9 +1,8 @@
 name: Sync Repositories
 
-on: 
-  push:
-    branches:
-      - main
+# Off until the monorepo PR: pushes to main no longer copy dist/ to the
+# repositories below. Can still be run by hand from the Actions tab.
+on: [workflow_dispatch]
 
 jobs:
   build:
