@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <title>&lt;map-feature-extent&gt; Test (CBMTILE)</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script type="module" src="../mapml.js"></script>
+    <style>
+      mapml-viewer {
+        width: 500px;
+        height: 500px;
+      }
+
+    </style>
+  </head>
+
+  <body>
+  <!-- CBMTILE counterpart of map-feature-extent.html: the same feature, and a
+       map-meta extent to its north-west, in CBMTILE pcrs. -->
+  <mapml-viewer data-testid="viewer" projection="CBMTILE" zoom="10" lon="-75.6" lat="45.4" controls>
+
+    <map-layer data-testid="layer1" label="Polygon" checked>
+      <map-meta name="projection" content="CBMTILE"></map-meta>
+      <map-meta data-testid="meta-zoom1" name="zoom" content="min=4,max=10"></map-meta>
+      <map-meta data-testid="meta-ext1" name="extent" content="top-left-easting=-1000000, top-left-northing=2000000, bottom-right-easting=500000, bottom-right-northing=500000"></map-meta>
+      <map-feature data-testid="f1" zoom="11" max="11" min="3">
+        <map-featurecaption>Click me!</map-featurecaption>
+        <map-geometry>
+            <map-polygon>
+              <map-coordinates>-75.8242035 45.3526278 -75.6793213 45.4572409 -75.5680847 45.4692806 -75.6092834 45.4215881 -75.5756378 45.3810901 -75.7946777 45.3120804</map-coordinates>
+            </map-polygon>
+        </map-geometry>
+        <map-properties><h2>A polygon</h2></map-properties>
+      </map-feature>
+    </map-layer>
+
+  </mapml-viewer>
+</body>
+
+</html>

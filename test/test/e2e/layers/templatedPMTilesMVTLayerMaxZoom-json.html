@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>templatedPMTilesMVTLayerMaxZoom-json.html</title>
+    <script type="module" src="../mapml.js"></script>
+  </head>
+  <body>
+    <!-- The Spearfish tiles at zoom 12 only (the zoom input's max), shown to
+         zoom 14 (the zoom meta's max). -->
+    <mapml-viewer data-testid="viewer" controls style="width: 500px;height: 500px;"  projection="OSMTILE"  zoom="13" lat="44.436108753775116" lon="-103.75024795532228" >
+      <map-layer label="Custom styled spearfish tiles" data-testid="spearfish" checked>
+        <map-link rel="stylesheet" type="application/vnd.maplibre-style+json" href="./customPmtilesStyleRules.json"></map-link>
+        <map-extent units="OSMTILE" label="Spearfish" checked="checked">
+          <map-meta name="zoom" content="min=0,max=14"></map-meta>
+          <map-input name="z" type="zoom" value="12" min="0" max="12"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix" min="866" max="869"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix" min="1481" max="1483"></map-input>
+          <map-link id='mvt'  rel="tile" type="application/vnd.mapbox-vector-tile" tref="../tiles/osmtile/{z}/{y}/{x}.mvt?format=application/vnd.mapbox-vector-tile" ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

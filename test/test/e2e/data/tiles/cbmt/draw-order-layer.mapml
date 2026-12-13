@@ -1,0 +1,21 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+    <map-head>
+        <map-title>A features link to draw-order/0/3/4.mapml</map-title>
+        <map-meta name="projection" content="CBMTILE"></map-meta>
+        <map-style>
+          .under, .over { fill: #0000ff; fill-opacity: 1; stroke: none; }
+        </map-style>
+    </map-head>
+    <map-body>
+        <!-- added by script to layers/templatedFeaturesOrTilesDrawOrder.html:
+             its link fetches as soon as it is added, with no move -->
+        <map-extent units="CBMTILE" checked="checked">
+            <map-input name="z" type="zoom" min="0" max="18" value="0"></map-input>
+            <map-input name="xmin" type="location" units="gcrs" axis="longitude" position="top-left" min="-76" max="-74"></map-input>
+            <map-input name="ymin" type="location" units="gcrs" axis="latitude" position="bottom-right" min="45" max="46"></map-input>
+            <map-input name="xmax" type="location" units="gcrs" axis="longitude" position="bottom-right" min="-76" max="-74"></map-input>
+            <map-input name="ymax" type="location" units="gcrs" axis="latitude" position="top-left" min="45" max="46"></map-input>
+            <map-link rel="features" tref="draw-order/0/3/4.mapml?{xmin},{ymin},{xmax},{ymax},{z}"></map-link>
+        </map-extent>
+    </map-body>
+</mapml->

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>map-change event</title>
+    <script type="module" src="/mapml.js"></script>
+    <style>
+        mapml-viewer {
+            width: 100%;
+            height: 100vh
+        }
+        map-layer {
+            display: none;
+        }
+    </style>    
+</head>
+
+<body>
+    <!-- map-change-event.test.js creates the viewer in each projection it runs
+         in, with one inline layer drawn from the local test tiles:
+         <mapml-viewer projection="..." zoom="..." lat="45" lon="-90" controls>
+           <map-layer label="Tiles" checked>
+             <map-extent label="Tile extent" units="..." checked>
+               <map-input name="z" type="zoom" ...></map-input>
+               <map-input name="x" type="location" ...></map-input>
+               <map-input name="y" type="location" ...></map-input>
+               <map-link rel="tile" tref="/tiles/.../..."></map-link>
+             </map-extent>
+           </map-layer>
+         </mapml-viewer> -->
+</body>
+
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>map-tile-testOSMTILE.html</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="module" src="mapml.js"></script>
+  <style>
+    map-layer {
+        display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- centred on the middle of tile col=1 row=1 at zoom 2 -->
+  <mapml-viewer data-testid="viewer" width="500" height="500" projection="OSMTILE" zoom="2" lat="40.979898" lon="-45" controls>
+
+    <map-layer label="Static Tile Test Layer" checked>
+      <map-meta name="zoom" content="min=0,max=10"></map-meta>
+      <map-meta name="projection" content="OSMTILE"></map-meta>
+
+      <!-- Static tiles for testing -->
+      <map-tile zoom="0" row="0" col="0" src="tiles/green-tile.png"></map-tile>
+      <map-tile zoom="1" col="0" row="0" src="tiles/green-tile.png"></map-tile>
+      <map-tile zoom="1" col="0" row="1" src="tiles/green-tile.png"></map-tile>
+      <map-tile zoom="1" col="1" row="0" src="tiles/green-tile.png"></map-tile>
+      <map-tile zoom="1" col="1" row="1" src="tiles/green-tile.png"></map-tile>
+      <map-tile zoom="2" col="0" row="0" src="tiles/green-tile.png"></map-tile>
+      <map-tile zoom="2" col="0" row="1" src="tiles/green-tile.png"></map-tile>
+      <map-tile zoom="2" col="0" row="2" src="tiles/green-tile.png"></map-tile>
+      <map-tile zoom="2" col="1" row="0" src="tiles/green-tile.png"></map-tile>
+      <map-tile zoom="2" col="1" row="1" src="tiles/green-tile.png"></map-tile>
+      <map-tile zoom="2" col="1" row="2" src="tiles/green-tile.png"></map-tile>
+      <map-tile zoom="2" col="2" row="0" src="tiles/green-tile.png"></map-tile>
+      <map-tile zoom="2" col="2" row="1" src="tiles/green-tile.png"></map-tile>
+      <map-tile zoom="2" col="2" row="2" src="tiles/green-tile.png"></map-tile>
+
+    </map-layer>
+
+  </mapml-viewer>
+
+</body>
+
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <title>matchMedia API</title>
+    <script type="module" src="mapml.js"></script>
+    <style>
+        mapml-viewer {
+            width: 100%;
+            height: 50vh;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        document.addEventListener('DOMContentLoaded', async (e) => {
+            // Wait for the viewer to be defined and ready before using its API:
+            // an implementation may define its elements lazily, after
+            // DOMContentLoaded (gcds-ext-map, a lazily loaded Stencil component).
+            // See mapml-test docs/CONTRACT.md, "Public API that specs may use".
+            await customElements.whenDefined('mapml-viewer');
+            await document.querySelector('mapml-viewer').whenReady();
+            const header = document.getElementById('preferred-color');
+
+            let l, map = document.querySelector('mapml-viewer'),
+                preferenceMatcher = map.matchMedia('(prefers-color-scheme: dark)'),
+                prefersDark = preferenceMatcher.matches;
+
+            const changePreference = (prefersDark) => {
+                if (prefersDark) {
+                    header.textContent = 'Prefers dark'
+                } else {
+                    header.textContent = 'Prefers light'
+                }
+            };
+
+            changePreference(prefersDark);
+        });
+    </script>
+
+    <mapml-viewer projection="OSMTILE" zoom="9" lat="44.630550504861795" lon="-103.86611938476564" controls>
+    </mapml-viewer>
+    
+    <h3 id="preferred-color"></h3>
+</body>
+
+</html>

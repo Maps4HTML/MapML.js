@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>static-featuresOSMTILE.html</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="module" src="mapml.js"></script>
+  <style>
+    map-layer {
+        display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- The OSMTILE counterpart of static-features.html: the same five
+       tilematrix squares at zoom 2, nine columns west and ten rows north,
+       in the same place in the viewer. -->
+  <mapml-viewer data-testid="viewer" width="500" height="500" projection="OSMTILE" zoom="2" lat="29.87" lon="-28.08" controls>
+
+    <map-layer label="Static inline content" checked>
+      <map-meta name="zoom" content="min=0,max=10"></map-meta>
+      <map-meta name="projection" content="OSMTILE"></map-meta>
+      <map-feature zoom="2" min="2" max="2">
+        <map-geometry cs="tilematrix">
+          <map-polygon>
+            <map-coordinates>1 0 2 0 2 1 1 1 1 0</map-coordinates>
+          </map-polygon>
+        </map-geometry>
+      </map-feature>
+      <map-feature zoom="2" min="2" max="2">
+        <map-geometry cs="tilematrix">
+          <map-polygon>
+            <map-coordinates>1 1 1 2 2 2 2 1 1 1</map-coordinates>
+          </map-polygon>
+        </map-geometry>
+      </map-feature>
+      <map-feature zoom="2" min="2" max="2">
+        <map-geometry cs="tilematrix">
+          <map-polygon>
+            <map-coordinates>0 1 0 2 1 2 1 1 0 1</map-coordinates>
+          </map-polygon>
+        </map-geometry>
+      </map-feature>
+      <map-feature zoom="2" min="2" max="2">
+        <map-geometry cs="tilematrix">
+          <map-polygon>
+            <map-coordinates>0 0 0 1 1 1 1 0 0 0</map-coordinates>
+          </map-polygon>
+        </map-geometry>
+      </map-feature>
+      <map-feature zoom="2" min="2" max="2">
+        <map-geometry cs="tilematrix">
+          <map-polygon>
+            <map-coordinates>2 1 2 2 3 2 3 1 2 1</map-coordinates>
+          </map-polygon>
+        </map-geometry>
+      </map-feature>
+    </map-layer>
+
+    <map-layer id="US" label="static remote features" src="data/us_pop_density_osmtile.mapml" ></map-layer>
+  </mapml-viewer>
+
+</body>
+
+</html>

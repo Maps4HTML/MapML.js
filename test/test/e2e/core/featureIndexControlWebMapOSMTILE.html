@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Feature index control (OSMTILE, web-map)</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- For core/featureIndexControl.test.js: the web-map counterpart of
+       featureIndexControlOSMTILE.html. ?preference forces the overlay
+       on with M.options.featureIndexOverlayOption, as featureIndexOverlay.html
+       does; it must be set before the implementation loads. -->
+  <script>
+    if (new URLSearchParams(location.search).has('preference')) {
+      let options = document.createElement("map-options");
+      options.innerHTML = '{"featureIndexOverlayOption":true}';
+      document.head.appendChild(options);
+    }
+  </script>
+  <script type="module" src="mapml.js"></script>
+  <style>
+    map-layer { display: none; }
+  </style>
+</head>
+
+<body>
+<map is="web-map" style="width: 500px;height: 500px;" projection="OSMTILE" zoom="1" lat="45.5052040" lon="-75.2202344" controls controlslist="featureindex">
+  <map-layer src="data/osmtile/osmtile.mapml" checked></map-layer>
+</map>
+<script>
+  // ?featureindex: the author's featureindex attribute, present when the
+  // viewer upgrades (this classic script runs before the deferred module).
+  if (new URLSearchParams(location.search).has('featureindex')) {
+    document.querySelector('map[is="web-map"]').setAttribute('featureindex', '');
+  }
+</script>
+</body>
+
+</html>

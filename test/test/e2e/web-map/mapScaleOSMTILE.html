@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>mapScaleOSMTILE.html</title>
+  <meta charset="UTF-8">
+  <script type="module" src="mapml.js"></script>
+  <style>
+    html {
+      height: 100%
+    }
+
+    body {
+      height: inherit
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- The OSMTILE counterpart of map.html, for mapScale.test.js: the same
+       size, starting at zoom 2, with a layer that covers the world and whose
+       zoom range is 2 to 4 (map.html's is 0 to 4), so zooming in from the
+       start reaches the maximum in two steps, as there. Its tiles stop at
+       zoom 3. -->
+  <map is="web-map" style="width: 500px;height: 500px;" projection="OSMTILE" zoom="2" lat="45" lon="10" controls>
+    <map-layer label="OSMTILE - INLINE" checked>
+      <map-meta name="zoom" content="min=2,max=4"></map-meta>
+      <map-extent units="OSMTILE" checked hidden>
+        <map-input name="z" type="zoom" value="3" min="2" max="3"></map-input>
+        <map-input name="y" type="location" axis="row" units="tilematrix" min="0" max="7"></map-input>
+        <map-input name="x" type="location" axis="column" units="tilematrix" min="0" max="7"></map-input>
+        <map-link rel="tile" tref="/data/osmtile/{z}/{x}/{y}.png"></map-link>
+      </map-extent>
+    </map-layer>
+  </map>
+</body>
+
+</html>

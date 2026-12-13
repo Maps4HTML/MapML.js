@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>A web-map that never upgrades</title>
+  <script type="module" src="mapml.js"></script>
+  <style>
+    [is="web-map"] > :not(area) {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- An `is` attribute set after the element was created never makes it a
+       customized built-in: this <map> stays a plain HTMLMapElement, as every
+       <map is="web-map"> does in a browser without customized built-ins
+       (WebKit). This classic script runs before the mapml.js module defines
+       the elements, so they connect inside a web-map that never upgraded. -->
+  <script>
+    const map = document.createElement('map');
+    map.setAttribute('is', 'web-map');
+    map.setAttribute('name', 'fallback');
+    map.setAttribute('projection', 'OSMTILE');
+    map.setAttribute('zoom', '2');
+    map.setAttribute('lat', '0');
+    map.setAttribute('lon', '0');
+    map.setAttribute('controls', '');
+    map.innerHTML = `
+      <map-caption>A map that never upgrades</map-caption>
+      <map-layer label="Inline" checked>
+        <map-meta name="projection" content="OSMTILE"></map-meta>
+        <map-style>.fallback-feature { stroke: red; }</map-style>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" value="3" min="2" max="3"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix" min="0" max="7"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix" min="0" max="7"></map-input>
+          <map-link rel="tile" tref="/data/osmtile/{z}/{x}/{y}.png"></map-link>
+        </map-extent>
+        <map-feature class="fallback-feature">
+          <map-featurecaption>A feature</map-featurecaption>
+          <map-geometry>
+            <map-a href="#4,0,0">
+              <map-point><map-coordinates>0 0</map-coordinates></map-point>
+            </map-a>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+      <map-layer label="Remote" src="osm.mapml" checked></map-layer>
+      <area shape="rect" coords="10,10,110,110" href="#fallback-area" alt="An area of the image map">`;
+    document.body.append(map);
+  </script>
+  <img usemap="#fallback" src="images/toporama_en.jpg" width="300" height="150" alt="The image map's picture">
+</body>
+
+</html>

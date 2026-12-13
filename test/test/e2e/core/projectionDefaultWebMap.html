@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<script type="module" src="mapml.js"></script>
+	<title>Default Projection (web-map)</title>
+</head>
+<body>
+	<!-- projectionDefault.html in a <map is="web-map">, which has its own
+	     projection default in MapML.js. -->
+	<map is="web-map">
+		<map-layer label="Rectangle" checked>
+			<!-- A colour nothing else on the map has, so projectionDefault.test.js
+			     can find where the rectangle is drawn. -->
+			<map-style>
+				.rectangle { fill: rgb(255, 0, 255); fill-opacity: 1; stroke: none; }
+			</map-style>
+			<map-feature class="rectangle">
+				<map-featurecaption>Rectangle</map-featurecaption>
+				<map-geometry>
+					<map-polygon>
+						<map-coordinates>-123.216259390223 55.90361621419453 -123.216259390223 -0.5886925650467134 78.15130158758717 -0.5886925650467134 78.15130158758717 55.90361621419453 -123.216259390223 55.90361621419453
+						</map-coordinates>
+					</map-polygon>
+				</map-geometry>
+				<map-properties>Rectangle</map-properties>
+			</map-feature>
+		</map-layer>
+	</map>
+</body>
+</html>

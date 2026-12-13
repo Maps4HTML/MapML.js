@@ -1,0 +1,226 @@
+FILE MapML-OpenLayers test/remote-layer.test.js
+- L29 "remote content is grafted into the layer shadow root"
+  behaviour: a `<map-layer src>` puts the fetched document's content (its `<map-extent>` and `<map-title>`) in its shadow root and leaves its light DOM empty
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-layer/layer-src.test.js:92 "Test that a map-layer with inline content can transition to remote (src-based) content"; test/e2e/elements/map-extent/map-extent-api.test.js:150 "map-extent.getLayerEl() works"
+- L50 "the layer label is derived from the remote map-title"
+  behaviour: a remote layer's `label` is the document's `<map-title>`, not its label attribute
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-layer/layer-src.test.js:50 "Test that a map-layer with src attribute can transition to inline content"; test/e2e/api/domApi-HTMLLayerElement.test.js:19 "Setting HTMLLayerElement.label sets the layer name per spec"
+- L59 "the layer control shows the remote map-title"
+  behaviour: the layer control names a remote layer with its document's `<map-title>`
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/domApi-HTMLLayerElement.test.js:19 "Setting HTMLLayerElement.label sets the layer name per spec"; test/e2e/core/general/dragDrop.js:137 "Drag and drop of Invalid text"
+- L69 "projection and extent are derived from the grafted map-extent"
+  behaviour: a remote layer's projection and `extent` (its zoom range included) come from the grafted `<map-extent>`
+  verdict: PARTLY
+  evidence: test/e2e/elements/map-layer/layer-extent.test.js:61 "map-layer.extent min/maxZoom from map-inputs"; test/e2e/elements/map-layer/layer-extent.test.js:73 "map-layer.extent bounds from map-inputs"
+  gap: nothing asserts that a remote layer's `extent.projection` is the grafted extent's projection (CBMTILE). Add it to elements/map-layer/layer-extent.test.js:61, which already reads the remote layer's extent. `getProjection()` is in neither the contract nor web-map-doc.
+- L87 "the grafted extent produces a tile layer in the layer group"
+  behaviour: a remote layer's tile link fetches tiles and draws them
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/general/domApi.js:129 "Create a layer with document.createElement(map-layer)"
+FILE-VERDICT: move then delete
+
+FILE MapML-OpenLayers test/remote-extent-layer-control.test.js
+- L32 "a remote layer contributes its extent to the layer control"
+  behaviour: the extents of a `<map-layer src>` appear by name in the layer's settings in the layer control
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-extent/map-extent-checked-ordering.test.js:163 "Unchecking and re-checking an extent keeps its place"
+- L42 "a remote extent's map-select renders in the extent settings"
+  behaviour: a `<map-select>` inside a remote extent appears in the extent's settings as a `<details>` with a `<select>` labelled by its name, with one option per `<map-option>`
+  verdict: PARTLY
+  evidence: test/e2e/layers/templatedFeaturesFilter.test.js:181 "<map-select> <map-option> attributes are copied to layer control <option> elements"
+  gap: only an inline `<map-extent>` is tested. Add a `<map-layer src>` fixture variant to layers/templatedFeaturesFilter.test.js, the same way map-extent-checked-ordering runs both inline and remote.
+- L55 "changing the remote select redraws the image with the new STYLES"
+  behaviour: choosing an option of a remote extent's select fetches the link again with the new value
+  verdict: PARTLY
+  evidence: test/e2e/layers/templatedFeaturesFilter.test.js:123 "User can select/filter features by category"
+  gap: the remote extent and a `rel="image"` link are not tested. Add them to layers/templatedFeaturesFilter.test.js (remote variant) or layers/templatedImageLayer.test.js.
+FILE-VERDICT: move then delete
+
+FILE MapML-OpenLayers test/meta.test.js
+- L30 "map-meta custom element is defined"
+  behaviour: `<map-meta>` is a defined custom element
+  verdict: UNCOVERED
+  evidence: none
+  gap: this is a trivial check. If it is kept, make it one line of new: test/e2e/elements/map-meta/map-meta-api.test.js.
+- L37 "map-meta name/content reflect and validate"
+  behaviour: `name` and `content` reflect their attributes; the `name` setter accepts only projection, extent, cs and zoom, and a `cs` content outside the known values is rejected (MapML.js map-meta.js)
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-meta/map-meta-api.test.js (this API is undocumented in web-map-doc, so CONTRACT.md needs a note).
+- L60 "layer.extent derives from map-meta extent + zoom"
+  behaviour: a layer's `<map-meta name="extent">` in gcrs and its `<map-meta name="zoom">` give `layer.extent` (corners in every coordinate system, and the zoom range)
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/axisInferring.test.js:122 "GCRS inferring"; test/e2e/elements/map-feature/map-feature-extent.test.js:105 "bounds of map-meta + map-feature extent bounds equal map-layer extent bounds"; test/e2e/elements/map-feature/map-feature-extent.test.js:112 "zoom bounds of layer include the zoom bounds of child features and map-meta"
+- L90 "layer without meta falls back to the whole projection extent"
+  behaviour: an extent whose location inputs have no min/max gives the layer the projection's whole extent, with the zoom input's range
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/missingMetaParameters.test.js:107 "Templated tiles with missing <map-meta name='zoom'></map-meta> & extent"; test/e2e/elements/map-extent/map-extent.test.js:358 "An empty layer's extent equals projection extent + it updates once content is added to the layer"
+- L103 "map-input zoom min/max fall back to an ancestor map-meta zoom"
+  behaviour: `min`/`max` of a `<map-input type="zoom">` without those attributes come from the `<map-meta name="zoom">`, else from the layer's extent (MapML.js map-input.js)
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-input/map-input-api.test.js
+- L117 "map-extent derives bounds from location inputs and zoom from meta"
+  behaviour: an extent's bounds come from its location inputs, and its zoom range from the layer's `<map-meta name="zoom">` (the OL test reads `_extentGroup`)
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-layer/layer-extent.test.js:73 "map-layer.extent bounds from map-inputs"; test/e2e/elements/map-layer/layer-extent.test.js:127 "map-layer.extent bounds update with addition of map-meta children"
+- L140 "layer.extent zoom reflects child extent + layer meta union"
+  behaviour: `layer.extent.zoom` is the layer's zoom meta when its extent's zoom input has no min/max
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-layer/layer-extent.test.js:127 "map-layer.extent bounds update with addition of map-meta children"
+- L148 "tile layer applies derived display-zoom range (OL exclusive min)"
+  behaviour: a tile link draws from the minimum to the maximum of its layer's zoom meta, and the layer is disabled outside that range (the OL test checks OL's minZoom−1 mapping)
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/templatedTileLayer.test.js:96 "Tiles load in on default map zoom level"; test/e2e/layers/general/isVisible.js:47 "isVisible property false when zoomed out of bounds (zooming in)"; test/e2e/layers/general/isVisible.js:61 "isVisible property false when zoomed out of bounds (zooming out)"
+- L161 "tile layer requests only the tiles its map-input bounds span, unclipped"
+  behaviour: an image tile link fetches only the tiles its location-input bounds span, and draws them whole, not clipped to the bounds
+  verdict: PARTLY
+  evidence: test/e2e/layers/templatedMapMLTileLayer.test.js:138 "Test that ONLY tiles spanning the layer extent are loaded and rendered"
+  gap: only `text/mapml` tiles are tested. Image tiles bounded by location inputs (fetch only the spanned tiles, draw the edge tiles whole, as CONTRACT "Tile zooms" says) should go into layers/templatedTileLayer.test.js.
+- L195 "a whole-projection global tile layer leaves its extent unset so it wraps"
+  behaviour: a whole-world OSMTILE tile layer repeats across the antimeridian (MapML.js's OSMTILE is Leaflet's EPSG3857, which sets wrapLng)
+  verdict: UNCOVERED
+  evidence: none
+  gap: add an OSMTILE test to layers/templatedTileLayer.test.js that pans past ±180° and checks by pixels that the tiles are still drawn and fetched.
+FILE-VERDICT: move then delete
+
+FILE MapML-OpenLayers test/layer-loadedmetadata.test.js
+- L22 "appending a map-layer fires loadedmetadata once it is ready"
+  behaviour: an appended `<map-layer>` fires `loadedmetadata` with `detail.target` set to the layer (MapML.js layer.js; documented in web-map-doc layer-api Events)
+  verdict: UNCOVERED
+  evidence: none
+  gap: add to api/domApi-HTMLLayerElement.test.js
+- L44 "a map-feature appended on loadedmetadata renders into the layer"
+  behaviour: a `<map-feature>` added in a `loadedmetadata` handler is drawn
+  verdict: UNCOVERED
+  evidence: none
+  gap: add to api/domApi-HTMLLayerElement.test.js, judged by pixels rather than `_mapmlvectors`
+FILE-VERDICT: move then delete
+
+FILE MapML-OpenLayers test/legend.test.js
+- L29 "legendLinks exposes the parsed link on the element"
+  behaviour: a `rel="legend"` link is parsed for its layer. `legendLinks` is an undocumented MapML.js property that is in neither CONTRACT.md nor web-map-doc. What users can see, the layer's name linking to the legend, is tested.
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-link/map-link-security.test.js:147 "a legend link makes the layer's name a link to it (${name})"
+FILE-VERDICT: delete (keep it only if `legendLinks` is added to CONTRACT.md)
+
+FILE MapML-MapLibre tests/remote-layer.spec.ts
+- L64 "Rm.1 fetches src, parses XML, and grafts <map-head>/<map-body> children into the shadow root"
+  behaviour: a `<map-layer src>` grafts the document's head and body content into its shadow root, and its light DOM stays empty
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-layer/layer-src.test.js:92 "Test that a map-layer with inline content can transition to remote (src-based) content"; test/e2e/elements/map-extent/map-extent-api.test.js:150 "map-extent.getLayerEl() works"
+- L102 "Rm.2 grafted <map-extent> upgrades to its custom-element class"
+  behaviour: a grafted `<map-extent>` is upgraded and finds its layer across the shadow boundary
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-extent/map-extent-api.test.js:150 "map-extent.getLayerEl() works"; test/e2e/elements/map-extent/map-extent-api.test.js:130 "map-extent.getMapEl() works"
+- L148 "Rm.3 <map-title> in remote doc wins over the label attribute"
+  behaviour: a remote layer's `label` and its name in the layer control are the document's `<map-title>`
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/domApi-HTMLLayerElement.test.js:19 "Setting HTMLLayerElement.label sets the layer name per spec"
+- L171 "Rm.4 <map-link rel=\"license\"> from remote <map-head> surfaces in the attribution popover"
+  behaviour: a license link in a remote document's `<map-head>` is shown in the attribution control
+  verdict: PARTLY
+  evidence: test/e2e/elements/map-link/map-link-security.test.js:98 "legitimate https license still renders as an anchor"
+  gap: only an inline license is tested. Add a license link to elements/map-link/map-link-security.mapml (the remote_legend layer's document) and assert it in map-link-security.test.js; the contract already says "inline or in its `<map-layer src>` document".
+- L191 "Rm.5 remote <map-link rel=\"tile\"> installs a raster tile layer and requests tiles"
+  behaviour: a remote layer's tile link fetches tiles and draws them
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/general/domApi.js:129 "Create a layer with document.createElement(map-layer)"
+- L229 "Rm.7 layer.extent reflects the remote extent envelope"
+  behaviour: a remote layer's `extent` (its zoom range included) comes from the grafted extent's inputs
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-layer/layer-extent.test.js:61 "map-layer.extent min/maxZoom from map-inputs"; test/e2e/elements/map-layer/layer-extent.test.js:73 "map-layer.extent bounds from map-inputs"
+- L259 "Rm.7b layer.extent bounds + zoom come from the remote doc’s <map-meta>"
+  behaviour: the extent and zoom `<map-meta>`s in a remote `<map-head>` give `layer.extent`, even when they differ from the inputs
+  verdict: PARTLY
+  evidence: test/e2e/elements/map-link/map-link.test.js:264 "${inlineOrRemote} link extent and zoom bounds fall back to the layer's map-meta"
+  gap: the spec checks only a link's extent falling back to the remote `<map-head>` metas, not the remote layer's own `extent`. Add a remote case to elements/map-layer/layer-extent.test.js.
+- L330 "Rm.8 fetch failure dispatches an error event and leaves the map rendering other layers"
+  behaviour: a `<map-layer src>` whose fetch fails dispatches `error`, grafts nothing, and other layers keep drawing (MapML.js layer.js dispatches `error`)
+  verdict: UNCOVERED
+  evidence: none
+  gap: add to elements/map-layer/layer-src.test.js. `fetchError` is a port property; MapML.js has `_fetchError`, which is private.
+- L385 "Rm.9 changing src at runtime re-fetches and re-grafts"
+  behaviour: setting a new `src` fetches the new document and replaces the content and label
+  verdict: PARTLY
+  evidence: test/e2e/elements/map-layer/layer-src.test.js:92 "Test that a map-layer with inline content can transition to remote (src-based) content"
+  gap: the spec tests inline→src but not one src→another src (old content replaced, new title becomes the label). Add it to elements/map-layer/layer-src.test.js.
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/extent-derivation.spec.ts
+- L40 "exposes topLeft/bottomRight with pcrs, gcrs, tcrs[], tilematrix[], zoom, projection"
+  behaviour: `<map-extent>.extent` has the full envelope shape, and its gcrs corners equal its longitude/latitude inputs' min/max
+  verdict: PARTLY
+  evidence: test/e2e/elements/map-extent/map-extent.test.js:377 "map-extent.extent set by map-meta and/or map-inputs"; test/e2e/core/missingMetaParameters.test.js:80 "Templated features with missing <map-meta name='zoom'></map-meta>"
+  gap: no spec reads back a map-extent's gcrs corners from gcrs location inputs, or the per-zoom tcrs/tilematrix arrays. Add to elements/map-extent/map-extent.test.js.
+- L97 "reprojects a TILEMATRIX <map-input> pair to the envelope at the zoom input’s value"
+  behaviour: tilematrix column/row inputs are read at the zoom input's value
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-layer/layer-extent.test.js:73 "map-layer.extent bounds from map-inputs"; test/e2e/elements/map-extent/map-extent.test.js:377 "map-extent.extent set by map-meta and/or map-inputs"
+- L138 "prefers <map-meta name=\"zoom\"> over <map-input type=\"zoom\"> min/max"
+  behaviour: the extent's zoom meta sets the display zooms; the zoom input sets the native zooms
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-layer/layer-extent.test.js:96 "map-layer.extent bounds update when map-extent changes extent due to map-meta"
+- L170 "cascades to the parent <map-layer>’s <map-meta name=\"zoom\"> when the extent has none"
+  behaviour: an extent without a zoom meta takes its layer's zoom meta for its display zooms
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-layer/layer-extent.test.js:127 "map-layer.extent bounds update with addition of map-meta children"
+- L201 "falls back to the whole projection extent + native zoom range when nothing is declared"
+  behaviour: unbounded inputs give the projection's whole extent and zoom range
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/missingMetaParameters.test.js:107 "Templated tiles with missing <map-meta name='zoom'></map-meta> & extent"; test/e2e/elements/map-extent/map-extent.test.js:358 "An empty layer's extent equals projection extent + it updates once content is added to the layer"
+- L253 "unions the PCRS bounds and zoom ranges of its child <map-extent>s"
+  behaviour: a layer with two extents has an `extent` that is the union of their bounds and zoom ranges
+  verdict: UNCOVERED
+  evidence: none
+  gap: add a two-extent case to elements/map-layer/layer-extent.test.js
+- L299 "falls back to own <map-meta name=\"extent\"> when no extent contributes bounds"
+  behaviour: a layer whose extent's inputs have no bounds takes its own extent meta
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/metaDefault.test.js:148 "Inline layer extent test"; test/e2e/elements/map-layer/layer-extent.test.js:127 "map-layer.extent bounds update with addition of map-meta children"
+- L342 "updates when a <map-extent> is added and reverts to the whole projection extent when it is removed"
+  behaviour: `layer.extent` follows extents as they are added and removed
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-extent/map-extent.test.js:377 "map-extent.extent set by map-meta and/or map-inputs"; test/e2e/elements/map-extent/map-extent.test.js:358 "An empty layer's extent equals projection extent + it updates once content is added to the layer"
+- L412 "emits an envelope reflecting the current map view"
+  behaviour: `viewer.extent` is the current view, and its zoom range combines all layers' zoom ranges
+  verdict: PARTLY
+  evidence: test/e2e/mapml-viewer/general/mapml-viewer.js:280 "Initial map element extent"
+  gap: the spec's fixtures have one layer, so combining the zoom ranges of several layers (MapML.js mapml-viewer.js `get extent`) is untested. Add a two-layer case to mapml-viewer/general/mapml-viewer.js.
+- L470 "viewer-level <map-meta name=\"zoom\"> pins the envelope’s zoom range"
+  behaviour: a `<map-meta name="zoom">` placed directly in the viewer sets `viewer.extent.zoom`
+  verdict: PORT-ONLY
+  evidence: MapML.js's mapml-viewer.js reads no `<map-meta>`; its `extent.zoom` comes only from the layers
+- L502 "uses the extent’s own <map-input>-derived bounds, distinct from a differing layer <map-meta name=\"extent\">"
+  behaviour: `<map-extent>.zoomTo()` goes to the extent's own bounds, not to the layer's extent meta
+  verdict: PARTLY
+  evidence: test/e2e/elements/map-extent/map-extent-api.test.js:120 "map-extent.zoomTo() works"
+  gap: the fixture's layer has no differing `<map-meta name="extent">`. Add one to map-extent-api.html (and the counterparts) and assert that zoomTo ignores it.
+- L552 "returns null when the link isn’t inside a <map-extent>"
+  behaviour: a tile link outside any extent has a null `extent`
+  verdict: PORT-ONLY
+  evidence: MapML.js throws here instead (porting.json note)
+- L574 "derives bounds from the *referenced* subset of the parent extent’s inputs"
+  behaviour: a link's bounds come from the inputs its `tref` names, else from the extent's meta
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-link/map-link.test.js:167 "${inlineOrRemote} map-link extent bounds set by associated map-inputs min/max"; test/e2e/elements/map-link/map-link.test.js:208 "${inlineOrRemote} map-link bounds should default to projection bounds"; test/e2e/elements/map-link/map-link.test.js:241 "${inlineOrRemote} link extent bounds set by map-meta, zoom bounds default to projection"
+- L647 "emits the full envelope shape (topLeft/bottomRight × pcrs/gcrs/tcrs[]/tilematrix[], zoom, projection)"
+  behaviour: `<map-link>.extent` has the full envelope shape, with gcrs corners from gcrs inputs
+  verdict: PARTLY
+  evidence: test/e2e/elements/map-link/map-link-api.test.js:97 "extent of map-link established via map-meta vs map-inputs"
+  gap: the link's gcrs corners and tcrs arrays are not asserted. Add them to elements/map-link/map-link-api.test.js.
+FILE-VERDICT: split: keep L470 and L552 (port-only), move L40, L253, L412, L502 and L647, delete the rest
+
+FILE MapML-MapLibre tests/map-extent.spec.ts
+- L54 "<map-link rel=\"tile\"> with no <map-extent> ancestor warns and registers nothing"
+  behaviour: a tile link placed directly in a `<map-layer>` fetches and draws nothing. MapML.js `_createTemplatedLink` returns silently; the warning is MapML-MapLibre's own.
+  verdict: UNCOVERED
+  evidence: none
+  gap: add to elements/map-link/map-link.test.js, asserting no tile requests and an unchanged map by pixels; don't assert the warning.
+FILE-VERDICT: move then delete
+
+SHARED:
+- elements/map-layer/layer-extent.test.js: add a remote-layer case asserting `extent.projection` and that a remote `<map-head>`'s extent and zoom metas (differing from the inputs) give `layer.extent`. This covers OL remote-layer L69 and MapLibre Rm.7b; the same file can take MapLibre's two-extent union case (extent-derivation L253).

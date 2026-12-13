@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>map-link-mediaCBMTILE.html</title>
+    <meta charset="UTF-8">
+    <script type="module" src="mapml.js"></script>
+    <style>
+      html {
+        height: 100%
+      }
+
+      body {
+        height: inherit
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+      }
+
+      map-layer {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- CBMTILE counterpart of map-link-media.html -->
+    <mapml-viewer data-testid="viewer" projection="CBMTILE" zoom="14" lat="45.406314" lon="-75.6883335" controls style="height: 500px;width:500px;">
+      <map-layer label="Restaurants" checked="">
+        <map-meta name="extent" content="top-left-easting=1509080, top-left-northing=-169400, bottom-right-easting=1512094, bottom-right-northing=-172702"></map-meta>
+        <map-extent units="CBMTILE" checked="">
+           <map-select id="restaurants" name="cusine">
+               <map-option value="restaurants" selected="selected">All cuisines</map-option>
+               <map-option value="african">African</map-option>
+               <map-option value="asian">Asian</map-option>
+               <map-option value="cajun">Cajun</map-option>
+               <map-option value="indian">Indian</map-option>
+               <map-option value="italian">Italian</map-option>
+               <map-option value="mexican">Mexican</map-option>
+           </map-select>
+           <map-link data-testid="features-link" media="(11 < map-zoom <= 18)" tref="./restaurants/{cusine}.mapml" rel="features"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

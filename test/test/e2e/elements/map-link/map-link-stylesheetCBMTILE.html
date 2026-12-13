@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>map-link-stylesheetCBMTILE.html</title>
+    <script type="module" src="mapml.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      map-layer {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <mapml-viewer data-testid="viewer" projection="CBMTILE" zoom="6" lat="45" lon="-75" controls style="height: 500px; width: 500px;">
+      <!-- no styles: its features draw in the default style -->
+      <map-layer data-testid="layer" label="Areas" checked>
+        <map-meta name="cs" content="gcrs"></map-meta>
+        <map-feature class="a">
+          <map-featurecaption>Area</map-featurecaption>
+          <map-geometry>
+            <map-polygon>
+              <map-coordinates>-85 40 -65 40 -65 50 -85 50 -85 40</map-coordinates>
+            </map-polygon>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

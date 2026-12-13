@@ -1,0 +1,30 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-title>Unstyled squares</map-title>
+    <map-meta name="projection" content="OSMTILE"></map-meta>
+    <map-meta name="cs" content="gcrs"></map-meta>
+  </map-head>
+  <map-body>
+    <map-feature class="a">
+      <map-geometry>
+        <map-polygon>
+          <map-coordinates>-32 -10 -12 -10 -12 10 -32 10 -32 -10</map-coordinates>
+        </map-polygon>
+      </map-geometry>
+    </map-feature>
+    <map-feature class="b">
+      <map-geometry>
+        <map-polygon>
+          <map-coordinates>-10 -10 10 -10 10 10 -10 10 -10 -10</map-coordinates>
+        </map-polygon>
+      </map-geometry>
+    </map-feature>
+    <map-feature class="c">
+      <map-geometry>
+        <map-polygon>
+          <map-coordinates>12 -10 32 -10 32 10 12 10 12 -10</map-coordinates>
+        </map-polygon>
+      </map-geometry>
+    </map-feature>
+  </map-body>
+</mapml->

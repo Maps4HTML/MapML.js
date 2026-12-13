@@ -1,0 +1,18 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+    <map-head>
+        <map-title>The same tile document for every box</map-title>
+    </map-head>
+    <map-body>
+        <!-- Fetched as a text/mapml tile whose tref has the tile's box
+             (layers/templatedTileLayer{CBMTILE,OSMTILE}.html): every tile
+             gets this document, a polygon over both maps' views. -->
+        <map-feature>
+            <map-featurecaption>Over the view</map-featurecaption>
+            <map-geometry cs="gcrs">
+                <map-polygon>
+                    <map-coordinates>-150 20 -30 20 -30 80 -150 80 -150 20</map-coordinates>
+                </map-polygon>
+            </map-geometry>
+        </map-feature>
+    </map-body>
+</mapml->

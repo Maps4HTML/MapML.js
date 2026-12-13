@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>map-area.html</title>
+    <script type="module" src="mapml.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      map-layer {
+        display: none;
+      }
+      /* Each area in a colour nothing else on the map has. */
+      area {
+        fill-opacity: 1;
+        stroke: none;
+      }
+      #rect {
+        fill: rgb(255, 0, 255);
+      }
+      #circle {
+        fill: rgb(0, 255, 255);
+      }
+      #poly {
+        fill: rgb(255, 255, 0);
+      }
+      #inert {
+        fill: rgb(255, 128, 0);
+        stroke: rgb(0, 0, 255);
+        stroke-width: 6;
+        stroke-opacity: 1;
+      }
+      img[usemap] {
+        border: 1px solid;
+      }
+    </style>
+  </head>
+  <body>
+    <map is="web-map" name="areas" data-testid="viewer" projection="OSMTILE" zoom="3" lat="-14" lon="0" width="600" height="400" controls>
+      <!-- zoom 3, its world 2048px wide, so it isn't repeated in view; the
+           circle's centre on the equator, where its radius is the same in
+           metres and in pixels -->
+      <map-layer data-testid="tiles" label="OpenStreetMap" checked>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" min="0" max="3"></map-input>
+          <map-input name="x" type="location" units="tilematrix" axis="column"></map-input>
+          <map-input name="y" type="location" units="tilematrix" axis="row"></map-input>
+          <map-link rel="tile" tref="/data/osmtile/{z}/{x}/{y}.png"></map-link>
+        </map-extent>
+      </map-layer>
+      <area is="map-area" id="rect" shape="rect" coords="50,50,200,150" href="empty.html#rect" alt="Rectangle">
+      <area is="map-area" id="circle" shape="circle" coords="380,120,60" href="empty.html#circle" alt="Circle">
+      <area is="map-area" id="poly" shape="poly" coords="300,280,400,240,440,320,340,350" href="empty.html#poly" alt="Polygon">
+      <!-- no href: inert -->
+      <area is="map-area" id="inert" shape="rect" coords="80,240,160,320" alt="Inert">
+    </map>
+    <!-- The image map's poster, the size of the map: the areas' coords are
+         its pixels. -->
+    <img usemap="#areas" width="600" height="400" alt="Areas"
+      src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'400'%3E%3C%2Fsvg%3E">
+  </body>
+</html>

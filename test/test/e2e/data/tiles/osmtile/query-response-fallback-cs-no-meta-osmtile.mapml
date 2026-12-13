@@ -1,0 +1,30 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <!-- OSMTILE counterpart of data/tiles/cbmt/query-response-fallback-cs-no-meta.mapml,
+       answering a query link of layers/queryFeatureCSFallbackOSMTILE.mapml:
+       the same feature, its coordinates reprojected to OSMTILE pcrs, at zoom
+       3 rather than 0 (MapML-MapLibre can't zoom a 500px high OSMTILE map out
+       past zoom 1, see docs/CONTRACT.md). -->
+  <map-head>
+    <map-title>Query response with default / fallback  cs of 'gcrs'</map-title>
+    <map-meta http-equiv="Content-Type" content="text/mapml"></map-meta>
+    <map-meta charset="utf-8"></map-meta>
+    <map-meta name="projection" content="OSMTILE"></map-meta>
+    <map-meta name="cs" content="pcrs"></map-meta>
+    <map-link rel="license" href="https://leafletjs.com/examples/choropleth/" title=" CC-BY-SA Vladimir Agafonkin"></map-link>
+    <map-style> .all { fill-opacity: 0.7; stroke-width: 2; stroke: white; stroke-opacity: 1; stroke-dasharray: 3; } ._1000plus { fill: #800026; } ._500-1000 { fill: #BD0026; } ._200-500 { fill: #E31A1C; } ._100-200 { fill: #FC4E2A; } ._50-100 { fill: #FD8D3C; } ._20-50 { fill: #FEB24C; } ._10-20 { fill: #FED976; } ._0-10 { fill: #FFEDA0; } </map-style>
+  </map-head>
+  <map-body>
+    <map-feature zoom="3" class="all  _50-100">
+      <map-properties>
+        <h1>PCRS geometry cs not specified by map-geometry cs attribute, but by map-meta</h1>
+      </map-properties>
+      <map-geometry>
+        <!-- before fixing issue #958 this would throw because the map-meta
+             elements above would not be included in the (correct) map-link
+             shadow root  -->
+        <map-polygon>
+          <map-coordinates>-12139266.0 3821466.5 -12139471.5 3866070.1 -12139379.8 3922559.4 -12139359.5 3999734.7 -12139169.2 4108537.8 -12138945.0 4157715.0 -12139078.2 4300161.1 -12139147.9 4438638.8 -12063897.4 4439033.5 -11963712.1 4438935.6 -11956850.7 4438761.1 -11898915.7 4438977.6 -11895674.0 4437642.0 -11852363.0 4437921.1 -11798911.4 4438030.1 -11767905.2 4438345.9 -11712205.5 4438072.5 -11704756.3 4438156.7 -11576460.2 4438332.7 -11474521.1 4439070.7 -11465598.4 4438898.5 -11465564.5 4368580.3 -11468891.1 4368472.6 -11468530.2 4308333.2 -11468369.7 4265218.2 -11468333.9 4248952.7 -11468762.9 4187989.2 -11468662.7 4159087.5 -11468374.0 4129317.5 -11469151.8 4070199.6 -11469554.5 4005473.7 -11470164.3 3970639.8 -11470650.1 3945549.0 -11471344.0 3889137.9 -11472536.3 3831160.6 -11472051.4 3774472.7 -11472360.5 3763560.1 -11502875.8 3763855.9 -11547056.5 3764111.9 -11575100.4 3764083.8 -11579321.4 3764266.0 -11671911.3 3763724.3 -11679841.2 3763871.0 -11800167.4 3763514.5 -11841927.7 3763395.3 -11869226.6 3763440.3 -11872169.5 3760715.5 -11870226.3 3759651.3 -11870353.8 3752026.8 -11871503.7 3749549.0 -11868391.9 3742933.8 -11868265.3 3739408.3 -11859864.0 3735278.4 -11942688.6 3735119.0 -12045065.0 3735357.8 -12045888.8 3677471.5 -12138834.6 3677420.2 -12139266.0 3821466.5</map-coordinates>        </map-polygon>
+      </map-geometry>
+    </map-feature>
+  </map-body>
+</mapml->

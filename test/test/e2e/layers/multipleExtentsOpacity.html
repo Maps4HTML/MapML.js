@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>index-map.html</title>
+    <script type="module" src="./mapml.js"></script>
+     <style> 
+       html, 
+       body { 
+         height: 100%; 
+       } 
+       * { 
+         margin: 0; 
+         padding: 0; 
+       } 
+        
+       /* Specifying the `:defined` selector is recommended to style the map 
+       element, such that styles don't apply when fallback content is in use 
+       (e.g. when scripting is disabled or when custom/built-in elements isn't 
+       supported in the browser). */ 
+       mapml-viewer:defined { 
+         /* Responsive map. */ 
+          max-width: 100%;  
+          
+         /* Full viewport. */ 
+          width: 100%;  
+          height: 100%;  
+          
+         /* Remove default (native-like) border. */ 
+         border: none;
+         
+         vertical-align: middle;
+       } 
+        
+       /* Pre-style to avoid FOUC of inline map-layer and fallback content. */ 
+       mapml-viewer:not(:defined) > * { 
+         display: none; 
+       } 
+       
+       /* Pre-style to avoid Layout Shift. */
+       mapml-viewer:not(:defined) {
+         display: inline-block;
+         contain: size;
+         contain-intrinsic-size: 304px 154px;
+       }
+       
+       /* Ensure inline layer content is hidden if custom/built-in elements isn't 
+       supported, or if javascript is disabled. This needs to be defined separately 
+       from the above, because the `:not(:defined)` selector invalidates the entire 
+       declaration in browsers that do not support it. */ 
+       map-layer { 
+         display: none; 
+       } 
+     </style> 
+     <noscript> 
+       <style> 
+         /* Ensure fallback content (children of the map element) is displayed if 
+         custom/built-in elements is supported but javascript is disabled. */ 
+         mapml-viewer:not(:defined) > :not(map-layer) { 
+           display: initial; 
+         } 
+         
+         /* "Reset" the properties used to pre-style (to avoid Layout Shift) if
+         custom/built-in elements is supported but javascript is disabled. */
+         mapml-viewer:not(:defined) {
+           display: initial;
+           contain: initial;
+           contain-intrinsic-size: initial;
+         }
+       </style> 
+     </noscript> 
+  </head>
+  <body>
+    <!-- Upstream's markup, with each extent drawing the whole-world local
+         tiles (zoom 0-1; upstream's links had no tref, so drew nothing) on a
+         500x500 map, which sits at an integer zoom, so the drawing can be
+         judged. -->
+    <mapml-viewer style="width: 500px;height: 500px;" zoom="1" lon="0" lat="0" controls="" projection="OSMTILE" role="application">
+      <map-layer opacity = "0.5" label="National Geographic" checked="">
+            <map-extent opacity = "0.9" label="National Geographic" units="OSMTILE" checked hidden>
+              <map-input name="TileMatrix" type="zoom" value="1" min="0" max="1"></map-input>
+              <map-input name="TileCol" type="location" units="tilematrix" axis="column" min="0" max="2"></map-input>
+              <map-input name="TileRow" type="location" units="tilematrix" axis="row" min="0" max="2"></map-input>
+              <map-link rel="tile" tref="/data/osmtile/{TileMatrix}/{TileCol}/{TileRow}.png"></map-link>
+            </map-extent>
+            <map-extent opacity = "0.3" label="Labelled Imagery" units="OSMTILE" checked hidden>
+              <map-input name="TileMatrix" type="zoom" value="1" min="0" max="1"></map-input>
+              <map-input name="TileCol" type="location" units="tilematrix" axis="column" min="0" max="2"></map-input>
+              <map-input name="TileRow" type="location" units="tilematrix" axis="row" min="0" max="2"></map-input>
+              <map-link rel="tile" tref="/data/osmtile/{TileMatrix}/{TileCol}/{TileRow}.png"></map-link>
+            </map-extent>
+            <map-extent opacity = "0.2" label="Imagery" units="OSMTILE" checked hidden>
+              <map-input name="TileMatrix" type="zoom" value="1" min="0" max="1"></map-input>
+              <map-input name="TileCol" type="location" units="tilematrix" axis="column" min="0" max="2"></map-input>
+              <map-input name="TileRow" type="location" units="tilematrix" axis="row" min="0" max="2"></map-input>
+              <map-link rel="tile" tref="/data/osmtile/{TileMatrix}/{TileCol}/{TileRow}.png"></map-link>
+            </map-extent>
+          </map-layer>
+        </mapml-viewer>
+  </body>
+</html>

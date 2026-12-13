@@ -1,0 +1,17 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-title>WGS84 document</map-title>
+    <map-link rel="alternate" projection="OSMTILE" href="../osmtile.mapml"></map-link>
+  </map-head>
+  <map-body>
+    <map-extent units="WGS84" checked="checked" hidden="hidden">
+      <map-input name="z" type="zoom" min="0" max="10"></map-input>
+      <map-input name="x" type="location" units="tilematrix" axis="column"></map-input>
+      <map-input name="y" type="location" units="tilematrix" axis="row"></map-input>
+      <map-input name="i" type="location" units="map" axis="i"></map-input>
+      <map-input name="j" type="location" units="map" axis="j"></map-input>
+      <map-link rel="tile" tref="tiles/{z}/{x}/{y}.png"></map-link>
+      <map-link rel="query" tref="query?i={i}&amp;j={j}"></map-link>
+    </map-extent>
+  </map-body>
+</mapml->

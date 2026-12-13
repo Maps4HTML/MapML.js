@@ -1,0 +1,10 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-title>Legend from a document</map-title>
+    <map-meta name="projection" content="OSMTILE"></map-meta>
+    <map-link rel="legend" href="https://example.com/remote-legend.png"></map-link>
+    <map-link rel="license" href="https://example.com/remote-license" title="Remote license"></map-link>
+  </map-head>
+  <map-body>
+  </map-body>
+</mapml->

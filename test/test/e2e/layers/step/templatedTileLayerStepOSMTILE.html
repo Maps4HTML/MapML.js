@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Templated tile layer with step (OSMTILE)</title>
+  <meta charset="UTF-8">
+  <script type="module" src="../mapml.js"></script>
+  <style>
+    html {height: 100%} body {height: inherit} * {margin: 0;padding: 0;}
+    map-layer {display: none}
+  </style>
+</head>
+<body>
+<!-- The OSMTILE counterpart of templatedTileLayerStep.html, on the
+     OpenStreetMap tiles vendored in data/tiles/osmtile (zooms 0 to 3). With
+     step="2", the link's tiles are fetched at zoom 0 for zoom 1, at zoom 2
+     for zooms 2 and 3, and past its native max (zooms 4 to 6) at 3. -->
+<mapml-viewer style="width: 400px;height:400px" projection="OSMTILE" zoom="1" lat="20" lon="-75" controls>
+  <map-layer label="OpenStreetMap" checked>
+    <map-meta name="zoom" content="min=0,max=6"></map-meta>
+    <map-extent units="OSMTILE" checked hidden>
+      <map-input name="z" type="zoom" value="3" min="0" max="3" step="2"></map-input>
+      <map-input name="x" type="location" axis="column" units="tilematrix" min="0" max="8"></map-input>
+      <map-input name="y" type="location" axis="row" units="tilematrix" min="0" max="8"></map-input>
+      <map-link rel="tile" tref="../tiles/osmtile/{z}/{x}/{y}.png"></map-link>
+    </map-extent>
+  </map-layer>
+</mapml-viewer>
+</body>
+</html>

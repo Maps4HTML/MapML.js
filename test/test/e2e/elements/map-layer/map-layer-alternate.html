@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>map-layer alternate (OSMTILE)</title>
+  <meta charset="utf-8">
+  <script type="module" src="mapml.js"></script>
+  <style>
+    map-layer {display: none}
+  </style>
+</head>
+
+<body>
+  <!-- For map-layer-alternate.test.js: a OSMTILE map's only layer is in
+       CBMTILE, and links an alternate in OSMTILE. The first viewer's layer is
+       remote (alternate/cbmtile/doc.mapml), the second's inline, its content that document's.
+       The documents' relative tile and query trefs are answered by the
+       spec. The page keeps only the viewer its query names (?remote or
+       ?inline), so the requests are that viewer's. -->
+  <mapml-viewer data-testid="remote" projection="OSMTILE" lat="45" lon="-90" zoom="3" width="400" height="300" controls>
+    <map-layer src="alternate/cbmtile/doc.mapml" checked></map-layer>
+  </mapml-viewer>
+  <mapml-viewer data-testid="inline" projection="OSMTILE" lat="45" lon="-90" zoom="3" width="400" height="300" controls>
+    <map-layer checked>
+      <map-title>CBMTILE document</map-title>
+      <map-link rel="alternate" projection="OSMTILE" href="alternate/osmtile.mapml"></map-link>
+      <map-extent units="CBMTILE" checked hidden>
+        <map-input name="z" type="zoom" min="0" max="10"></map-input>
+        <map-input name="x" type="location" units="tilematrix" axis="column"></map-input>
+        <map-input name="y" type="location" units="tilematrix" axis="row"></map-input>
+        <map-input name="i" type="location" units="map" axis="i"></map-input>
+        <map-input name="j" type="location" units="map" axis="j"></map-input>
+        <map-link rel="tile" tref="alternate/cbmtile/tiles/{z}/{x}/{y}.png"></map-link>
+        <map-link rel="query" tref="alternate/cbmtile/query?i={i}&amp;j={j}"></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+  <script>
+    for (const v of document.querySelectorAll('mapml-viewer')) {
+      if (!location.search.includes(v.dataset.testid)) v.remove();
+    }
+  </script>
+</body>
+
+</html>

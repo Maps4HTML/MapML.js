@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Templated image tiles bounded by their inputs (OSMTILE)</title>
+    <meta charset="utf-8">
+    <script type="module" src="mapml.js"></script>
+    <style>
+      * { margin: 0; padding: 0; }
+      map-layer { display: none; }
+    </style>
+  </head>
+  <body>
+    <mapml-viewer projection="OSMTILE" zoom="2" lat="0" lon="-90" width="640" height="400" controls>
+      <!-- templatedMapMLTileLayer.html's extent, on image tiles: at zoom 2
+           its inputs (zoom 6 columns 15 to 19, rows 20 to 23) span columns
+           0 and 1 of row 1. -->
+      <map-layer label="Bounded tiles" checked>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-meta name="zoom" content="min=0,max=6"></map-meta>
+          <map-input name="zoomLevel" type="zoom" min="0" max="2" value="6"></map-input>
+          <map-input name="row" type="location" axis="row" units="tilematrix" min="20" max="23"></map-input>
+          <map-input name="col" type="location" axis="column" units="tilematrix" min="15" max="19"></map-input>
+          <map-link data-testid="bounded-link" rel="tile" tref="tiles/osmtile/{zoomLevel}/{row}/{col}.png"></map-link>
+        </map-extent>
+      </map-layer>
+      <!-- The whole world, at zooms 0 to 2. -->
+      <map-layer label="World tiles">
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" min="0" max="2"></map-input>
+          <map-input name="row" type="location" axis="row" units="tilematrix"></map-input>
+          <map-input name="col" type="location" axis="column" units="tilematrix"></map-input>
+          <map-link rel="tile" tref="tiles/osmtile/{z}/{row}/{col}.png"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

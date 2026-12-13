@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>&lt;map-span&gt; (WGS84)</title>
+  <script type="module" src="mapml.js"></script>
+  <style>
+    body { margin: 0; display: grid; grid-template-columns: repeat(4, 300px); gap: 10px; }
+    map-layer { display: none; }
+  </style>
+</head>
+<body>
+<!-- Nine viewers that differ only in their markup, so a spec can compare
+     what they paint. The tiled pair shows upstream's
+     ne_10m_admin_0_countries tiles, whose tile-clip edges are
+     <map-span class="noline">, styled red in both: drawn in #tiles-shown,
+     hidden (display: none) in #tiles-hidden. The inline seven show one
+     square, 20 degrees a side, at a zoom where it is about 114px wide. Its
+     western edge is hidden in <map-span>s: the ring's last run in #span
+     (pretty-printed) and #compact, its first and last (each half the edge)
+     in #span-ends; #reference draws what they should look like, as a
+     fill-only polygon plus a line along the rest of the outline; #closed
+     has no span at all. #styled and #plain wrap the western edge
+     in a <map-span> that #styled styles inline (a yellow stroke) and makes a
+     focus stop, and #plain leaves alone. -->
+
+<mapml-viewer id="tiles-hidden" projection="WGS84" zoom="0" lat="0" lon="0" width="300" height="300">
+  <map-layer label="Countries, tile boundaries hidden" checked>
+    <map-style>
+      .fclass { fill: plum; stroke: blue; stroke-width: 2px; }
+      .noline { stroke: red; fill: none; display: none; }
+    </map-style>
+    <map-extent units="WGS84" checked hidden>
+      <map-input name="zoomLevel" type="zoom" min="0" max="2" value="0"></map-input>
+      <map-input name="row" type="location" axis="row" units="tilematrix" min="0" max="5"></map-input>
+      <map-input name="col" type="location" axis="column" units="tilematrix" min="0" max="5"></map-input>
+      <map-link rel="tile" type="text/mapml" tref="data/wgs84/{zoomLevel}/r{row}_c{col}.mapml"></map-link>
+    </map-extent>
+  </map-layer>
+</mapml-viewer>
+
+<mapml-viewer id="tiles-shown" projection="WGS84" zoom="0" lat="0" lon="0" width="300" height="300">
+  <map-layer label="Countries, tile boundaries shown" checked>
+    <map-style>
+      .fclass { fill: plum; stroke: blue; stroke-width: 2px; }
+      .noline { stroke: red; fill: none; }
+    </map-style>
+    <map-extent units="WGS84" checked hidden>
+      <map-input name="zoomLevel" type="zoom" min="0" max="2" value="0"></map-input>
+      <map-input name="row" type="location" axis="row" units="tilematrix" min="0" max="5"></map-input>
+      <map-input name="col" type="location" axis="column" units="tilematrix" min="0" max="5"></map-input>
+      <map-link rel="tile" type="text/mapml" tref="data/wgs84/{zoomLevel}/r{row}_c{col}.mapml"></map-link>
+    </map-extent>
+  </map-layer>
+</mapml-viewer>
+
+<!-- Pretty-printed: the whitespace around the <map-span>, the newline after
+     it in particular, is what broke the outline in MapML.js#559. -->
+<mapml-viewer id="span" projection="WGS84" zoom="2" lat="0" lon="0" width="300" height="300">
+  <map-layer label="Square, span hidden" checked>
+    <map-meta name="projection" content="WGS84"></map-meta>
+    <map-meta name="cs" content="gcrs"></map-meta>
+    <map-style>
+      .square { fill: plum; fill-opacity: 0.5; stroke: blue; stroke-width: 4px; }
+      .noline { display: none; }
+    </map-style>
+    <map-feature class="square">
+      <map-geometry>
+        <map-polygon>
+          <map-coordinates>
+            -10 -10 10 -10 10 10
+            <map-span class="noline">-10 10 -10 -10</map-span>
+          </map-coordinates>
+        </map-polygon>
+      </map-geometry>
+    </map-feature>
+  </map-layer>
+</mapml-viewer>
+
+<mapml-viewer id="span-ends" projection="WGS84" zoom="2" lat="0" lon="0" width="300" height="300">
+  <map-layer label="Square, spans hidden at both ends" checked>
+    <map-meta name="projection" content="WGS84"></map-meta>
+    <map-meta name="cs" content="gcrs"></map-meta>
+    <map-style>
+      .square { fill: plum; fill-opacity: 0.5; stroke: blue; stroke-width: 4px; }
+      .noline { display: none; }
+    </map-style>
+    <map-feature class="square">
+      <map-geometry>
+        <map-polygon>
+          <map-coordinates>
+            <map-span class="noline">-10 0 -10 -10</map-span>
+            10 -10 10 10
+            <map-span class="noline">-10 10 -10 0</map-span>
+          </map-coordinates>
+        </map-polygon>
+      </map-geometry>
+    </map-feature>
+  </map-layer>
+</mapml-viewer>
+
+<mapml-viewer id="reference" projection="WGS84" zoom="2" lat="0" lon="0" width="300" height="300">
+  <map-layer label="Square, as fill and outline" checked>
+    <map-meta name="projection" content="WGS84"></map-meta>
+    <map-meta name="cs" content="gcrs"></map-meta>
+    <map-style>
+      .fill { fill: plum; fill-opacity: 0.5; stroke: none; }
+      .edge { fill: none; stroke: blue; stroke-width: 4px; }
+    </map-style>
+    <map-feature class="fill">
+      <map-geometry>
+        <map-polygon>
+          <map-coordinates>-10 -10 10 -10 10 10 -10 10 -10 -10</map-coordinates>
+        </map-polygon>
+      </map-geometry>
+    </map-feature>
+    <map-feature class="edge">
+      <map-geometry>
+        <map-linestring>
+          <map-coordinates>-10 -10 10 -10 10 10 -10 10</map-coordinates>
+        </map-linestring>
+      </map-geometry>
+    </map-feature>
+  </map-layer>
+</mapml-viewer>
+
+<mapml-viewer id="compact" projection="WGS84" zoom="2" lat="0" lon="0" width="300" height="300">
+  <map-layer label="Square, span hidden, compact" checked>
+    <map-meta name="projection" content="WGS84"></map-meta>
+    <map-meta name="cs" content="gcrs"></map-meta>
+    <map-style>
+      .square { fill: plum; fill-opacity: 0.5; stroke: blue; stroke-width: 4px; }
+      .noline { display: none; }
+    </map-style>
+    <map-feature class="square">
+      <map-geometry>
+        <map-polygon>
+          <map-coordinates>-10 -10 10 -10 10 10 <map-span class="noline">-10 10 -10 -10</map-span></map-coordinates>
+        </map-polygon>
+      </map-geometry>
+    </map-feature>
+  </map-layer>
+</mapml-viewer>
+
+<mapml-viewer id="closed" projection="WGS84" zoom="2" lat="0" lon="0" width="300" height="300">
+  <map-layer label="Square, no span" checked>
+    <map-meta name="projection" content="WGS84"></map-meta>
+    <map-meta name="cs" content="gcrs"></map-meta>
+    <map-style>
+      .square { fill: plum; fill-opacity: 0.5; stroke: blue; stroke-width: 4px; }
+    </map-style>
+    <map-feature class="square">
+      <map-geometry>
+        <map-polygon>
+          <map-coordinates>-10 -10 10 -10 10 10 -10 10 -10 -10</map-coordinates>
+        </map-polygon>
+      </map-geometry>
+    </map-feature>
+  </map-layer>
+</mapml-viewer>
+
+<mapml-viewer id="styled" projection="WGS84" zoom="2" lat="0" lon="0" width="300" height="300">
+  <map-layer label="Square, western edge styled inline and focusable" checked>
+    <map-meta name="projection" content="WGS84"></map-meta>
+    <map-meta name="cs" content="gcrs"></map-meta>
+    <map-style>
+      .square { fill: plum; fill-opacity: 0.5; stroke: blue; stroke-width: 4px; }
+    </map-style>
+    <map-feature class="square">
+      <map-geometry>
+        <map-polygon>
+          <map-coordinates>-10 -10 10 -10 10 10 <map-span tabindex="0" aria-label="West edge" style="stroke: yellow; stroke-width: 4px">-10 10 -10 -10</map-span></map-coordinates>
+        </map-polygon>
+      </map-geometry>
+    </map-feature>
+  </map-layer>
+</mapml-viewer>
+
+<mapml-viewer id="plain" projection="WGS84" zoom="2" lat="0" lon="0" width="300" height="300">
+  <map-layer label="Square, western edge in a plain span" checked>
+    <map-meta name="projection" content="WGS84"></map-meta>
+    <map-meta name="cs" content="gcrs"></map-meta>
+    <map-style>
+      .square { fill: plum; fill-opacity: 0.5; stroke: blue; stroke-width: 4px; }
+    </map-style>
+    <map-feature class="square">
+      <map-geometry>
+        <map-polygon>
+          <map-coordinates>-10 -10 10 -10 10 10 <map-span>-10 10 -10 -10</map-span></map-coordinates>
+        </map-polygon>
+      </map-geometry>
+    </map-feature>
+  </map-layer>
+</mapml-viewer>
+
+</body>
+</html>
