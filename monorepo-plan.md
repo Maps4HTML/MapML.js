@@ -65,26 +65,20 @@ Against:
 | mapml-extension's `cross-port-tests` (new locale messages) merged upstream               | Done: Maps4HTML/mapml-extension#87, merge commit `3b838e8`        |
 | Every repo pins `mapml-extension` from Maps4HTML, not from a fork                        | Done: MapML.js, both ports, mapml-test, gcds-ext-map              |
 | experiments' `cross-port-tests` merged upstream (`dist/MapML.js` → `dist/MapML-Leaflet`) | Done: Maps4HTML/experiments#171                                   |
-| MapML.js `cross-port-tests` merged upstream                                              | To do. Its PR test job is off (see "CI")                          |
-| The ports' and mapml-test's work merged to their `main`                                  | mapml-test: done. Ports: to do                                    |
+| MapML.js `cross-port-tests` merged upstream                                              | Done: Maps4HTML/MapML.js#1070, merge commit `8abcef28`            |
+| The ports' and mapml-test's work merged to their `main`                                  | Done: mapml-test, MapML-OpenLayers, MapML-MapLibre                |
 | The Community Group agrees to bring the ports into Maps4HTML                             | To do                                                             |
 | Check who owns code committed under a work address before relicensing or moving it       | To do                                                             |
 
-Until MapML.js's `cross-port-tests` is merged, its upstream `sync.yml` still
-pushes builds to experiments' `dist/MapML.js/dist`, which experiments no
-longer has: each push to MapML.js `main` recreates it. On the branch,
-`sync.yml` only runs by hand (`on: [workflow_dispatch]`) until the monorepo
-PR, and points at `dist/MapML-Leaflet/dist`.
+MapML.js's `sync.yml` only runs by hand (`on: [workflow_dispatch]`) until the
+monorepo PR, and points at experiments' `dist/MapML-Leaflet/dist`.
 
 ## Branch
 
-A new branch off Maps4HTML/MapML.js `main`, after the prerequisites, not
-`cross-port-tests`:
-
-- `cross-port-tests` is a behaviour change that needs upstream review.
-  Moving every file in the same PR would make it unreviewable.
-- A move kept in its own commit, with no content changes, can be reverted on
-  its own, and git's rename detection keeps `blame` working.
+A new branch off Maps4HTML/MapML.js `main`, after the prerequisites. The
+cross-port work was merged first (Maps4HTML/MapML.js#1070), so the move is a
+PR of its own: kept in its own commit, with no content changes, it can be
+reverted on its own, and git's rename detection keeps `blame` working.
 
 ## Repository layout
 
@@ -219,16 +213,16 @@ Document what isn't:
 ## CI
 
 - Today: MapML.js's PR workflow (`ci-testing.yml`) ran its own suite, which
-  fails on `cross-port-tests` (2026-12-12: 7 tests in 4 `MOVED` specs whose
-  expectations predate contract changes, such as `mapml2geojson()` converting
-  from the feature's own coordinate system). On `cross-port-tests` it only
-  runs by hand (`on: [workflow_dispatch]`); PRs run no tests until the
-  monorepo runs this suite.
+  fails since the cross-port work (2026-12-12: 7 tests in 4 `MOVED` specs
+  whose expectations predate contract changes, such as `mapml2geojson()`
+  converting from the feature's own coordinate system). It only runs by hand
+  (`on: [workflow_dispatch]`); PRs run no tests until the monorepo runs this
+  suite.
 - In the monorepo: one job per implementation running the cross-port suite,
   plus each implementation's own tests.
 - `sync.yml` pushes `dist/` to experiments, web-map-doc, mapml-extension,
-  mapmlify and UCR-MapML-Matrix. It is off (runs by hand) from the
-  `cross-port-tests` merge until the monorepo PR, which turns it back on and
+  mapmlify and UCR-MapML-Matrix. It is off (runs by hand) from
+  Maps4HTML/MapML.js#1070 until the monorepo PR, which turns it back on and
   decides what each receives: the root (Leaflet) build as today, or all of
   `dist/`.
 - GitHub's `ubuntu-latest` is Ubuntu 26.04: Playwright 1.61 or later is

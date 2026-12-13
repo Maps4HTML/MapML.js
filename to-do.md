@@ -1,12 +1,12 @@
-- [ ] mapml-test  test development finish it
+- [x] mapml-test  test development finish it
 - [ ] link text justification in attribution panel is different in OL, add a test
-- [ ] Add <gcds-ext-map> to mapml-test implementation.js
-- Make a list of / review all the changes to MapML.js in cross-port-tests
+- [x] Add <gcds-ext-map> to mapml-test implementation.js
+- Make a list of / review all the changes to MapML.js in cross-port-tests (merged as Maps4HTML/MapML.js#1070)
 - [x] Fix outstanding issues recorded in mapml-test docs
 - [x] Integrate Aliyan's Legend work:
 - [ ] Integrate hreflang support
 - [ ] Upgrade MapML.js, <gcds-ext-map>  to Leaflet 2.0
-- [ ] Finish remaking Experiments into use cases and experiments, 3 implementations in framed maps
+- [x] Finish remaking Experiments into use cases and experiments, 3 implementations in framed maps
 - Set up Apple-specific tests on mapml-test
 - Set up cross-browser tests on mapml-test
 - Web platform tests research
@@ -17,7 +17,7 @@
 
 - Implementing Canada base map style.json in Leaflet pmtiles' module form
 - Create a new vector tiles experiment that implements mvt for Canada Base Map in ML and OL, uses image tiles for MapML.js.  i.e. vector tiles with non-OSMTILE data -> https://www.arcgis.com/apps/mapviewer/index.html?layers=88ad9e2ef6e040a19472985e6606a2f9
-- Create monorepo-style project for "MapML.js", create "MapML-Leaflet" sub-project.  Release process chooses which sub-project is designated "mapml.js", but provides all implementations as "mapml-ol.js", "mapml-leaflet.js" and "mapml-ml.js", respectively.  Designate this release "1.0.0".
+- ~~Create monorepo-style project for "MapML.js", create "MapML-Leaflet" sub-project.  Release process chooses which sub-project is designated "mapml.js", but provides all implementations as "mapml-ol.js", "mapml-leaflet.js" and "mapml-ml.js", respectively.  Designate this release "1.0.0".~~ Superseded by [monorepo-plan.md](monorepo-plan.md) (each implementation's bundle is `mapml.js`, in its own `dist/` folder).
 - Investigate  implementing "MapML CSS Parser" that converts "MapML CSS" (transliteration of Mapbox / MapLibre styles to "MapML CSS" vocabulary) in new branch mapml-css-parser
 - Convert MapML.js to a vanilla npm project - remove Grunt.js tbd
 - Add animation of <map-select> via "Map CSS" in new branch animated-map-select

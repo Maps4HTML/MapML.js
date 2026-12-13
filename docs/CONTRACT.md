@@ -2,8 +2,7 @@
 
 What every MapML implementation must provide so that one suite can test them
 all without knowing which one it is testing ([PLAN.md](PLAN.md), D2). It lives
-here, in mapml-test, and nowhere else; the implementations implement it on
-their `cross-port-tests` branches.
+here, in mapml-test, and nowhere else; the implementations implement it.
 
 When a spec needs something that isn't here, add it here in the same change
 that implements it in every implementation, committed as
@@ -341,13 +340,13 @@ No string of a viewer's chrome (in its shadow root: text, `title`,
 that the viewer's locale translates differently: a French or Ukrainian map
 says nothing in English that its locale has a word for. Shortcut key names
 (`Alt+Left Arrow`, `shift`) are not messages, and stay in English, as in
-MapML.js. Until mapml-extension's upstream has them, the messages added for
-this (`btnLayers`, `lcSublayers`, `btnClosePopup`, `btnClose`, `altCGLogo`,
-`attrCG`, `dfMap` and the `scale*` words) and the corrected French `kbdFocusMap`
-("Centrer la carte") come from the `cross-port-tests` branch of
-[prushforth/mapml-extension](https://github.com/prushforth/mapml-extension):
-the implementations and mapml-test depend on a commit of it (by its hash:
-MapML.js's and mapml-test's `allow-git=root` refuses a branch name).
+MapML.js. The messages added for this (`btnLayers`, `lcSublayers`,
+`btnClosePopup`, `btnClose`, `altCGLogo`, `attrCG`, `dfMap` and the `scale*`
+words) and the corrected French `kbdFocusMap` ("Centrer la carte") are in
+[Maps4HTML/mapml-extension](https://github.com/Maps4HTML/mapml-extension)
+since Maps4HTML/mapml-extension#87: the implementations and mapml-test depend
+on a commit of it (by its hash: MapML.js's and mapml-test's `allow-git=root`
+refuses a branch name).
 
 | Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

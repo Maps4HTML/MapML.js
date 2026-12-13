@@ -7,10 +7,11 @@ follow it, and change it (in a commit) rather than working around it.
 - **Where things stand:** [PORTING.md](../PORTING.md), generated from
   [porting.json](../porting.json).
 - **What implementations must provide:** [CONTRACT.md](CONTRACT.md).
-- **Open issues to resolve before the branches are merged:**
+- **Open issues** (all resolved before the branches were merged):
   [OPEN-ISSUES.md](OPEN-ISSUES.md).
-- **What's left before merging, and where it stands:**
-  [FINISHING.md](FINISHING.md).
+- **What was left before merging the `cross-port-tests` branches, and what is
+  still open:** [FINISHING.md](FINISHING.md).
+- **What comes next:** [monorepo-plan.md](../monorepo-plan.md).
 
 ## Goal
 
@@ -21,15 +22,19 @@ internals, its unit tests), and every one it keeps has a recorded reason.
 
 ## Repositories and branches
 
-| Repo               | Branch             | What goes there                                               |
-| ------------------ | ------------------ | ------------------------------------------------------------- |
-| `mapml-test`       | `main`             | the suite, the harness, these documents                       |
-| `MapML.js`         | `cross-port-tests` | contract changes; `MOVED` headers on converted upstream specs |
-| `MapML-OpenLayers` | `cross-port-tests` | contract changes and fixes; deleted port-specific tests       |
-| `MapML-MapLibre`   | `cross-port-tests` | contract changes and fixes; deleted port-specific tests       |
+| Repo               | Branch | What goes there                                               |
+| ------------------ | ------ | ------------------------------------------------------------- |
+| `mapml-test`       | `main` | the suite, the harness, these documents                       |
+| `MapML.js`         | `main` | contract changes; `MOVED` headers on converted upstream specs |
+| `MapML-OpenLayers` | `main` | contract changes and fixes; deleted port-specific tests       |
+| `MapML-MapLibre`   | `main` | contract changes and fixes; deleted port-specific tests       |
 
 All four are sibling checkouts in one folder; `scripts/run.mjs` builds
 whatever each sibling has checked out.
+
+The cross-port work was done on `cross-port-tests` branches, merged on
+2026-12-13: MapML.js's into Maps4HTML/MapML.js `main`
+(Maps4HTML/MapML.js#1070), the others into their `main`.
 
 Commit messages for work on one spec use the same prefix in every repo, so a
 conversion can be followed across them: `cross-port: <spec path>`, e.g.
@@ -41,9 +46,11 @@ conversion can be followed across them: `cross-port: <spec path>`, e.g.
 ```bash
 cd <parent folder>
 git clone https://github.com/prushforth/mapml-test.git
-for r in MapML.js MapML-OpenLayers MapML-MapLibre; do
+git clone https://github.com/Maps4HTML/MapML.js.git
+for r in MapML-OpenLayers MapML-MapLibre; do
   git clone https://github.com/prushforth/$r.git
-  git -C $r switch cross-port-tests
+done
+for r in MapML.js MapML-OpenLayers MapML-MapLibre; do
   (cd $r && npm ci)
 done
 cd mapml-test && npm ci
@@ -157,14 +164,14 @@ implementations.
 ### D6. Provenance and clean-up
 
 - **Upstream specs in MapML.js** are not deleted. When a spec is converted,
-  its MapML.js original gets a first-line header on MapML.js's
-  `cross-port-tests` branch:
+  its MapML.js original gets a first-line header:
   `// MOVED to mapml-test: test/e2e/<path> (see mapml-test docs/PLAN.md)`.
-  MapML.js keeps running its own copy until it adopts this suite.
+  Since Maps4HTML/MapML.js#1070, MapML.js's CI no longer runs its own copies
+  (they aren't kept up to date); they go when MapML.js adopts this suite
+  ([monorepo-plan.md](../monorepo-plan.md)).
 - **Port-specific tests in MapML-OpenLayers and MapML-MapLibre** that a
-  converted spec makes redundant are **deleted** on that port's
-  `cross-port-tests` branch, and recorded in `porting.json` as `deleted` with
-  `supersededBy`. Git history keeps them. Behaviour that only a port-specific
+  converted spec makes redundant are **deleted** in that port, and recorded
+  in `porting.json` as `deleted` with `supersededBy`. Git history keeps them. Behaviour that only a port-specific
   test covered is moved into the converted spec first, so nothing is lost.
 
 ### D7. Syncing with upstream
@@ -223,8 +230,8 @@ a MapML.js layer-control change was made, then reverted.)
    - **the conversion asserts something upstream didn't** → fix the test;
    - **test depends on one renderer** → rewrite it against the contract (D2);
    - **an implementation lacks part of the contract** → add it to
-     [CONTRACT.md](CONTRACT.md) if it's new, and implement it on that
-     implementation's `cross-port-tests` branch;
+     [CONTRACT.md](CONTRACT.md) if it's new, and implement it in that
+     implementation;
    - **a real bug in an implementation**, reproduced outside the spec (D9) →
      fix it there, or `test.fixme` it with a comment linking the issue;
    - **an implementation can't do it at all** → tag it and use `requires()`

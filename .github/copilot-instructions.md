@@ -2,7 +2,7 @@
 
 This repository is MapML.js's e2e suite being turned into one suite for every
 MapML.js-derived implementation (MapML.js, MapML-OpenLayers, MapML-MapLibre),
-which are sibling checkouts on their `cross-port-tests` branches.
+which are sibling checkouts on their `main` branches.
 
 Before changing anything, read and follow:
 

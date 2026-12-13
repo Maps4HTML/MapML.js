@@ -1,9 +1,16 @@
 # Finishing the cross-port-tests branches
 
+> **Merged on 2026-12-13:** MapML.js's `cross-port-tests` into
+> Maps4HTML/MapML.js `main` (Maps4HTML/MapML.js#1070), the others into their
+> `main`. This file is now a record. Still open after the merge: the `pending`
+> MapML-OpenLayers `test/legend.test.js` and the `legendLinks` decision it
+> waits on (1c, 1d); and the MapLibre limitations kept as `test.fixme`s on
+> MapML-MapLibre, with their prushforth/MapML-MapLibre issues (2, 3).
+
 Every spec in `test/e2e` is converted (see [PORTING.md](../PORTING.md)). This
-is what is left before the `cross-port-tests` branches can be merged and new
-work started. Tick items off here as they land; per-test state stays in
-[porting.json](../porting.json), not in this file.
+was what was left before the `cross-port-tests` branches could be merged and
+new work started. Per-test state stays in [porting.json](../porting.json), not
+in this file.
 
 ## 1. The pending port-specific tests
 
@@ -420,9 +427,10 @@ removed once it's done.
   - [x] `mapml-viewer/localization` passes with no English left (it
         checks each new message where it is used, the scale bar metric and
         imperial)
-  - [ ] the keys and the `kbdFocusMap` fix merged into
+  - [x] the keys and the `kbdFocusMap` fix merged into
         Maps4HTML/mapml-extension, and the four `mapml-extension`
-        dependencies pointed back at it
+        dependencies pointed back at it (Maps4HTML/mapml-extension#87, merge
+        commit `3b838e8`, 2026-12-12; gcds-ext-map's too)
 - [x] **5. A CBMTILE extent's gcrs isn't a box** (raised by 1). Done
       2026-12-08: CONTRACT.md "Extent gcrs" (MapML.js's kept: an extent's
       gcrs is the longitude and latitude of its pcrs box's bottom-left and
