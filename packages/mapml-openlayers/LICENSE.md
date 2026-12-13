@@ -3,7 +3,7 @@ All Reports in this Repository are licensed by Contributors under the
 Contributions to Specifications are made under the
 [W3C CLA](https://www.w3.org/community/about/agreements/cla/).
 
-Copyright 2015-2024 Canada Centre for Mapping and Earth Observation, 
+Copyright 2015-2026 Canada Centre for Mapping and Earth Observation, 
 Strategic Policy and Innovation Sector, Natural Resources Canada.
 
 License

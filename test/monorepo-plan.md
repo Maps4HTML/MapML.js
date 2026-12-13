@@ -298,7 +298,8 @@ Still to do, each its own commit:
   names, and today MapML-OpenLayers skips names already defined, MapML.js
   throws at the first, MapML-MapLibre throws for one. Decide a common rule
   (e.g. skip with a console warning) in `docs/CONTRACT.md`, with a test.
-- F4. `how-to-release.md` for the new `dist/`.
+- F4. `how-to-release.md` for the new `dist/`: one version, build and test
+  before publishing, what `dist/` holds, the licenses that ship. Done.
 - G. Dependencies deduplicated and upgraded, then the full suite run.
 - H. The harness's `MapML.js` implementation renamed `MapML-Leaflet`
   (`MapML.js` kept as an alias; `porting.json` keys renamed), since
