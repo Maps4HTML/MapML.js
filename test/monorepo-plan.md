@@ -290,9 +290,14 @@ Still to do, each its own commit:
   `LICENSE.md`, and `dist/mapml-loader.js`. The suite tests those folders
   (`test/dist/` is only for gcds-ext-map); `build-info.json` moved to
   `test/reports/`. Done.
-- F3. Each bundle says which implementation it is: a banner, a runtime
-  property, and a warning instead of an error when another implementation
-  already defined `<mapml-viewer>` (step 3.3 below).
+- F3. Each bundle says which implementation it is: a banner comment at its
+  top, and `M.implementation` (`'leaflet'`, `'openlayers'`, `'maplibre'`);
+  documented in the root README with the release folders and the loader.
+  Done.
+- I. Two implementations loaded on one page: they define the same element
+  names, and today MapML-OpenLayers skips names already defined, MapML.js
+  throws at the first, MapML-MapLibre throws for one. Decide a common rule
+  (e.g. skip with a console warning) in `docs/CONTRACT.md`, with a test.
 - F4. `how-to-release.md` for the new `dist/`.
 - G. Dependencies deduplicated and upgraded, then the full suite run.
 - H. The harness's `MapML.js` implementation renamed `MapML-Leaflet`

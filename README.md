@@ -15,6 +15,36 @@ $ npm install @maps4html/mapml
 
 See [instructions](https://maps4html.org/web-map-doc/docs/installation#install-the-mapml-viewer-suite-of-custom-elements) for further details.
 
+### Choosing an implementation
+
+The package holds three implementations of the same elements, each as a
+`mapml.js` in its own folder of `dist/`:
+
+| Load                             | Implementation                                |
+| -------------------------------- | --------------------------------------------- |
+| `dist/mapml.js`                  | MapML.js, on Leaflet (as in earlier releases) |
+| `dist/mapml-leaflet/mapml.js`    | the same                                      |
+| `dist/mapml-openlayers/mapml.js` | MapML-OpenLayers                              |
+| `dist/mapml-maplibre/mapml.js`   | MapML-MapLibre                                |
+
+```html
+<script type="module" src="https://unpkg.com/@maps4html/mapml/dist/mapml-openlayers/mapml.js"></script>
+```
+
+Or let the page choose with `dist/mapml-loader.js` and a `data-impl` of
+`leaflet` (the default), `openlayers` or `maplibre` (a `?impl=` query
+parameter on the page wins):
+
+```html
+<script src="https://unpkg.com/@maps4html/mapml/dist/mapml-loader.js" data-impl="maplibre"></script>
+```
+
+The loader loads the implementation after the page's other scripts, so a
+script that calls the elements' methods waits for them first, e.g. with
+`await customElements.whenDefined('mapml-viewer')`. Each `mapml.js` starts
+with a comment naming its implementation, and sets `M.implementation` to
+`'leaflet'`, `'openlayers'` or `'maplibre'`.
+
 ## Usage
 
 You create a map with one or more layers via the &lt;mapml-viewer> HTML tag. Add

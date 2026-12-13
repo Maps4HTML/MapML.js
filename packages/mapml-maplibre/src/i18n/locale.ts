@@ -487,6 +487,8 @@ function cloneLocale(src: Locale): Locale {
  * consumers can call them without a cast.
  */
 export interface MSingleton {
+  /** Which implementation this is: all of them load as mapml.js. */
+  implementation: 'maplibre';
   options: MOptions;
   /**
    * MapML.js-parity binding. Assigned in `src/index.ts`; call as
@@ -517,6 +519,7 @@ export interface MSingleton {
 }
 
 export const M: MSingleton = {
+  implementation: 'maplibre',
   options: {
     locale: cloneLocale(defaultLocale),
     localeEn,

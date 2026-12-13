@@ -16,6 +16,8 @@ import { Util } from './utils/Util.js';
 (function (window, document) {
   let M = {};
   window.M = M;
+  // Which implementation this is: all of them load as mapml.js.
+  M.implementation = 'openlayers';
   M.mime = 'text/mapml';
 
   let mapOptions = document.head.querySelector('map-options');

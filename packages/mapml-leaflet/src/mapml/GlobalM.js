@@ -11,6 +11,8 @@ import Proj from 'proj4leaflet/src/proj4leaflet.js';
 (function (window, document, undefined) {
   let M = {};
   window.M = M;
+  // Which implementation this is: all of them load as mapml.js.
+  M.implementation = 'leaflet';
   M.mime = 'text/mapml';
 
   let mapOptions = document.head.querySelector('map-options');

@@ -1,5 +1,10 @@
 import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+
+const { version } = JSON.parse(
+  readFileSync(resolve(import.meta.dirname, '../../package.json'), 'utf8')
+);
 
 export default defineConfig(({ command }) => ({
   build:
@@ -11,6 +16,12 @@ export default defineConfig(({ command }) => ({
             entry: resolve(import.meta.dirname, 'src/index.ts'),
             formats: ['es'],
             fileName: 'mapml'
+          },
+          // Every implementation loads as mapml.js: say which this is.
+          rollupOptions: {
+            output: {
+              banner: `/*! MapML-MapLibre, @maps4html/mapml ${version} */`
+            }
           },
           sourcemap: true
         }
