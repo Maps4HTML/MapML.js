@@ -4,8 +4,6 @@ test-results
 playwright-report
 coverage
 package-lock.json
-# MapML.js's e2e suite, copied verbatim — keep it byte-identical to upstream.
-cross-port-test/e2e
 # Prettier only manages JS and CSS in this project.
 **/*.md
 **/*.html

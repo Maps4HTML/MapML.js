@@ -279,6 +279,8 @@ Still to do, each its own commit:
 - E. The two `.github/copilot-instructions.md` (the root's and `test/`'s)
   merged, and MapML-OpenLayers' instructions moved to the root's
   `.github/instructions/` (Copilot reads only the root's). Done.
+- F0. MapML-OpenLayers' old copy of the suite (`cross-port-test/`, which
+  mapml-test was split from) removed, with its Vite plugin and scripts. Done.
 - F. The release `dist/`: the root copy of the Leaflet build,
   `dist/mapml-*/`, every bundle named `mapml.js`, the loader (steps 3.2 and
   3.3 below). With `how-to-release.md`.

@@ -4,15 +4,12 @@ import prettier from 'eslint-config-prettier';
 
 export default [
   {
-    // cross-port-test/e2e is MapML.js's e2e suite, ported verbatim; only the
-    // harness files directly under cross-port-test/ are ours to lint.
     ignores: [
       'dist/',
       'vendor/',
       'test-results/',
       'playwright-report/',
-      'coverage/',
-      'cross-port-test/e2e/'
+      'coverage/'
     ]
   },
   js.configs.recommended,
@@ -30,7 +27,7 @@ export default [
     }
   },
   {
-    files: ['test/**/*.js', 'cross-port-test/*.js', '*.config.js'],
+    files: ['test/**/*.js', '*.config.js'],
     languageOptions: { globals: { ...globals.node } }
   },
   prettier

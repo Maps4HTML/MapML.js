@@ -1537,11 +1537,11 @@ instead of painting a grid over the data. Live example:
   `singleclick` waits out the double-click interval, so two clicks on two
   areas in quick succession are a double click (which zooms).
 
-## Cross-port suite (`cross-port-test/`) — renderer-agnostic render assertions
+## Cross-port suite (now the repository's `test/`; was `cross-port-test/`) — renderer-agnostic render assertions
 - Upstream specs assert Leaflet internals (`.leaflet-tile-loaded:nth-child(1)`
   has an `<img>` child) to mean "the layer rendered". That can't port: OL draws
   to a canvas, and the two ports request different tiles at different scales.
-  `cross-port-test/helpers/render.js` replaces it with two renderer-agnostic
+  `test/helpers/render.js` (then `cross-port-test/helpers/render.js`) replaces it with two renderer-agnostic
   probes, which together say what the upstream assertion meant:
   `trackRequests(page, match)` (records every layer resource response - tile
   images AND `.mapml` documents - with `urls`/`failed`/`count(re)`/`clear()`)
@@ -1556,7 +1556,7 @@ instead of painting a grid over the data. Live example:
   (`count(/\.png$/)`); DETACHING AND RE-ATTACHING the viewer refetches only the
   layer DOCUMENT (`count(/\.mapml$/)`) because the tiles are already in the
   browser cache - MEASURED, zero tile requests on re-attach.
-- Tiles are the REAL ones under `cross-port-test/e2e/data/tiles/**` (never a
+- Tiles are the REAL ones under `test/e2e/data/tiles/**` (never a
   synthesized 1x1), so a failing run's screenshot still looks like a map and is
   debuggable by eye.
 - FIXTURE BUG FIXED: `e2e/data/tiles/cbmt/cbmt.mapml` had
