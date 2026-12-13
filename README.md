@@ -41,6 +41,30 @@ OR inline content
 </mapml-viewer>
 ```
 
+## Development
+
+This repository holds three implementations of the MapML custom elements,
+and the test suite they share:
+
+| Folder                                                   | What                                                          |
+| -------------------------------------------------------- | ------------------------------------------------------------- |
+| [packages/mapml-leaflet](packages/mapml-leaflet)         | MapML.js on [Leaflet](https://leafletjs.com/), the reference   |
+| [packages/mapml-openlayers](packages/mapml-openlayers)   | MapML-OpenLayers, on [OpenLayers](https://openlayers.org/)     |
+| [packages/mapml-maplibre](packages/mapml-maplibre)       | MapML-MapLibre, on [MapLibre GL JS](https://maplibre.org/)     |
+| [test](test)                                             | the cross-port end-to-end suite, run against all three         |
+
+```console
+$ npm ci                    # installs everything, and Playwright's browsers
+$ npm run build             # builds all three (or build:leaflet, build:openlayers, build:maplibre)
+$ npm test                  # the cross-port suite against all three (or test:leaflet, ...)
+$ npm run test:packages     # each implementation's own tests
+```
+
+A feature is developed in one implementation's folder, tested with the
+cross-port suite (see [test/README.md](test/README.md)), then ported to the
+others. [test/docs/CONTRACT.md](test/docs/CONTRACT.md) says what the suite
+expects of every implementation.
+
 ## Contributing
 
 See [CONTRIBUTING](https://github.com/Maps4HTML/MapML.js/blob/main/CONTRIBUTING.md#contributing-to-mapml) for details, but generally:

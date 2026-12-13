@@ -22,12 +22,19 @@ WIP
 
 ## Develop
 
+This package is part of the MapML.js repository: install once, at its root
+(`npm ci`). Then, here:
+
 ```sh
-npm install
 npm run dev        # demo at http://localhost:5173/demo/
 npm run typecheck
 npm run build
+npm run test:unit  # Vitest
+npm run test:e2e   # its own Playwright tests (tests/), on port 5174
 ```
+
+The cross-port suite, which tests this implementation with the other two,
+is the repository's `test/` (`npm run test:maplibre` at the root).
 
 ## Layout
 

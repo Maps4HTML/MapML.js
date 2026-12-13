@@ -13,6 +13,10 @@ follow it, and change it (in a commit) rather than working around it.
   still open:** [FINISHING.md](FINISHING.md).
 - **What comes next:** [monorepo-plan.md](../monorepo-plan.md).
 
+Since the monorepo, this suite is MapML.js's `test/` folder, and the three
+implementations are in its `packages/` (see "Repository" below). Commands
+here are run from the root of the repository.
+
 ## Goal
 
 Every behaviour MapML defines is tested once, here, against MapML.js,
@@ -20,42 +24,36 @@ MapML-OpenLayers and MapML-MapLibre. Each implementation's own test directory
 keeps only tests that are truly about that implementation (its renderer
 internals, its unit tests), and every one it keeps has a recorded reason.
 
-## Repositories and branches
+## Repository
 
-| Repo               | Branch | What goes there                                               |
-| ------------------ | ------ | ------------------------------------------------------------- |
-| `mapml-test`       | `main` | the suite, the harness, these documents                       |
-| `MapML.js`         | `main` | contract changes; `MOVED` headers on converted upstream specs |
-| `MapML-OpenLayers` | `main` | contract changes and fixes; deleted port-specific tests       |
-| `MapML-MapLibre`   | `main` | contract changes and fixes; deleted port-specific tests       |
+| Folder                      | What goes there                               |
+| --------------------------- | --------------------------------------------- |
+| `test/`                     | the suite, the harness, these documents       |
+| `packages/mapml-leaflet`    | MapML.js, the Leaflet implementation          |
+| `packages/mapml-openlayers` | MapML-OpenLayers, and its port-specific tests |
+| `packages/mapml-maplibre`   | MapML-MapLibre, and its port-specific tests   |
 
-All four are sibling checkouts in one folder; `scripts/run.mjs` builds
-whatever each sibling has checked out.
+gcds-ext-map, tested here too, is a separate repository, checked out beside
+this one. `test/scripts/run.mjs` builds whatever is checked out.
 
-The cross-port work was done on `cross-port-tests` branches, merged on
-2026-12-13: MapML.js's into Maps4HTML/MapML.js `main`
-(Maps4HTML/MapML.js#1070), the others into their `main`.
+Until the monorepo, these were four repositories (mapml-test, MapML.js,
+MapML-OpenLayers, MapML-MapLibre), and the cross-port work was done on
+`cross-port-tests` branches, merged on 2026-12-13: MapML.js's into
+Maps4HTML/MapML.js `main` (Maps4HTML/MapML.js#1070), the others into their
+`main`. Their histories are kept in this one, with the same commit ids.
 
-Commit messages for work on one spec use the same prefix in every repo, so a
-conversion can be followed across them: `cross-port: <spec path>`, e.g.
-`cross-port: api/domApi-mapml-viewer`. Contract-only changes use
-`cross-port: contract — <what>`.
+Commit messages for work on one spec use the prefix `cross-port: <spec
+path>`, e.g. `cross-port: api/domApi-mapml-viewer` (before the monorepo, the
+same message in each repository a conversion touched). Contract-only changes
+use `cross-port: contract — <what>`.
 
 ### Picking this up on another workstation
 
 ```bash
-cd <parent folder>
-git clone https://github.com/prushforth/mapml-test.git
 git clone https://github.com/Maps4HTML/MapML.js.git
-for r in MapML-OpenLayers MapML-MapLibre; do
-  git clone https://github.com/prushforth/$r.git
-done
-for r in MapML.js MapML-OpenLayers MapML-MapLibre; do
-  (cd $r && npm ci)
-done
-cd mapml-test && npm ci
-node scripts/run.mjs all --build-only   # build all three
-node tools/status.mjs                   # refresh PORTING.md
+cd MapML.js && npm ci
+node test/scripts/run.mjs all --build-only   # build all three
+node test/tools/status.mjs                   # refresh PORTING.md
 ```
 
 Then open [PORTING.md](../PORTING.md) and take the next spec, in the order
@@ -163,18 +161,21 @@ implementations.
 
 ### D6. Provenance and clean-up
 
-- **Upstream specs in MapML.js** are not deleted. When a spec is converted,
-  its MapML.js original gets a first-line header:
+- **Upstream specs in MapML.js** were not deleted while MapML.js kept its
+  own suite: a converted spec's MapML.js original got a first-line header,
   `// MOVED to mapml-test: test/e2e/<path> (see mapml-test docs/PLAN.md)`.
-  Since Maps4HTML/MapML.js#1070, MapML.js's CI no longer runs its own copies
-  (they aren't kept up to date); they go when MapML.js adopts this suite
-  ([monorepo-plan.md](../monorepo-plan.md)).
+  In the monorepo, MapML.js's old suite was removed: 132 of its 133 specs had
+  the header, and the last was skipped and already removed from this suite
+  ([monorepo-plan.md](../monorepo-plan.md), C).
 - **Port-specific tests in MapML-OpenLayers and MapML-MapLibre** that a
-  converted spec makes redundant are **deleted** in that port, and recorded
-  in `porting.json` as `deleted` with `supersededBy`. Git history keeps them. Behaviour that only a port-specific
+  converted spec makes redundant are **deleted** in that port's package, and
+  recorded in `porting.json` as `deleted` with `supersededBy`. Git history keeps them. Behaviour that only a port-specific
   test covered is moved into the converted spec first, so nothing is lost.
 
 ### D7. Syncing with upstream
+
+Ended with the monorepo: `test/e2e` is now MapML.js's only suite. What it
+was:
 
 `test/e2e` started as a copy of MapML.js's `test/e2e`. While MapML.js keeps
 developing its own suite, its later test changes have to be brought over.
@@ -224,7 +225,7 @@ a MapML.js layer-control change was made, then reverted.)
 ## The routine for each spec
 
 1. Mark it `in-progress` in `porting.json`.
-2. Run it on all three: `node scripts/run.mjs all --no-copy -- test/e2e/<spec>`.
+2. Run it on all three: `node test/scripts/run.mjs all --no-copy -- test/e2e/<spec>`.
 3. Sort every failure into one of (D9: on MapML.js, check the conversion
    first):
    - **the conversion asserts something upstream didn't** → fix the test;
@@ -238,16 +239,17 @@ a MapML.js layer-control change was made, then reverted.)
      (D3).
 4. Make the tests independent (D4) and parameterise over projections where it
    applies (D3).
-5. Find the port-specific tests covering the same behaviour (MapML-OpenLayers
-   `test/`, MapML-MapLibre `tests/`). Move anything they cover that the spec
-   doesn't into the spec, then delete them on their port's branch and mark
-   them `deleted` with `supersededBy` in `porting.json` (D6).
-6. Add the `MOVED` header to the MapML.js original (D6).
+5. Find the port-specific tests covering the same behaviour
+   (`packages/mapml-openlayers/test/`, `packages/mapml-maplibre/tests/`). Move
+   anything they cover that the spec doesn't into the spec, then delete them
+   and mark them `deleted` with `supersededBy` in `porting.json` (D6).
+6. (Before the monorepo: add the `MOVED` header to the MapML.js original,
+   D6.)
 7. Mark the spec `converted`, with notes on anything skipped or left to fix.
 8. Run the spec unfiltered on all three, so `porting.json` and `PORTING.md`
    record its results (`run.mjs` updates them after every unfiltered run).
-9. Commit in each touched repo with `cross-port: <spec path>`, after asking:
-   an AI agent never commits, in any repo of the workspace, without approval.
+9. Commit with `cross-port: <spec path>`, after asking: an AI agent never
+   commits, in any repository of the workspace, without approval.
 
 ## Order of work
 

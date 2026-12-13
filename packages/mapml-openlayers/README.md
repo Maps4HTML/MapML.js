@@ -36,11 +36,19 @@ src/
 
 ## Develop
 
+This package is part of the MapML.js repository: install once, at its root
+(`npm ci`). Then, here:
+
 ```sh
-npm install
+npm run dev        # Vite, demo at http://localhost:5173/demo/
+npm run build      # dist/mapml-ol.js
+npm run test:unit  # Vitest
+npm run test:e2e   # its own Playwright tests (test/)
+npm run lint
 ```
 
-Build tooling and dev server are to be decided (see the project prompt).
+The cross-port suite, which tests this implementation with the other two,
+is the repository's `test/` (`npm run test:openlayers` at the root).
 
 ## License
 
