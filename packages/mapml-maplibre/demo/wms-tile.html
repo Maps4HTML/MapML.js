@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WMS-shaped rel="tile" fixture</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+        }
+
+        mapml-viewer {
+            display: block;
+            width: 100%;
+            height: 100vh;
+        }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+</head>
+
+<body>
+    <!--
+      `<map-link rel="tile">` WMS-GetMap-per-tile variant. Each tile
+      URL is a WMS request whose BBOX is filled in per-tile by the
+      renderer's `mapmlwmstile://` protocol handler.
+
+      Two <map-layer>s, one per CS the WMS server might expect its
+      BBOX in. Both target fake hosts intercepted by the Playwright
+      test via `page.route`, returning a 1x1 PNG so MapLibre's raster
+      source loads without hitting a real network.
+
+      - lyr-pcrs uses `units="tilematrix"` easting/northing inputs;
+        the server receives BBOX in Web Mercator metres. This matches
+        the shape GeoServer emits for `<map-extent units="OSMTILE">`
+        WMS-backed layers (i.e. what wms-live.html demonstrates
+        against real Geo.ca hosts).
+      - lyr-gcrs uses `units="gcrs"` longitude/latitude inputs; the
+        server receives BBOX in degrees. Same protocol handler, just
+        a different CS.
+    -->
+    <mapml-viewer projection="OSMTILE" lat="45" lon="-75" zoom="3" controls>
+        <map-layer data-testid="lyr-pcrs" label="PCRS bbox tiles" checked>
+            <map-link rel="license" href="https://example.test/license" title="Example WMS License"></map-link>
+            <map-extent units="OSMTILE" checked>
+                <map-input name="z" type="zoom" value="18" min="0" max="18"></map-input>
+                <map-input name="txmin" type="location" position="top-left" axis="easting"
+                    units="tilematrix"></map-input>
+                <map-input name="tymin" type="location" position="bottom-left" axis="northing"
+                    units="tilematrix"></map-input>
+                <map-input name="txmax" type="location" position="top-right" axis="easting"
+                    units="tilematrix"></map-input>
+                <map-input name="tymax" type="location" position="top-left" axis="northing"
+                    units="tilematrix"></map-input>
+                <map-link rel="tile"
+                    tref="https://wmstile-pcrs.example.test/wms?SERVICE=WMS&amp;REQUEST=GetMap&amp;VERSION=1.3.0&amp;CRS=EPSG:3857&amp;WIDTH=256&amp;HEIGHT=256&amp;FORMAT=image/png&amp;BBOX={txmin},{tymin},{txmax},{tymax}"></map-link>
+            </map-extent>
+        </map-layer>
+
+        <map-layer data-testid="lyr-gcrs" label="GCRS bbox tiles" checked>
+            <map-extent units="OSMTILE" checked>
+                <map-input name="z" type="zoom" value="18" min="0" max="18"></map-input>
+                <map-input name="w0" type="location" position="top-left" axis="longitude" units="gcrs"></map-input>
+                <map-input name="s0" type="location" position="bottom-left" axis="latitude" units="gcrs"></map-input>
+                <map-input name="e0" type="location" position="top-right" axis="longitude" units="gcrs"></map-input>
+                <map-input name="n0" type="location" position="top-left" axis="latitude" units="gcrs"></map-input>
+                <map-link rel="tile"
+                    tref="https://wmstile-gcrs.example.test/wms?SERVICE=WMS&amp;REQUEST=GetMap&amp;VERSION=1.3.0&amp;CRS=EPSG:4326&amp;WIDTH=256&amp;HEIGHT=256&amp;FORMAT=image/png&amp;BBOX={w0},{s0},{e0},{n0}"></map-link>
+            </map-extent>
+        </map-layer>
+
+    </mapml-viewer>
+</body>
+
+</html>

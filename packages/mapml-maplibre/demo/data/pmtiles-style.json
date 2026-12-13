@@ -1,0 +1,100 @@
+{
+  "version": 8,
+  "name": "spearfish-basic",
+  "glyphs": "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
+  "layers": [
+    {
+      "id": "earth",
+      "type": "fill",
+      "source-layer": "earth",
+      "paint": { "fill-color": "#f5f2ea" }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source-layer": "water",
+      "paint": { "fill-color": "#5089b7" }
+    },
+    {
+      "id": "landuse",
+      "type": "fill",
+      "source-layer": "landuse",
+      "paint": { "fill-color": "#e6e6d8", "fill-opacity": 0.7 }
+    },
+    {
+      "id": "roads",
+      "type": "line",
+      "source-layer": "roads",
+      "paint": { "line-color": "#888888", "line-width": 1 }
+    },
+    {
+      "id": "boundaries",
+      "type": "line",
+      "source-layer": "boundaries",
+      "paint": {
+        "line-color": "#666666",
+        "line-width": 1,
+        "line-dasharray": [2, 2]
+      }
+    },
+    {
+      "id": "places-labels",
+      "type": "symbol",
+      "source-layer": "places",
+      "layout": {
+        "text-field": ["get", "name"],
+        "text-font": ["Open Sans Regular"],
+        "text-size": [
+          "match",
+          ["get", "pmap:kind_detail"],
+          "city", 14,
+          "town", 12,
+          10
+        ],
+        "text-anchor": "center",
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#22314a",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.25
+      }
+    },
+    {
+      "id": "pois-labels",
+      "type": "symbol",
+      "source-layer": "pois",
+      "minzoom": 12,
+      "layout": {
+        "text-field": ["get", "name"],
+        "text-font": ["Open Sans Regular"],
+        "text-size": 10,
+        "text-anchor": "top",
+        "text-offset": [0, 0.6],
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#5a3a1a",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "physical-points-labels",
+      "type": "symbol",
+      "source-layer": "physical_point",
+      "layout": {
+        "text-field": ["get", "name"],
+        "text-font": ["Open Sans Italic"],
+        "text-size": 11,
+        "text-anchor": "center",
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#5a4a2a",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1
+      }
+    }
+  ]
+}

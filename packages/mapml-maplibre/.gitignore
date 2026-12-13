@@ -1,0 +1,20 @@
+node_modules/
+dist/
+!/vendor/*/dist/
+.vite/
+.cache/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+coverage/
+.tsbuildinfo
+.tmp/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Vendored locale files, generated from the mapml-extension devDependency by
+# scripts/sync-locales.mjs (runs on postinstall/prebuild/typecheck).
+src/i18n/_locales/

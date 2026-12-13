@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MapML-MapLibre demo</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+        /* keep the default 2px border inside the window, so the page
+           itself never scrolls (tests/scroll.spec.ts) */
+        box-sizing: border-box;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <mapml-viewer projection="OSMTILE" lat="54" lon="-91" zoom="2" controls>
+      <map-layer label="OpenStreetMap" checked>
+        <map-link
+          rel="license"
+          href="https://www.openstreetmap.org/copyright"
+          title="© OpenStreetMap contributors"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="19"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            type="image/png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+      <!--
+        Local GeoServer GWC, TMS endpoint for the bundled `tasmania`
+        layer group in the EPSG:900913 (Web Mercator) gridset, PNG format.
+        GWC's TMS path follows the OSGeo TMS spec (origin lower-left), so
+        the `tms` attribute on <map-link> is required for MapLibre to
+        request the correct y row.
+      -->
+      <!-- <map-layer label="Tasmania (GeoServer TMS)" checked>
+        <map-link
+          rel="license"
+          href="http://localhost:8080/geoserver/web/"
+          title="GeoServer sample data (topp:tasmania)"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="15"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            type="image/png"
+            tms
+            tref="http://localhost:8080/geoserver/gwc/service/tms/1.0.0/tasmania@EPSG:900913@png/{z}/{x}/{y}.png"
+          ></map-link>
+        </map-extent>
+      </map-layer> -->
+    </mapml-viewer>
+  </body>
+</html>

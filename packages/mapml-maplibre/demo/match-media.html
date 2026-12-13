@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>matchMedia API fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      Fixture for MapML-flavoured `viewer.matchMedia(query)` — the
+      viewer-level augmentation of `window.matchMedia` that adds
+      `map-projection` / `map-zoom` / `map-*-easting` /
+      `map-*-northing` / `prefers-lang` / `prefers-color-scheme`.
+
+      All assertions are driven from the spec via `page.evaluate` +
+      the viewer's `.matchMedia(query)` method (see
+      [tests/match-media.spec.ts](../tests/match-media.spec.ts)).
+      No inline scripting here — keeps the fixture predictable so
+      re-runs against different browser contexts (locale flip,
+      color-scheme flip) don't depend on already-installed listeners.
+    -->
+    <mapml-viewer
+      data-testid="viewer"
+      projection="OSMTILE"
+      lat="45.406314"
+      lon="-75.6883335"
+      zoom="14"
+      controls
+    >
+      <map-layer label="OpenStreetMap" checked>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="18"></map-input>
+          <map-input
+            name="x"
+            type="location"
+            axis="column"
+            units="tilematrix"
+          ></map-input>
+          <map-input
+            name="y"
+            type="location"
+            axis="row"
+            units="tilematrix"
+          ></map-input>
+          <map-link
+            rel="tile"
+            tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            type="image/png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

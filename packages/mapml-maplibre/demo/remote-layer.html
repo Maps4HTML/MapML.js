@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>remote &lt;map-layer src&gt; fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      Slice B remote-content demo. The <map-layer src> fetches a
+      MapML document from disk; its <map-head>/<map-body> children
+      (title, meta, license link, extent, tile link) are grafted
+      into the layer's shadow root. The author's `label` attribute
+      is deliberately different from the remote doc's <map-title>
+      so the label-precedence rule (title > label attr) is visible
+      in the layer control.
+    -->
+    <mapml-viewer projection="OSMTILE" lat="45.4" lon="-75.7" zoom="6" controls>
+      <map-layer
+        data-testid="remote-osm"
+        label="This is the label attribute (should be hidden by map-title)"
+        src="./data/remote-osmtile.mapml"
+        checked
+      ></map-layer>
+    </mapml-viewer>
+  </body>
+</html>

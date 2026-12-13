@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>map-feature demo</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+
+      /*
+       * Pre-upgrade FOUC guard. Before the browser parses and runs
+       * the module script below, `<mapml-viewer>` is an
+       * HTMLUnknownElement whose light-DOM children (raw
+       * `<map-coordinates>` numbers, `<map-featurecaption>` text,
+       * `<map-properties>` HTML) paint as inline text — a scary
+       * "flash of numbers" before the map appears.
+       *
+       * The fix has to live in the page `<head>` so it's parsed
+       * before the browser's first paint. Injecting from JS is too
+       * late (modules are deferred, so the module runs after the
+       * first paint). Same pattern MapML.js uses in its own
+       * index.html.
+       *
+       * Once the custom element upgrades, `<mapml-viewer>`'s shadow
+       * root (which has no `<slot>`) hides the light-DOM children
+       * structurally, so `:not(:defined)` stops matching and this
+       * rule becomes inert.
+       */
+      mapml-viewer:not(:defined) > * {
+        display: none;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <mapml-viewer
+      projection="OSMTILE"
+      lat="45.4"
+      lon="-75.7"
+      zoom="4"
+      controls
+    >
+      <map-layer label="OpenStreetMap" checked>
+        <map-link
+          rel="license"
+          href="https://www.openstreetmap.org/copyright"
+          title="© OpenStreetMap contributors"
+        ></map-link>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="foo" type="zoom" min="0" max="19"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            tref="https://tile.openstreetmap.org/{foo}/{x}/{y}.png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+      <!--
+        Inline `<map-feature>` samples covering all v1 geometry
+        types authored in GCRS. Features that carry a
+        `<map-properties>` open a click-popup; features without one
+        only show a hover-caption tooltip.
+      -->
+      <map-layer label="Features (GCRS)" checked>
+        <map-feature>
+          <map-featurecaption>Ottawa</map-featurecaption>
+          <map-properties>
+            <p>Capital of Canada.</p>
+            <table>
+              <tr><th>Population</th><td>1,017,449</td></tr>
+              <tr><th>Founded</th><td>1826</td></tr>
+            </table>
+          </map-properties>
+          <map-geometry cs="gcrs">
+            <map-point>
+              <map-coordinates>-75.7 45.4</map-coordinates>
+            </map-point>
+          </map-geometry>
+        </map-feature>
+        <map-feature>
+          <map-featurecaption>Ottawa &#8594; Montreal</map-featurecaption>
+          <map-properties>
+            <p>Highway 417 / Autoroute 40 corridor.</p>
+          </map-properties>
+          <map-geometry cs="gcrs">
+            <map-linestring>
+              <map-coordinates>-75.7 45.4 -73.6 45.5</map-coordinates>
+            </map-linestring>
+          </map-geometry>
+        </map-feature>
+        <map-feature>
+          <map-featurecaption>Toronto &#8594; Ottawa &#8594; Montreal</map-featurecaption>
+          <!-- No <map-properties>: hover tooltip only, no click popup. -->
+          <map-geometry cs="gcrs">
+            <map-polygon>
+              <map-coordinates>-79.4 43.7 -75.7 45.4 -73.6 45.5 -76.5 44.4</map-coordinates>
+            </map-polygon>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+      <map-layer label="Features (PCRS)" checked>
+        <map-feature>
+          <map-featurecaption>PCRS polygon (Web Mercator meters)</map-featurecaption>
+          <map-properties>
+            <p>Coordinates authored in PCRS (Web Mercator meters).</p>
+          </map-properties>
+          <map-geometry cs="pcrs">
+            <map-polygon>
+              <map-coordinates>
+                -9000000 5500000 -8200000 5500000 -8200000 6100000 -9000000 6100000
+              </map-coordinates>
+            </map-polygon>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+      <!--
+        Zoom-gated features. Both point features live at Halifax
+        (-63.6 44.6) but only render inside their declared zoom
+        window — the first at 0..3, the second at 5..7 — so a test
+        can drive the map between zoom levels and observe MapLibre's
+        data-driven filter kicking in / out.
+      -->
+      <map-layer label="Features (zoom-gated)" checked>
+        <map-feature min="0" max="3">
+          <map-featurecaption>Halifax (low zoom)</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-point>
+              <map-coordinates>-63.6 44.6</map-coordinates>
+            </map-point>
+          </map-geometry>
+        </map-feature>
+        <map-feature min="5" max="7">
+          <map-featurecaption>Halifax (mid zoom)</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-point>
+              <map-coordinates>-63.6 44.6</map-coordinates>
+            </map-point>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+      <!--
+        Multi-geometry samples are covered by the Vitest unit tests in
+        `src/core/feature.test.ts`. Not included here to keep the
+        Playwright feature-layer count at 3 for the existing spec.
+      -->
+    </mapml-viewer>
+  </body>
+</html>

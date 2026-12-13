@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Two viewers (fullscreen JS-API fixture)</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        flex: 1 1 50%;
+        min-height: 0;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      Two side-by-side viewers so the multi-map fullscreen scenario
+      from MapML.js's `test/e2e/core/fullscreenControl.test.js` can
+      be exercised: clicking each viewer's own MapLibre fullscreen
+      button must target that viewer's host (not the map container,
+      not the other viewer).
+    -->
+    <mapml-viewer id="map1" projection="OSMTILE" lat="45.4" lon="-75.7" zoom="2" controls>
+      <map-layer label="Layer 1" checked>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="19"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            type="image/png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+    <mapml-viewer id="map2" projection="OSMTILE" lat="47" lon="-92" zoom="3" controls>
+      <map-layer label="Layer 2" checked>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="19"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            type="image/png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

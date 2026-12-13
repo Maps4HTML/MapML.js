@@ -1,0 +1,48 @@
+{
+  "version": 8,
+  "name": "spearfish-dark",
+  "glyphs": "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
+  "layers": [
+    {
+      "id": "earth",
+      "type": "fill",
+      "source-layer": "earth",
+      "paint": { "fill-color": "#1a1a1a" }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source-layer": "water",
+      "paint": { "fill-color": "#0b1a2b" }
+    },
+    {
+      "id": "roads",
+      "type": "line",
+      "source-layer": "roads",
+      "paint": { "line-color": "#cccccc", "line-width": 1 }
+    },
+    {
+      "id": "places-labels",
+      "type": "symbol",
+      "source-layer": "places",
+      "layout": {
+        "text-field": ["get", "name"],
+        "text-font": ["Open Sans Regular"],
+        "text-size": [
+          "match",
+          ["get", "pmap:kind_detail"],
+          "city", 14,
+          "town", 12,
+          10
+        ],
+        "text-anchor": "center",
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#e6eef8",
+        "text-halo-color": "#000000",
+        "text-halo-width": 1.25
+      }
+    }
+  ]
+}

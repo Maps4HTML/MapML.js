@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>&lt;map-link rel="features"&gt; tiles fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      Dynamic ("fetched") <map-tile> rendering via <map-link rel="features">.
+
+      This is the ONLY author-reachable path to <map-tile> rendering in
+      the port: an author cannot mark up <map-tile> inside a <map-link>,
+      and <map-layer> is not a tile-run owner, so authored ("static")
+      tiles don't render. Instead, GeoServer's mapmlfeatures GetMap over
+      a raster/LayerGroup returns a text/mapml body carrying a run of
+      <map-tile> elements. On every moveend the link resolves its `tref`
+      against the current view, fetches text/mapml, and reparents the
+      response's <map-tile> elements into its OWN shadow root for the
+      lifetime of that request (flushed on the next). Those grafted tiles
+      register with the enclosing <map-layer> and are folded into a
+      single MapLibre raster source by MapLink.#rebuildTiles.
+
+      The extent covers the whole world (gcrs inputs, no per-input
+      min/max) so any viewport shows tiles. The fake host is provided by
+      the test via page.route — it computes the covering tiles from the
+      request's z + bbox, so the returned cells always overlap the
+      viewport.
+    -->
+    <mapml-viewer projection="OSMTILE" lat="45" lon="-75" zoom="4" controls>
+      <map-layer data-testid="features-tiles" label="Fetched tiles" checked>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" min="0" max="18"></map-input>
+          <map-input name="w" type="width"></map-input>
+          <map-input name="h" type="height"></map-input>
+          <map-input
+            name="xmin"
+            type="location"
+            units="gcrs"
+            axis="longitude"
+            position="top-left"
+          ></map-input>
+          <map-input
+            name="ymin"
+            type="location"
+            units="gcrs"
+            axis="latitude"
+            position="bottom-left"
+          ></map-input>
+          <map-input
+            name="xmax"
+            type="location"
+            units="gcrs"
+            axis="longitude"
+            position="bottom-right"
+          ></map-input>
+          <map-input
+            name="ymax"
+            type="location"
+            units="gcrs"
+            axis="latitude"
+            position="top-right"
+          ></map-input>
+          <map-link
+            rel="features"
+            tref="https://features-tiles.example.test/mapml?w={w}&amp;h={h}&amp;z={z}&amp;bbox={xmin},{ymin},{xmax},{ymax}"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

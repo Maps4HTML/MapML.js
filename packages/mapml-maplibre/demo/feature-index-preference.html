@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MapML-MapLibre — feature index preference</title>
+    <!--
+      A user / UA preference forces the feature-index overlay on, overriding
+      author markup and the megaphone control. Tri-state:
+      "on" | "off" | (absent = no preference). Read once at module load.
+
+      This simulates what the mapml browser extension injects into every
+      page (when the option is enabled in its UI): a `<map-options>` element
+      created + appended to <head> from script, carrying the LEGACY BOOLEAN
+      `featureIndexOverlayOption: true`. The viewer migrates that boolean to
+      the tri-state `"on"` for back-compat. Injecting from script (rather
+      than authoring `<map-options>` literally in <head>) guarantees the
+      element lands in <head>, where `applyMapOptionsOverride` reads it —
+      the HTML parser would otherwise relocate an unknown element out of
+      <head> and into <body>.
+    -->
+    <script>
+      const options = document.createElement('map-options');
+      options.innerHTML = '{"featureIndexOverlayOption":true}';
+      document.head.appendChild(options);
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      No `featureindex` attribute: the overlay is forced on purely by the
+      `<map-options>` preference above. The megaphone control renders
+      pressed + disabled because an a11y preference can't be overridden
+      from the map UI.
+    -->
+    <mapml-viewer lat="45.4" lon="-75.7" zoom="4" controls controlslist="featureindex">
+      <map-layer label="OpenStreetMap" checked>
+        <map-link
+          rel="license"
+          href="https://www.openstreetmap.org/copyright"
+          title="© OpenStreetMap contributors"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="19"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            type="image/png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>
