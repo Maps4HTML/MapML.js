@@ -277,7 +277,8 @@ Still to do, each its own commit:
 - D. READMEs and docs for the new setup (one `npm ci` at the root). Done;
   `how-to-release.md` goes with F.
 - E. The two `.github/copilot-instructions.md` (the root's and `test/`'s)
-  merged.
+  merged, and MapML-OpenLayers' instructions moved to the root's
+  `.github/instructions/` (Copilot reads only the root's). Done.
 - F. The release `dist/`: the root copy of the Leaflet build,
   `dist/mapml-*/`, every bundle named `mapml.js`, the loader (steps 3.2 and
   3.3 below). With `how-to-release.md`.

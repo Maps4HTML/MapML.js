@@ -1,9 +1,15 @@
+---
+description: MapML-OpenLayers, the OpenLayers port of MapML.js: porting rules and test fixtures. Read before editing it.
+applyTo: 'packages/mapml-openlayers/**'
+---
+
 # MapML-OpenLayers — instructions for AI coding models
 
 MapML-OpenLayers is a **port of MapML.js (Leaflet) to OpenLayers**. MapML.js is
-the reference implementation; port it faithfully so the two trees diff ~1:1
-(mirror file names and structure where they exist). The plan of record is
-[.github/prompts/plan-portMapMlJsToOpenLayers.prompt.md](prompts/plan-portMapMlJsToOpenLayers.prompt.md).
+the reference implementation (`packages/mapml-leaflet`); port it faithfully so
+the two trees diff ~1:1 (mirror file names and structure where they exist).
+Its conventions and porting log are in
+[mapml-openlayers-conventions.instructions.md](mapml-openlayers-conventions.instructions.md).
 
 For the markup rules of MapML (important when generating or editing MapML in
 HTML pages or fixtures), see the `map-*-markup` skills.
@@ -23,11 +29,10 @@ HTML pages or fixtures), see the `map-*-markup` skills.
     significant whitespace inside `<map-coordinates>` and similar text content
     is safe in static markup.
 
-## Port, don't rewrite (tests included)
+## Tests
 
-- Prefer **porting** MapML.js's existing tests and fixtures over writing new
-  ones from scratch. Start from the upstream `test/e2e/**` spec + fixture that
-  covers the feature, then translate it to this repo's Playwright + fixture
-  conventions — asserting against native OpenLayers state instead of Leaflet
-  internals — while keeping the scenario and markup recognizably the same for
-  1:1 diffability.
+- A MapML behaviour is tested once, in the cross-port suite (the repository's
+  `test/e2e`), for every implementation (`test/docs/PLAN.md`, D1). This
+  package's own tests (`packages/mapml-openlayers/test`, with Vitest's in
+  `test/unit`) are only for OpenLayers internals, each with a reason in the
+  repository's `test/porting.json`.

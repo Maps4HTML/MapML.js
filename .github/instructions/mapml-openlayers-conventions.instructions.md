@@ -1,6 +1,6 @@
 ---
 description: MapML-OpenLayers codebase conventions and verified practices (the committed, cross-machine copy of repo memory). Read before editing.
-applyTo: '**'
+applyTo: 'packages/mapml-openlayers/**'
 ---
 
 # MapML-OpenLayers conventions
