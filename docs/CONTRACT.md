@@ -1241,6 +1241,8 @@ The layer control lists each layer as a group named with the layer's
   match when the layer connected.
 - An empty or whitespace-only `media` is the same as none; one that doesn't
   parse never matches.
+- `media` reflects the attribute, and setting it sets the attribute at once,
+  so removing the attribute right after removes the query.
 
 | Implementation   | Conforms?                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

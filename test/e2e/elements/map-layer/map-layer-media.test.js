@@ -202,6 +202,31 @@ for (const [projection, { file, remote, tiles, mapTiles }] of Object.entries(
         await expect(listing(page, name)).toHaveCount(1);
       });
 
+      test('Setting media sets the attribute at once, so removing it right after leaves the layer enabled', async ({
+        page
+      }) => {
+        const layer = page.getByTestId('no-initial-mq');
+        const name = await nameOf(page, 'no-initial-mq');
+        await zoomTo(page, 4);
+        const attribute = await layer.evaluate((l, media) => {
+          l.media = media;
+          const attribute = l.getAttribute('media');
+          l.removeAttribute('media');
+          return attribute;
+        }, MATCHES_AT_2);
+        expect(attribute).toBe(MATCHES_AT_2);
+        // Two frames, for anything the setter left to do.
+        await layer.evaluate(
+          () =>
+            new Promise((r) =>
+              requestAnimationFrame(() => requestAnimationFrame(r))
+            )
+        );
+        await expect(layer).not.toHaveAttribute('media');
+        await expect(layer).not.toHaveAttribute('disabled');
+        await expect(listing(page, name)).toHaveCount(1);
+      });
+
       test('An empty media query is the same as no media query', async ({
         page
       }) => {
