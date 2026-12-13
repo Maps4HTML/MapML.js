@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MapML-OpenLayers attribution fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        height: 100vh;
+      }
+      map-layer {
+        display: none;
+      }
+    </style>
+    <script type="module" src="/src/index.js"></script>
+  </head>
+  <body>
+    <mapml-viewer projection="OSMTILE" lat="0" lon="0" zoom="1">
+      <map-layer label="tiles" checked>
+        <map-link rel="license" href="https://example.test/copyright" title="© Example contributors"></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="10"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link rel="tile" tref="/tiles/{z}/{x}/{y}.png" type="image/png"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

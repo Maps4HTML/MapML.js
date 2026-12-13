@@ -1,0 +1,74 @@
+{
+  "name": "mapml-ol",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MapML custom elements polyfill rendered with OpenLayers",
+  "keywords": [
+    "mapml-viewer",
+    "mapml",
+    "openlayers",
+    "web-components",
+    "web",
+    "maps",
+    "map",
+    "layer"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prushforth/MapML-OpenLayers.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "main": "./dist/mapml-ol.js",
+  "module": "./dist/mapml-ol.js",
+  "exports": {
+    ".": {
+      "import": "./dist/mapml-ol.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "experiments": "npm run build && node scripts/copy-to-experiments.js",
+    "preview": "vite preview",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:cross-port": "playwright test --config=playwright.cross-port.config.js",
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{js,css}\"",
+    "format:check": "prettier --check \"**/*.{js,css}\""
+  },
+  "dependencies": {
+    "media-query-parser": "file:vendor/media-query-parser",
+    "media-query-solver": "file:vendor/media-query-solver",
+    "ol-mapbox-style": "^13.4.3",
+    "ol-pmtiles": "^2.0.2",
+    "proj4": "^2.15.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "@playwright/test": "^1.61.1",
+    "eslint": "^9.15.0",
+    "eslint-config-prettier": "^9.1.0",
+    "globals": "^15.12.0",
+    "jsdom": "^30.0.1",
+    "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension.git#3b838e8809ae77cdfc551f7b7f80ac134a0ddb4f",
+    "ol": "^10.10.0",
+    "playwright": "^1.61.1",
+    "prettier": "^3.3.3",
+    "vite": "^6.0.0",
+    "vitest": "^4.1.11"
+  },
+  "license": "W3C",
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  }
+}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+!/vendor/*/dist/
+.cache/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+coverage/
+.tsbuildinfo
+.tmp/
+test-results/
+playwright-report/
+playwright/.cache/
+MapML-MapLibre.history.txt

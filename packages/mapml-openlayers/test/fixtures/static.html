@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MapML-OpenLayers static control fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 400px;
+        height: 400px;
+      }
+      map-layer {
+        display: none;
+      }
+    </style>
+    <script type="module" src="/src/index.js"></script>
+  </head>
+  <body>
+    <mapml-viewer
+      projection="OSMTILE"
+      lat="45.4"
+      lon="-75.7"
+      zoom="4"
+      controls
+      controlslist="static"
+    >
+      <map-layer label="Static Layer" checked>
+        <map-feature id="f0" zoom="4">
+          <map-featurecaption>Ottawa</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-point><map-coordinates>-75.7 45.4</map-coordinates></map-point>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

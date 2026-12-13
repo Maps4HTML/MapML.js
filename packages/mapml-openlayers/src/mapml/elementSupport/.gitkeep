@@ -1,0 +1,2 @@
+# Custom-element lifecycle/support logic (inputs, layers, extents, viewers).
+# Mirrors mapml.js/src/mapml/elementSupport/.

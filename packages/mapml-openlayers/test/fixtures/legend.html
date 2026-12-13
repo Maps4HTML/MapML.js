@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MapML-OpenLayers map-link rel=legend fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+      map-layer {
+        display: none;
+      }
+    </style>
+    <script type="module" src="/src/index.js"></script>
+  </head>
+  <body>
+    <mapml-viewer projection="OSMTILE" lat="45" lon="-75" zoom="1" controls>
+      <map-layer data-testid="legend" label="Legend layer" checked>
+        <map-link rel="legend" href="https://example.test/legend.png"></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="10"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link rel="tile" tref="/tiles/{z}/{x}/{y}.png" type="image/png"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

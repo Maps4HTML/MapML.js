@@ -1,0 +1,2 @@
+# Feature rendering (OpenLayers vector equivalents of the Leaflet SVG renderer).
+# Mirrors mapml.js/src/mapml/features/.
