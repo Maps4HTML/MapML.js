@@ -86,3 +86,119 @@ export function calculatePosition(element) {
   // Element not found (shouldn't happen in normal usage)
   return 0;
 }
+
+/**
+ * Bring the drawing order of a parent's content back in line with its DOM
+ * order, after a map-tile, map-feature or map-extent connected to it or
+ * disconnected from it. calculatePosition() is only asked when an element
+ * connects, so content moved or added among what is already drawn leaves its
+ * siblings at their old positions, and a run of map-tiles or map-features can
+ * be split or joined. This regroups each run into one MapTileLayer or
+ * MapFeatureLayer, rebuilds the parent's _layerRegistry and sets every run's
+ * and map-extent's zIndex to its position. Calls made in the same task are
+ * run once, in a microtask.
+ *
+ * @param {HTMLElement} parentEl - the map-layer or map-link whose content changed
+ */
+export function repositionContent(parentEl) {
+  if (!parentEl || parentEl._repositionQueued) return;
+  parentEl._repositionQueued = true;
+  queueMicrotask(() => {
+    delete parentEl._repositionQueued;
+    reposition(parentEl);
+  });
+}
+
+function reposition(parentEl) {
+  const group = parentEl._templatedLayer?.addLayer
+    ? parentEl._templatedLayer
+    : parentEl._layer;
+  const root =
+    parentEl.nodeName === 'MAP-LINK' || parentEl.src
+      ? parentEl.shadowRoot
+      : parentEl;
+  if (!group || !root || !parentEl._layerRegistry) return;
+
+  // the runs of map-tiles and map-features, positioned as calculatePosition does
+  const runs = [];
+  let position = 0;
+  let lastTag = null;
+  let run = null;
+  for (const child of root.children) {
+    const tag = child.nodeName;
+    if (tag === 'MAP-EXTENT') {
+      position++;
+      child._extentLayer?.setZIndex(position);
+    } else if (tag === 'MAP-TILE' || tag === 'MAP-FEATURE') {
+      if (tag !== lastTag) {
+        position++;
+        run = { tile: tag === 'MAP-TILE', position, members: [] };
+        runs.push(run);
+      }
+      run.members.push(child);
+    } else {
+      continue;
+    }
+    lastTag = tag;
+  }
+
+  const layerOf = (el, tile) => (tile ? el._tileLayer : el._featureLayer);
+  const used = new Set();
+  const seen = new Set();
+  parentEl._layerRegistry.clear();
+  for (const { tile, position, members } of runs) {
+    const rendered = members.filter((el) => layerOf(el, tile));
+    if (rendered.length === 0) continue;
+    for (const el of rendered) seen.add(layerOf(el, tile));
+    const target = rendered
+      .map((el) => layerOf(el, tile))
+      .find((layer) => !used.has(layer));
+    if (!target) {
+      // split off a run whose layer draws an earlier run: its first element
+      // makes a new layer, at this position, and the next pass moves the
+      // others into it
+      const first = rendered[0];
+      const from = layerOf(first, tile);
+      if (tile) {
+        from.removeMapTile(first);
+        delete first._tileLayer;
+        delete first._renderedInto;
+        first._createOrGetTileLayer();
+      } else {
+        if (first._geometry) first.removeFeature(from);
+        delete first._featureLayer;
+        delete first._renderedInto;
+        first._createOrGetFeatureLayer();
+      }
+      continue;
+    }
+    used.add(target);
+    for (const el of rendered) {
+      const from = layerOf(el, tile);
+      if (from === target) continue;
+      if (tile) {
+        from.removeMapTile(el);
+        target.addMapTile(el);
+        el._tileLayer = target;
+      } else {
+        if (el._geometry) el.removeFeature(from);
+        el.addFeature(target);
+      }
+    }
+    target.setZIndex(position);
+    parentEl._layerRegistry.set(position, {
+      layer: target,
+      count: rendered.length
+    });
+  }
+  // layers whose content all moved to other runs
+  for (const layer of seen) {
+    if (used.has(layer)) continue;
+    if (layer._mapTiles) {
+      if (layer._mapTiles.length === 0) group.removeLayer(layer);
+    } else if (layer.getLayers().length === 0) {
+      layer.options.renderer?.remove();
+      group.removeLayer(layer);
+    }
+  }
+}

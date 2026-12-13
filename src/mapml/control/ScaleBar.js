@@ -15,6 +15,7 @@ export var ScaleBar = Control.Scale.extend({
 
     // initialize _container
     this._container = DomUtil.create('div', 'mapml-control-scale');
+    this._container.dataset.testid = 'scale-control';
     let scaleControl = Control.Scale.prototype.onAdd.call(this, map);
     this._container.appendChild(scaleControl);
     this._container.setAttribute('tabindex', 0);
@@ -71,10 +72,21 @@ export var ScaleBar = Control.Scale.extend({
   },
 
   _updateOutput: function () {
+    const locale = this._map.options.mapEl.locale;
     let output = '';
     let scaleLine = this._scaleControl
       .getContainer()
       .getElementsByClassName('leaflet-control-scale-line')[0];
+    // Leaflet's scale text, such as "500 m", "2000 km", "500 ft" or "300 mi".
+    const scaleText = scaleLine.textContent.trim().match(/^(\d+)\s*(\w+)$/);
+    if (!scaleText) return;
+    const [, ground, unit] = scaleText;
+    const units = {
+      m: locale.scaleMeters,
+      km: locale.scaleKilometers,
+      ft: locale.scaleFeet,
+      mi: locale.scaleMiles
+    };
 
     if (this.options.metric) {
       let distance = parseFloat(
@@ -82,9 +94,7 @@ export var ScaleBar = Control.Scale.extend({
           1
         )
       );
-      output = `${distance} centimeters to ${scaleLine.textContent.trim()}`;
-      output = output.replace(/(\d+)\s*m\b/g, '$1 meters');
-      output = output.replace(/ km/g, ' kilometers');
+      output = `${distance} ${locale.scaleCentimetersTo} ${ground} ${units[unit]}`;
     } else {
       let distance = parseFloat(
         this._pixelsToDistance(
@@ -92,9 +102,7 @@ export var ScaleBar = Control.Scale.extend({
           'imperial'
         ).toFixed(1)
       );
-      output = `${distance} inches to ${scaleLine.textContent.trim()}`;
-      output = output.replace(/ft/g, 'feet');
-      output = output.replace(/mi/g, 'miles');
+      output = `${distance} ${locale.scaleInchesTo} ${ground} ${units[unit]}`;
     }
 
     this._container.setAttribute('aria-label', output);

@@ -2,7 +2,10 @@ import { bounds as Lbounds, point as Lpoint } from 'leaflet';
 
 import { Util } from './mapml/utils/Util.js';
 import { mapTileLayer } from './mapml/layers/MapTileLayer.js';
-import { calculatePosition } from './mapml/elementSupport/layers/calculatePosition.js';
+import {
+  calculatePosition,
+  repositionContent
+} from './mapml/elementSupport/layers/calculatePosition.js';
 
 /* global M */
 
@@ -129,12 +132,13 @@ export class HTMLTileElement extends HTMLElement {
     // in the case of <map-tile> that is rendered but never connected, this won't
     // matter, but it speeds up rendering for tiles that go through here...
     const imgObj = new Image();
-    imgObj.src = this.getAttribute('src');
+    imgObj.src = this._resolvedSrc();
 
     await this._createOrGetTileLayer();
   }
 
   disconnectedCallback() {
+    delete this._renderedInto;
     // Decrement layer registry count
     const entry = this._parentEl?._layerRegistry?.get(this.position);
     if (entry) {
@@ -168,6 +172,7 @@ export class HTMLTileElement extends HTMLElement {
         delete this._tileLayer;
       }
     }
+    repositionContent(this._parentEl);
   }
   isFirst() {
     return !this._parentEl._layerRegistry.has(this.position);
@@ -201,6 +206,17 @@ export class HTMLTileElement extends HTMLElement {
   }
   getLayerEl() {
     return Util.getClosest(this, 'map-layer,layer-');
+  }
+  // The URL of the document this tile is in, which a relative src is resolved
+  // against: the <map-link> response it was copied from (_responseURL, set
+  // when it was), a <map-layer src> document, or the page.
+  getBase() {
+    if (this._responseURL) return this._responseURL;
+    const host = this.getRootNode().host;
+    return host?.src ? new URL(host.src, host.baseURI).href : this.baseURI;
+  }
+  _resolvedSrc() {
+    return this.src && new URL(this.src, this.getBase()).href;
   }
   attributeChangedCallback(name, oldValue, newValue) {
     if (this.#hasConnected /* jshint ignore:line */) {
@@ -248,6 +264,13 @@ export class HTMLTileElement extends HTMLElement {
   async _createOrGetTileLayer() {
     await this._parentEl.whenReady();
     const parentElement = this._parentEl;
+    const parentLayer = parentElement._templatedLayer?.addLayer
+      ? parentElement._templatedLayer
+      : parentElement._layer;
+    // already rendered into it: the parent layer asks again whenever it is
+    // (re)built (see layer.js _onAdd)
+    if (parentLayer && this._renderedInto === parentLayer) return;
+    this._renderedInto = parentLayer;
     if (this.isFirst()) {
       // Create a new MapTileLayer
       this._tileLayer = mapTileLayer({
@@ -285,6 +308,7 @@ export class HTMLTileElement extends HTMLElement {
         this._tileLayer.addMapTile(this);
       }
     }
+    repositionContent(parentElement);
   }
   _calculateExtent() {
     const mapEl = this.getMapEl();

@@ -50,7 +50,7 @@
         </map-feature>
 
         <!-- this SHOULD appear in the shadow root of the <map-layer> AND shadow root of <map-link> -->
-        <map-tile data-testid="test-tile" zoom="0" row="3" col="3" src="data/cbmt/0/c3_r3.png"></map-tile>
+        <map-tile data-testid="test-tile" zoom="0" row="3" col="3" src="cbmt/0/c3_r3.png"></map-tile>
 
         <!-- this SHOULD appear in the shadow root of the <map-layer> AND SHOULD NOT appear in shadow root of <map-link> -->
        <map-extent data-test-id="test-extent" units="CBMTILE" checked="checked" >

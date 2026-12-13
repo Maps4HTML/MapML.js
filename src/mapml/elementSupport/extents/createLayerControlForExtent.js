@@ -1,5 +1,6 @@
 import { DomUtil, SVG, DomEvent, stamp } from 'leaflet';
 import { Util } from '../../utils/Util.js';
+import { repositionContent } from '../layers/calculatePosition.js';
 
 export var createLayerControlExtentHTML = function () {
   var extent = DomUtil.create('fieldset', 'mapml-layer-extent'),
@@ -221,8 +222,7 @@ export var createLayerControlExtentHTML = function () {
         control.style.pointerEvents = null;
         control.style.transform = null;
         if (originalPosition !== newPosition) {
-          let controlsElems = controls.children,
-            zIndex = 0;
+          let controlsElems = controls.children;
           for (let c of controlsElems) {
             let extentEl = c.querySelector('span').extent;
 
@@ -230,11 +230,9 @@ export var createLayerControlExtentHTML = function () {
             const node = layerEl.src ? layerEl.shadowRoot : layerEl;
             node.append(extentEl);
             extentEl.removeAttribute('data-moving');
-
-            extentEl.extentZIndex = zIndex;
-            extentEl._extentLayer.setZIndex(zIndex);
-            zIndex++;
           }
+          // draw them in their new place, after the layer's other content
+          repositionContent(layerEl);
         }
         controls.classList.remove('mapml-draggable');
         document.body.ontouchmove =

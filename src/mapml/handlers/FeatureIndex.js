@@ -28,8 +28,10 @@ export var FeatureIndex = Handler.extend({
    * @param layer - the layer object the feature is associated with
    * @param lc - the layer center
    * @param path - the svg element that needs to be focused, can be a path or g
+   * @param bnds - the PCRS bounds of a stop whose layer has none of its own
+   *   (an area); the feature index overlay tests them against its reticle
    */
-  addToIndex: function (layer, lc, path) {
+  addToIndex: function (layer, lc, path, bnds) {
     let mc = this._mapPCRSBounds.getCenter();
     let dist = Math.sqrt(Math.pow(lc.x - mc.x, 2) + Math.pow(lc.y - mc.y, 2));
     let index = this._mapPCRSBounds.contains(lc)
@@ -37,6 +39,7 @@ export var FeatureIndex = Handler.extend({
       : this.outBoundFeatures;
 
     let elem = { path: path, layer: layer, center: lc, dist: dist };
+    if (bnds) elem.bounds = bnds;
     path.setAttribute('tabindex', -1);
 
     index.push(elem);

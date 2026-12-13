@@ -76,6 +76,21 @@ export var Path = LeafletPath.extend({
     container.appendChild(p);
     elem.classList.add('map-a');
     if (link.visited) elem.classList.add('map-a-visited');
+    // A feature's link is followed from its group by the keyboard, and from
+    // the path under the pointer by a click: either way, the paths drawing
+    // the link are marked visited (a linked sub-part's path has a role, and
+    // its own link)
+    const markVisited = () => {
+      link.visited = true;
+      const paths =
+        elem.tagName.toLowerCase() === 'g'
+          ? elem.querySelectorAll('path.map-a:not([role])')
+          : [];
+      for (const el of [elem, ...paths]) {
+        el.setAttribute('stroke', '#6c00a2');
+        el.classList.add('map-a-visited');
+      }
+    };
     elem.mousedown = (e) => (dragStart = { x: e.clientX, y: e.clientY });
     DomEvent.on(elem, 'mousedown', elem.mousedown, this);
     elem.mouseup = (e) => {
@@ -101,9 +116,7 @@ export var Path = LeafletPath.extend({
             Math.pow(dragStart.y - e.clientY, 2)
         );
         if (dist <= 5) {
-          link.visited = true;
-          elem.setAttribute('stroke', '#6c00a2');
-          elem.classList.add('map-a-visited');
+          markVisited();
           Util._handleLink(link, leafletLayer);
         }
       }
@@ -115,9 +128,7 @@ export var Path = LeafletPath.extend({
       (e) => {
         DomEvent.stop(e);
         if (e.keyCode === 13 || e.keyCode === 32) {
-          link.visited = true;
-          elem.setAttribute('stroke', '#6c00a2');
-          elem.classList.add('map-a-visited');
+          markVisited();
           Util._handleLink(link, leafletLayer);
         }
       },
@@ -155,6 +166,10 @@ export var Path = LeafletPath.extend({
     function handleMouse(e) {
       //adds a lot of event handlers
       if (!container.parentElement) return;
+      // the pointer entering the map and the link at once shows the preview:
+      // that event, bubbling to the map, doesn't take it away again
+      if (e.type !== 'click' && (e.target === elem || elem.contains(e.target)))
+        return;
       hovered = false;
       this._map.getContainer().removeChild(container);
     }

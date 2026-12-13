@@ -1,3 +1,4 @@
+// MOVED to mapml-test: test/e2e/layers/templatedTileLayer.test.js (see mapml-test docs/PLAN.md)
 import { test, expect, chromium } from '@playwright/test';
 
 const isVisible = require('./general/isVisible');

@@ -1,4 +1,4 @@
-import { point, circle, latLngBounds, rectangle, polygon, SVG } from 'leaflet';
+import { bounds, DomEvent, point, polygon, SVG } from 'leaflet';
 
 export class HTMLMapAreaElement extends HTMLAreaElement {
   static get observedAttributes() {
@@ -89,29 +89,50 @@ export class HTMLMapAreaElement extends HTMLAreaElement {
         }
       }
 
+      // Each shape covers the pixels its coords name at the initial view, in
+      // any projection: a Leaflet rectangle of the corners' LatLngBounds, or a
+      // circle of a radius in metres, is skewed or resized where the
+      // projection's scale varies (e.g. CBMTILE), so every shape is a polygon
+      // of container points.
+      var corners;
       if (this.shape === 'circle') {
         var pixelRadius = parseInt(this.coords.split(',')[2]),
-          pointOnCirc = point(points[0]).add(point(0, pixelRadius)),
-          latLngOnCirc = map.containerPointToLatLng(pointOnCirc),
-          latLngCenter = map.containerPointToLatLng(points[0]),
-          radiusInMeters = map.distance(latLngCenter, latLngOnCirc);
-        this._feature = circle(latLngCenter, radiusInMeters, options).addTo(
-          map
-        );
+          center = point(points[0]),
+          segments = 64;
+        corners = [];
+        for (var s = 0; s < segments; s++) {
+          var angle = (2 * Math.PI * s) / segments;
+          corners.push(
+            center.add(
+              point(
+                pixelRadius * Math.cos(angle),
+                pixelRadius * Math.sin(angle)
+              )
+            )
+          );
+        }
       } else if (!this.shape || this.shape === 'rect') {
-        var bnds = latLngBounds(
-          map.containerPointToLatLng(points[0]),
-          map.containerPointToLatLng(points[1])
-        );
-        this._feature = rectangle(bnds, options).addTo(map);
+        corners = [
+          points[0],
+          [points[1][0], points[0][1]],
+          points[1],
+          [points[0][0], points[1][1]]
+        ];
       } else if (this.shape === 'poly') {
-        this._feature = polygon(this._pointsToLatLngs(points), options).addTo(
-          map
-        );
+        corners = points;
       } else {
         // whole initial area of map is a hyperlink
-        this._feature = rectangle(map.getBounds(), options).addTo(map);
+        var size = map.getSize();
+        corners = [
+          [0, 0],
+          [size.x, 0],
+          [size.x, size.y],
+          [0, size.y]
+        ];
       }
+      this._feature = polygon(this._pointsToLatLngs(corners), options).addTo(
+        map
+      );
       if (this.alt) {
         // other Leaflet features are implemented via SVG.  SVG displays tooltips
         // based on the <svg:title> graphics child element.
@@ -135,7 +156,52 @@ export class HTMLMapAreaElement extends HTMLAreaElement {
           },
           this
         );
+        // A linked area is a feature focus stop, a link named by its alt, as
+        // an <area href> of an HTML image map is a keyboard link.
+        var path = this._feature._path,
+          crs = map.options.crs,
+          pcrsBounds = bounds(
+            this._feature.getLatLngs()[0].map((ll) => crs.project(ll))
+          );
+        path.setAttribute('role', 'link');
+        path.setAttribute('aria-label', this.alt);
+        map.featureIndex.addToIndex(
+          this._feature,
+          pcrsBounds.getCenter(),
+          path,
+          pcrsBounds
+        );
+        DomEvent.on(path, 'keydown', this._handleKeydown, this);
       }
+    }
+  }
+  // The keys of a feature's stop (geometry.js _handleFocus): the arrows move
+  // through the feature index, Escape focuses the map, and Enter or Space
+  // opens the href, as a click does.
+  _handleKeydown(e) {
+    var featureIndex = this._map.featureIndex,
+      features = featureIndex.inBoundFeatures,
+      path = this._feature._path,
+      index = features.findIndex((f) => f.path === path);
+    if (['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'].includes(e.key)) {
+      DomEvent.stop(e);
+      if (index < 0) return;
+      var next =
+        e.key === 'ArrowUp' || e.key === 'ArrowLeft'
+          ? (index + features.length - 1) % features.length
+          : (index + 1) % features.length;
+      path.setAttribute('tabindex', -1);
+      featureIndex.currentIndex = next;
+      features[next].path.focus();
+    } else if (e.key === 'Escape') {
+      this._map._container.focus();
+    } else if (e.key === 'Tab') {
+      setTimeout(function () {
+        features[0]?.path.setAttribute('tabindex', 0);
+      }, 0);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      DomEvent.stop(e);
+      window.open(this.href);
     }
   }
   disconnectedCallback() {

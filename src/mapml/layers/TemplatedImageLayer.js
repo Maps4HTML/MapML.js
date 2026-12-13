@@ -4,6 +4,7 @@ import {
   extend,
   setOptions,
   point,
+  bounds,
   Util as LeafletUtil
 } from 'leaflet';
 
@@ -186,10 +187,32 @@ export var TemplatedImageLayer = Layer.extend({
     obj[this.options.extent.left] = this._TCRSToPCRS(pixelBounds.min, zoom).x;
     obj[this.options.extent.top] = this._TCRSToPCRS(pixelBounds.min, zoom).y;
     obj[this.options.extent.right] = this._TCRSToPCRS(pixelBounds.max, zoom).x;
+    const gcrs = Util.pcrsBoundsToGcrsBounds(
+      bounds(
+        this._TCRSToPCRS(pixelBounds.min, zoom),
+        this._TCRSToPCRS(pixelBounds.max, zoom)
+      ),
+      this._map.options.crs
+    );
+    obj[this.options.extent.gcrsleft] = gcrs.min.x;
+    obj[this.options.extent.gcrsright] = gcrs.max.x;
+    obj[this.options.extent.gcrstop] = gcrs.max.y;
+    obj[this.options.extent.gcrsbottom] = gcrs.min.y;
     // hidden and other variables that may be associated
     for (var v in this.options.extent) {
       if (
-        ['width', 'height', 'left', 'right', 'top', 'bottom'].indexOf(v) < 0
+        [
+          'width',
+          'height',
+          'left',
+          'right',
+          'top',
+          'bottom',
+          'gcrsleft',
+          'gcrsright',
+          'gcrstop',
+          'gcrsbottom'
+        ].indexOf(v) < 0
       ) {
         obj[v] = this.options.extent[v];
       }
@@ -232,14 +255,18 @@ export var TemplatedImageLayer = Layer.extend({
         (units === 'pcrs' || units === 'gcrs')
       ) {
         //<input name="..." units="pcrs" type="location" position="top|bottom-left|right" axis="northing|easting|latitude|longitude">
+        // the axis names the coordinate system: longitude and latitude are
+        // filled from the gcrs box of the view, easting and northing from its
+        // pcrs box
+        const cs = axis === 'longitude' || axis === 'latitude' ? 'gcrs' : '';
         switch (axis) {
           case 'longitude':
           case 'easting':
             if (position) {
               if (position.match(/.*?-left/i)) {
-                extentVarNames.extent.left = name;
+                extentVarNames.extent[cs + 'left'] = name;
               } else if (position.match(/.*?-right/i)) {
-                extentVarNames.extent.right = name;
+                extentVarNames.extent[cs + 'right'] = name;
               }
             }
             break;
@@ -247,9 +274,9 @@ export var TemplatedImageLayer = Layer.extend({
           case 'northing':
             if (position) {
               if (position.match(/top-.*?/i)) {
-                extentVarNames.extent.top = name;
+                extentVarNames.extent[cs + 'top'] = name;
               } else if (position.match(/bottom-.*?/i)) {
-                extentVarNames.extent.bottom = name;
+                extentVarNames.extent[cs + 'bottom'] = name;
               }
             }
             break;

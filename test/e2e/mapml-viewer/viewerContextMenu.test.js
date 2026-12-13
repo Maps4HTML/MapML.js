@@ -1,3 +1,4 @@
+// MOVED to mapml-test: test/e2e/mapml-viewer/viewerContextMenu.test.js (see mapml-test docs/PLAN.md)
 import { test, expect, chromium } from '@playwright/test';
 
 // gcrs values go through proj4's inverse projection, whose transcendental math

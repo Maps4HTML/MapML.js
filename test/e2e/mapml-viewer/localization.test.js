@@ -1,3 +1,4 @@
+// MOVED to mapml-test: test/e2e/mapml-viewer/localization.test.js (see mapml-test docs/PLAN.md)
 import { test, expect, chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';

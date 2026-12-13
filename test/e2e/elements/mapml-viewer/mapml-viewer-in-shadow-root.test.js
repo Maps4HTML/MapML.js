@@ -1,3 +1,4 @@
+// MOVED to mapml-test: test/e2e/elements/mapml-viewer/mapml-viewer-in-shadow-root.test.js (see mapml-test docs/PLAN.md)
 import { test, expect, chromium } from '@playwright/test';
 
 const playwright = require('playwright');

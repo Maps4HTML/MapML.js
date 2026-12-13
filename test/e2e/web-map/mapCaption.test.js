@@ -1,3 +1,4 @@
+// MOVED to mapml-test: test/e2e/web-map/mapCaption.test.js (see mapml-test docs/PLAN.md)
 import { test, expect, chromium } from '@playwright/test';
 
 test.describe('Playwright web-map map-captions Test', () => {

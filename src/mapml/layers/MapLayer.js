@@ -4,6 +4,7 @@ import {
   DomUtil,
   DomEvent,
   bounds,
+  point,
   latLng,
   latLngBounds
 } from 'leaflet';
@@ -103,9 +104,12 @@ export var MapLayer = LayerGroup.extend({
       this._layerEl.shadowRoot.querySelector(
         ':host > map-meta[name=extent][content]'
       )
-        ? Util.getBoundsFromMeta(this._layerEl.shadowRoot)
+        ? Util.getBoundsFromMeta(
+            this._layerEl.shadowRoot,
+            this._layerEl.getProjection()
+          )
         : this._layerEl.querySelector(':scope > map-meta[name=extent][content]')
-        ? Util.getBoundsFromMeta(this._layerEl)
+        ? Util.getBoundsFromMeta(this._layerEl, this._layerEl.getProjection())
         : undefined;
     zoomBounds =
       this._layerEl.src &&
@@ -145,7 +149,11 @@ export var MapLayer = LayerGroup.extend({
             }
             if (mapExtentLayer.zoomBounds) {
               if (!zoomBounds) {
-                zoomBounds = mapExtentLayer.zoomBounds;
+                zoomBounds = { ...mapExtentLayer.zoomBounds };
+                zoomMax = zoomBounds.maxZoom;
+                zoomMin = zoomBounds.minZoom;
+                maxNativeZoom = zoomBounds.maxNativeZoom;
+                minNativeZoom = zoomBounds.minNativeZoom;
               } else {
                 // Extend layer zoombounds
                 zoomMax = Math.max(zoomMax, mapExtentLayer.zoomBounds.maxZoom);
@@ -179,7 +187,11 @@ export var MapLayer = LayerGroup.extend({
           }
           if (layer instanceof MapFeatureLayer && layer.zoomBounds) {
             if (!zoomBounds) {
-              zoomBounds = layer.zoomBounds;
+              zoomBounds = { ...layer.zoomBounds };
+              zoomMax = zoomBounds.maxZoom;
+              zoomMin = zoomBounds.minZoom;
+              maxNativeZoom = zoomBounds.maxNativeZoom;
+              minNativeZoom = zoomBounds.minNativeZoom;
             } else {
               // Extend layer zoombounds
               zoomMax = Math.max(zoomMax, layer.zoomBounds.maxZoom);
@@ -212,21 +224,29 @@ export var MapLayer = LayerGroup.extend({
             }
 
             if (layer.zoomBounds) {
-              // Extend zoomBounds with layer zoomBounds
-              zoomMax = Math.max(zoomMax, layer.zoomBounds.maxZoom);
-              zoomMin = Math.min(zoomMin, layer.zoomBounds.minZoom);
-              maxNativeZoom = Math.max(
-                maxNativeZoom,
-                layer.zoomBounds.maxNativeZoom
-              );
-              minNativeZoom = Math.min(
-                minNativeZoom,
-                layer.zoomBounds.minNativeZoom
-              );
-              zoomBounds.minZoom = zoomMin;
-              zoomBounds.maxZoom = zoomMax;
-              zoomBounds.minNativeZoom = minNativeZoom;
-              zoomBounds.maxNativeZoom = maxNativeZoom;
+              if (!zoomBounds) {
+                zoomBounds = { ...layer.zoomBounds };
+                zoomMax = zoomBounds.maxZoom;
+                zoomMin = zoomBounds.minZoom;
+                maxNativeZoom = zoomBounds.maxNativeZoom;
+                minNativeZoom = zoomBounds.minNativeZoom;
+              } else {
+                // Extend zoomBounds with layer zoomBounds
+                zoomMax = Math.max(zoomMax, layer.zoomBounds.maxZoom);
+                zoomMin = Math.min(zoomMin, layer.zoomBounds.minZoom);
+                maxNativeZoom = Math.max(
+                  maxNativeZoom,
+                  layer.zoomBounds.maxNativeZoom
+                );
+                minNativeZoom = Math.min(
+                  minNativeZoom,
+                  layer.zoomBounds.minNativeZoom
+                );
+                zoomBounds.minZoom = zoomMin;
+                zoomBounds.maxZoom = zoomMax;
+                zoomBounds.minNativeZoom = minNativeZoom;
+                zoomBounds.maxNativeZoom = maxNativeZoom;
+              }
             }
           }
         });
@@ -386,6 +406,10 @@ export var MapLayer = LayerGroup.extend({
       )[0];
 
     popup._container.setAttribute('role', 'dialog');
+    popup._closeButton?.setAttribute(
+      'aria-label',
+      map.options.mapEl.locale.btnClosePopup
+    );
     content.setAttribute('tabindex', '-1');
     // https://github.com/Maps4HTML/MapML.js/pull/467#issuecomment-844307818
     content.setAttribute('role', 'document');
@@ -476,7 +500,15 @@ export var MapLayer = LayerGroup.extend({
         ]?.path.setAttribute('tabindex', 0);
         DomEvent.stop(e);
         map.closePopup();
-        map._controlContainer.querySelector('A:not([hidden])').focus();
+        // the controls' first focus stop, where Tab from the features goes:
+        // zoom in, or with the controls off, the attribution's toggle
+        [
+          ...map._controlContainer.querySelectorAll(
+            'a[href], button, summary, input, select, [tabindex]'
+          )
+        ]
+          .find((el) => el.tabIndex >= 0 && el.checkVisibility())
+          ?.focus();
       },
       popup
     );
@@ -489,7 +521,7 @@ export var MapLayer = LayerGroup.extend({
 
     content.focus();
 
-    if (group && !M.options.featureIndexOverlayOption) {
+    if (group && !map.options.mapEl.featureIndex) {
       // e.target = this._map
       // Looks for keydown, more specifically tab and shift tab
       group.setAttribute('aria-expanded', 'true');
@@ -605,6 +637,21 @@ export var MapLayer = LayerGroup.extend({
           latLng(bR.horizontal, bR.vertical)
         ).getCenter(true);
 
+      // where the feature's zoomTo() goes now: a <map-link rel=features>
+      // response is fetched again, replacing the feature, each time the map
+      // moves under the popup
+      let pcrs = featureEl.extent,
+        zoomToCenter = map.options.crs.unproject(
+          bounds(
+            point(pcrs.topLeft.pcrs.horizontal, pcrs.topLeft.pcrs.vertical),
+            point(
+              pcrs.bottomRight.pcrs.horizontal,
+              pcrs.bottomRight.pcrs.vertical
+            )
+          ).getCenter(true)
+        ),
+        zoomToZoom = featureEl.getZoomToZoom();
+
       // construct zoom link
       let zoomLink = document.createElement('a');
       zoomLink.href = `#${featureEl.getZoomToZoom()},${center.lng},${
@@ -617,7 +664,7 @@ export var MapLayer = LayerGroup.extend({
       zoomLink.onclick = zoomLink.onkeydown = function (e) {
         if (!(e instanceof MouseEvent) && e.keyCode !== 13) return;
         e.preventDefault();
-        featureEl.zoomTo();
+        map.setView(zoomToCenter, zoomToZoom, { animate: false });
         map.closePopup();
         map.getContainer().focus();
       };

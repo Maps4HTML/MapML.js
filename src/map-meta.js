@@ -47,4 +47,3 @@ export class HTMLMetaElement extends HTMLElement {
   connectedCallback() {}
   disconnectedCallback() {}
 }
-window.customElements.define('map-meta', MapMeta);

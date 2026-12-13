@@ -93,7 +93,7 @@ module.exports = function(grunt) {
             expand: true,
             cwd: 'dist',
             src: ['**'],
-            dest: '../experiments/dist/MapML.js/dist'
+            dest: '../experiments/dist/MapML-Leaflet/dist'
           }
         ]
       },
@@ -141,7 +141,7 @@ module.exports = function(grunt) {
       tidyup: ['dist/mapmlviewer.js'],
       experiments: {
         options: {force: true},
-        src: ['../experiments/dist/MapML.js/dist']
+        src: ['../experiments/dist/MapML-Leaflet/dist']
       },
       extension: {
         options: {force: true},

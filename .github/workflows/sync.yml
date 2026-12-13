@@ -1,9 +1,8 @@
 name: Sync Repositories
 
-on: 
-  push:
-    branches:
-      - main
+# Off until the monorepo PR: pushes to main no longer copy dist/ to the
+# repositories below. Can still be run by hand from the Actions tab.
+on: [workflow_dispatch]
 
 jobs:
   build:
@@ -50,7 +49,7 @@ jobs:
       with:
         source_folder: 'dist'
         destination_repo: 'Maps4HTML/experiments'
-        destination_folder: 'dist/MapML.js/dist'
+        destination_folder: 'dist/MapML-Leaflet/dist'
         user_email: 'peter.rushforth@gmail.com'
         user_name: 'prushforth'
         commit_msg: '[AUTO] Sync MapML Build'

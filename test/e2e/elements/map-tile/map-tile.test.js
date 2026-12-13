@@ -1,3 +1,4 @@
+// MOVED to mapml-test: test/e2e/elements/map-tile/map-tile.test.js (see mapml-test docs/PLAN.md)
 import { test, expect, chromium } from '@playwright/test';
 
 // These are whole-viewport golden images. Browser upgrades routinely shift

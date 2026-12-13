@@ -1,3 +1,4 @@
+// MOVED to mapml-test: test/e2e/mapml-viewer/mapml-viewerScale.test.js (see mapml-test docs/PLAN.md)
 import { test, expect, chromium } from '@playwright/test';
 
 test.describe('Announce movement test', () => {

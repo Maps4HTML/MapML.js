@@ -6,7 +6,7 @@ export class HTMLAnchorElement extends HTMLElement {
     return this.hasAttribute('href') ? this.getAttribute('href') : '';
   }
   set href(url) {
-    this.href = url;
+    this.setAttribute('href', url);
   }
   get target() {
     return this.hasAttribute('target') ? this.getAttribute('target') : '';
@@ -21,12 +21,11 @@ export class HTMLAnchorElement extends HTMLElement {
     this.setAttribute('type', val);
   }
   get inplace() {
-    return this.hasAttribute('inplace') ? this.getAttribute('inplace') : '';
+    return this.hasAttribute('inplace');
   }
   set inplace(val) {
-    const hasInplace = Boolean(val);
-    if (hasInplace) {
-      this.setAttribute('inpalce', '');
+    if (val) {
+      this.setAttribute('inplace', '');
     } else {
       this.removeAttribute('inplace');
     }
@@ -67,4 +66,3 @@ export class HTMLAnchorElement extends HTMLElement {
   connectedCallback() {}
   disconnectedCallback() {}
 }
-window.customElements.define('map-a', MapA);

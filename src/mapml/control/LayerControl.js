@@ -29,6 +29,19 @@ export var LayerControl = Control.Layers.extend({
   },
   onAdd: function () {
     this._initLayout();
+    this._layersLink.title = this.options.mapEl.locale.btnLayers;
+    this._container.dataset.testid = 'layer-control';
+    // Leaflet's expand() fits the list to the map only as the control
+    // opens; fit it again whenever the list's content or the map changes
+    // size while it is open, e.g. when a layer's settings or legend opens.
+    // A frame later, as fitting can itself resize what is observed (the
+    // scrollbar narrows the list).
+    this._fitObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(this._fitFrame);
+      this._fitFrame = requestAnimationFrame(() => this._fitToMap());
+    });
+    this._fitObserver.observe(this._overlaysList);
+    this._fitObserver.observe(this._map.getContainer());
     // Adding event on layer control button
     DomEvent.on(
       this._container.getElementsByTagName('a')[0],
@@ -72,6 +85,8 @@ export var LayerControl = Control.Layers.extend({
     return this._container;
   },
   onRemove: function (map) {
+    this._fitObserver.disconnect();
+    cancelAnimationFrame(this._fitFrame);
     DomEvent.off(
       this._container.getElementsByTagName('a')[0],
       'keydown',
@@ -191,6 +206,30 @@ export var LayerControl = Control.Layers.extend({
 
     this._overlaysList.appendChild(layercontrols);
     return layercontrols;
+  },
+
+  // Leaflet's expand() sizing, for an open control: cap the list at the
+  // map's height, less the control's offset and 50px, and let it scroll.
+  // scrollHeight is the content's height whether the list is capped or not,
+  // so unlike expand() this keeps the list's scroll position.
+  _fitToMap: function () {
+    if (
+      !this._map ||
+      !DomUtil.hasClass(this._container, 'leaflet-control-layers-expanded')
+    ) {
+      return;
+    }
+    var section = this._section,
+      acceptableHeight =
+        this._map.getContainer().clientHeight -
+        (this._container.offsetTop + 50);
+    if (acceptableHeight < section.scrollHeight) {
+      DomUtil.addClass(section, 'leaflet-control-layers-scrollbar');
+      section.style.height = acceptableHeight + 'px';
+    } else {
+      DomUtil.removeClass(section, 'leaflet-control-layers-scrollbar');
+      section.style.height = null;
+    }
   },
 
   //overrides collapse and conditionally collapses the panel

@@ -127,12 +127,17 @@ export var FeatureRenderer = SVG.extend({
     for (let p of layer._parts) {
       if (p.path) layer.group.appendChild(p.path);
       if (interactive) {
-        if (layer.options.link)
+        if (layer.options.link) {
           layer.attachLinkHandler(
             p.path,
             layer.options.link,
             layer.options._leafletLayer
           );
+          // a linked sub-part (a <map-geometrycollection> member in its own
+          // <map-a>) is a focus stop of its own: expose it as a link
+          if (layer.featureAttributes && layer.featureAttributes.tabindex)
+            p.path.setAttribute('role', 'link');
+        }
         layer.addInteractiveTarget(p.path);
       }
 
@@ -149,6 +154,7 @@ export var FeatureRenderer = SVG.extend({
               subP.link,
               layer.options._leafletLayer
             );
+            subP.path.setAttribute('role', 'link');
             layer.addInteractiveTarget(subP.path);
           }
           layer.group.appendChild(subP.path);

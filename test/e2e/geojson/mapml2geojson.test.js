@@ -1,3 +1,4 @@
+// MOVED to mapml-test: test/e2e/geojson/mapml2geojson.test.js (see mapml-test docs/PLAN.md)
 import { test, expect, chromium } from '@playwright/test';
 
 test.describe('GeoJSON API - mapml2geojson', () => {

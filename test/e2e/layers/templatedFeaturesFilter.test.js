@@ -1,3 +1,4 @@
+// MOVED to mapml-test: test/e2e/layers/templatedFeaturesFilter.test.js (see mapml-test docs/PLAN.md)
 import { test, expect, chromium } from '@playwright/test';
 
 test.describe('Simple query by select values without map extent filter tests', () => {

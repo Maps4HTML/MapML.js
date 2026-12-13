@@ -1,3 +1,4 @@
+// MOVED to mapml-test: test/e2e/mapml-viewer/cssDomination.test.js (see mapml-test docs/PLAN.md)
 import { test, expect, chromium } from '@playwright/test';
 
 test.describe('Adding Width and Height Attribute to mapml-viewer', () => {

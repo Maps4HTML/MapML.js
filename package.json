@@ -55,7 +55,7 @@
     "grunt-prettier": "^2.2.0",
     "leaflet": "^1.9.4",
     "leaflet.locatecontrol": "^0.81.1",
-    "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension",
+    "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension.git#3b838e8809ae77cdfc551f7b7f80ac134a0ddb4f",
     "media-query-parser": "file:vendor/media-query-parser",
     "media-query-solver": "file:vendor/media-query-solver",
     "path": "^0.12.7",

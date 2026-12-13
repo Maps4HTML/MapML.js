@@ -12,13 +12,14 @@ export var ReloadButton = Control.extend({
   onAdd: function (map) {
     let locale = this._getLocale(map);
     let container = DomUtil.create('div', 'mapml-reload-button leaflet-bar');
+    container.dataset.testid = 'reload-control';
 
     let link = DomUtil.create('button', 'mapml-reload-button', container);
     link.innerHTML = "<span aria-hidden='true'>&#x021BA</span>";
     link.title = locale.cmReload;
     link.setAttribute('type', 'button');
     link.classList.add('mapml-button');
-    link.setAttribute('aria-label', 'Reload');
+    link.setAttribute('aria-label', locale.cmReload);
 
     DomEvent.disableClickPropagation(link);
     DomEvent.on(link, 'click', DomEvent.stop);

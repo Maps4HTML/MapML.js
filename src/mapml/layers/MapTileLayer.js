@@ -212,7 +212,7 @@ export var MapTileLayer = GridLayer.extend({
     if (matchingTile) {
       // Create an image element with the src from the matching map-tile
       const img = document.createElement('img');
-      img.src = matchingTile.src;
+      img.src = matchingTile._resolvedSrc();
       img.width = tileSize.x;
       img.height = tileSize.y;
       img.alt = '';
@@ -275,7 +275,7 @@ export var MapTileLayer = GridLayer.extend({
       // Create and append the image to the tile
       const tileSize = this.getTileSize();
       const img = document.createElement('img');
-      img.src = mapTile.src;
+      img.src = mapTile._resolvedSrc();
       img.width = tileSize.x;
       img.height = tileSize.y;
       img.alt = '';

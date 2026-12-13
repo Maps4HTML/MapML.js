@@ -1,6 +1,10 @@
 name: Continuous Testing
 
-on: [pull_request]
+# Off for pull requests: MapML.js's e2e specs have moved to mapml-test
+# (https://github.com/prushforth/mapml-test), and the copies here are no
+# longer kept up to date. Pull requests will run mapml-test's suite once it
+# joins this repository. Can still be run by hand from the Actions tab.
+on: [workflow_dispatch]
 
 jobs:
   build:

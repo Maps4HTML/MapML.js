@@ -21,8 +21,13 @@ import Proj from 'proj4leaflet/src/proj4leaflet.js';
   M.options.localeEn = JSON.parse(JSON.stringify(Options.locale));
   // if there's a locale field in mapOptions.innerHTML, it will overwrite the
   //field of the same name in M.options
-  if (mapOptions)
-    M.options = Object.assign(M.options, JSON.parse(mapOptions.innerHTML));
+  if (mapOptions) {
+    let options = JSON.parse(mapOptions.innerHTML);
+    // a message the page's locale lacks keeps its English one
+    if (options.locale)
+      options.locale = Object.assign({}, M.options.localeEn, options.locale);
+    M.options = Object.assign(M.options, options);
+  }
 
   // see https://leafletjs.com/reference-1.5.0.html#crs-l-crs-base
   // "new classes can't inherit from (CRS), and methods can't be added
@@ -81,21 +86,21 @@ import Proj from 'proj4leaflet/src/proj4leaflet.js';
         },
         pcrs: {
           horizontal: {
-            name: 'longitude',
+            name: 'easting',
             get min() {
-              return M.WGS84.options.crs.gcrs.horizontal.min;
+              return M.WGS84.options.bounds.min.x;
             },
             get max() {
-              return M.WGS84.options.crs.gcrs.horizontal.max;
+              return M.WGS84.options.bounds.max.x;
             }
           },
           vertical: {
-            name: 'latitude',
+            name: 'northing',
             get min() {
-              return M.WGS84.options.crs.gcrs.vertical.min;
+              return M.WGS84.options.bounds.min.y;
             },
             get max() {
-              return M.WGS84.options.crs.gcrs.vertical.max;
+              return M.WGS84.options.bounds.max.y;
             }
           },
           get bounds() {

@@ -3,8 +3,10 @@ import { bounds, point, extend } from 'leaflet';
 import { MapFeatureLayer } from './mapml/layers/MapFeatureLayer.js';
 import { featureRenderer } from './mapml/features/featureRenderer.js';
 import { Util } from './mapml/utils/Util.js';
-import proj4 from 'proj4';
-import { calculatePosition } from './mapml/elementSupport/layers/calculatePosition.js';
+import {
+  calculatePosition,
+  repositionContent
+} from './mapml/elementSupport/layers/calculatePosition.js';
 
 export class HTMLFeatureElement extends HTMLElement {
   static get observedAttributes() {
@@ -221,6 +223,7 @@ export class HTMLFeatureElement extends HTMLElement {
     )
       return;
     this._observer.disconnect();
+    delete this._renderedInto;
     // Decrement layer registry count
     const entry = this._parentEl?._layerRegistry?.get(this.position);
     if (entry) {
@@ -243,6 +246,7 @@ export class HTMLFeatureElement extends HTMLElement {
         delete this._featureLayer;
       }
     }
+    repositionContent(this._parentEl);
   }
 
   reRender(layerToRenderOn) {
@@ -319,6 +323,10 @@ export class HTMLFeatureElement extends HTMLElement {
         const parentLayer = isMapLink
           ? this._parentEl._templatedLayer
           : this._parentEl._layer;
+        // already rendered into it: the parent layer asks again whenever it
+        // is (re)built (see layer.js _onAdd)
+        if (parentLayer && this._renderedInto === parentLayer) return;
+        this._renderedInto = parentLayer;
 
         if (this.isFirst() && parentLayer) {
           const parentElement = this._parentEl;
@@ -390,6 +398,7 @@ export class HTMLFeatureElement extends HTMLElement {
             this.addFeature(this._featureLayer);
           }
         }
+        repositionContent(this._parentEl);
       })
       .catch((error) => {
         console.log('Error waiting for parent layer to be ready:', error);
@@ -640,20 +649,11 @@ export class HTMLFeatureElement extends HTMLElement {
       };
     }
 
-    // transform to gcrs if options.transform = true (default)
-    let source = null,
-      dest = null,
-      map = this.getMapEl()._map;
-    if (options.transform) {
-      source = new proj4.Proj(map.options.crs.code);
-      dest = new proj4.Proj('EPSG:4326');
-      if (
-        map.options.crs.code === 'EPSG:3857' ||
-        map.options.crs.code === 'EPSG:4326'
-      ) {
-        options.transform = false;
-      }
-    }
+    // transform to gcrs from the feature's cs if options.transform = true
+    // (default)
+    let toGcrs = options.transform
+      ? Util._toGcrsFunction(this, this.getMapEl()._map)
+      : null;
 
     let collection = this.querySelector('map-geometry').querySelector(
         'map-geometrycollection'
@@ -666,17 +666,10 @@ export class HTMLFeatureElement extends HTMLElement {
       json.geometry.type = 'GeometryCollection';
       json.geometry.geometries = [];
       for (let shape of shapes) {
-        json.geometry.geometries.push(
-          Util._geometry2geojson(shape, source, dest, options.transform)
-        );
+        json.geometry.geometries.push(Util._geometry2geojson(shape, toGcrs));
       }
     } else {
-      json.geometry = Util._geometry2geojson(
-        shapes[0],
-        source,
-        dest,
-        options.transform
-      );
+      json.geometry = Util._geometry2geojson(shapes[0], toGcrs);
     }
     return json;
   }

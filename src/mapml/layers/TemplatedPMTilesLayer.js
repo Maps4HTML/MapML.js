@@ -34,6 +34,12 @@ export var TemplatedPMTilesLayer = Layer.extend({
       url: this._mapInputNamesToProtomapsUrl(template),
       noWrap: true
     };
+    // A {z}/{x}/{y} tref names the TCRS's tiles at the map's zoom (256px in
+    // OSMTILE), not protomaps' default 512px tiles a zoom lower. A pmtiles
+    // archive keeps the default: its tiles are 512px.
+    if (template.type === 'application/vnd.mapbox-vector-tile') {
+      this._pmtilesOptions.levelDiff = 0;
+    }
 
     let paintRules = options?.pmtilesRules?.get(this._template.template);
     if (paintRules?.rules) {
