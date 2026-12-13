@@ -21,11 +21,11 @@
   "engines": {
     "node": ">=22.22.2"
   },
-  "main": "./dist/mapml-ol.js",
-  "module": "./dist/mapml-ol.js",
+  "main": "./dist/mapml.js",
+  "module": "./dist/mapml.js",
   "exports": {
     ".": {
-      "import": "./dist/mapml-ol.js"
+      "import": "./dist/mapml.js"
     }
   },
   "files": [

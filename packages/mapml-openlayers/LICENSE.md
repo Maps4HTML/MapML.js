@@ -44,7 +44,7 @@ Title to copyright in this work will at all times remain with copyright holders.
 
 Dependency license
 
-The built dist/mapml-ol.js bundles the following packages, under their own licenses.
+The built dist/mapml.js bundles the following packages, under their own licenses.
 
 --------------------------------------------------------------------------------
 ol (BSD-2-Clause)

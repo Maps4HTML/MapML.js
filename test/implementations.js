@@ -5,8 +5,8 @@
 // from its `dist` into `dist/<name>/` here.
 //
 // Every build must expose `mapml.js` at the root of `dist/<name>/`, because
-// that is what the upstream fixtures load. MapML.js builds one; for the others
-// run.mjs writes a shim that imports `entry`. When an implementation's viewer
+// that is what the upstream fixtures load. The three in this repository build
+// one; for another (gcds-ext-map) run.mjs writes a shim that imports `entry`. When an implementation's viewer
 // element isn't `<mapml-viewer>` (`viewerTag`), the shim also defines
 // `<mapml-viewer>` as a subclass of it, so the fixtures and specs run as they
 // are.
@@ -78,8 +78,8 @@ export const IMPLEMENTATIONS = [
     dir: 'packages/mapml-openlayers',
     build: ['npm', 'run', 'build'],
     dist: 'dist',
-    include: ['mapml-ol.js', 'mapml-ol.js.map'],
-    entry: 'mapml-ol.js',
+    include: ['mapml.js', 'mapml.js.map'],
+    entry: 'mapml.js',
     experiments: {
       build: ['npm', 'run', 'experiments'],
       copy: ['node', 'scripts/copy-to-experiments.js']
@@ -102,8 +102,8 @@ export const IMPLEMENTATIONS = [
     dist: 'dist',
     // The runtime only: the bundle plus its hashed worker chunk. The type
     // declarations (*.d.ts, controls/, core/, ...) are not needed.
-    include: ['mapml-maplibre.js', 'mapml-maplibre.js.map', 'assets'],
-    entry: 'mapml-maplibre.js',
+    include: ['mapml.js', 'mapml.js.map', 'assets'],
+    entry: 'mapml.js',
     experiments: {
       build: ['npm', 'run', 'experiments'],
       copy: ['node', 'scripts/copy-to-experiments.mjs']

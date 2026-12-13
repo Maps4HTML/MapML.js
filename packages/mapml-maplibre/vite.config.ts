@@ -10,7 +10,7 @@ export default defineConfig(({ command }) => ({
           lib: {
             entry: resolve(import.meta.dirname, 'src/index.ts'),
             formats: ['es'],
-            fileName: 'mapml-maplibre'
+            fileName: 'mapml'
           },
           sourcemap: true
         }

@@ -44,7 +44,7 @@ Title to copyright in this work will at all times remain with copyright holders.
 
 Dependency license
 
-The built dist/mapml-maplibre.js and its workers bundle the following packages,
+The built dist/mapml.js and its workers bundle the following packages,
 under their own licenses.
 
 --------------------------------------------------------------------------------

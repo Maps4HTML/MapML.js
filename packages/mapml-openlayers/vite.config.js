@@ -12,7 +12,7 @@ export default defineConfig(({ command }) => ({
           lib: {
             entry: resolve(import.meta.dirname, 'src/index.js'),
             formats: ['es'],
-            fileName: 'mapml-ol'
+            fileName: 'mapml'
           },
           sourcemap: true
         }

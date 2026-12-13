@@ -28,7 +28,7 @@
 // css-tree ships subpath entries — pulling from the root is easiest
 // for TypeScript declaration resolution and Rolldown still tree-shakes
 // the parser + generator paths cleanly. Bundle-size impact measured
-// against the previous `dist/mapml-maplibre.js` will land in the PR
+// against the previous `dist/mapml.js` will land in the PR
 // description.
 import { parse, generate, type CssNode } from 'css-tree';
 

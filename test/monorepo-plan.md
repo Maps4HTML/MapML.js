@@ -151,7 +151,7 @@ need real copies of `mapml.css`, `images/` and `pmtilesRules.js`.
   throws. Each bundle checks whether `mapml-viewer` is already defined and
   warns instead.
 - Minify the ports' bundles: Vite's ES library build leaves them unminified
-  (MapML-OpenLayers' `mapml-ol.js` is 1.8 MB).
+  (MapML-OpenLayers' bundle is 1.8 MB).
 - Leave MapML-MapLibre's TypeScript type files (`.d.ts`) out of its release
   folder, or keep them for TypeScript users.
 
@@ -281,6 +281,9 @@ Still to do, each its own commit:
   `.github/instructions/` (Copilot reads only the root's). Done.
 - F0. MapML-OpenLayers' old copy of the suite (`cross-port-test/`, which
   mapml-test was split from) removed, with its Vite plugin and scripts. Done.
+- F1. Both ports' bundles named `mapml.js` (`dist/mapml.js`, `mapml.js.map`).
+  Done. The experiments checkout loads `mapml-ol.js` and `mapml-maplibre.js`:
+  its `templates/experiment.js` must follow when the new builds are copied.
 - F. The release `dist/`: the root copy of the Leaflet build,
   `dist/mapml-*/`, every bundle named `mapml.js`, the loader (steps 3.2 and
   3.3 below). With `how-to-release.md`.

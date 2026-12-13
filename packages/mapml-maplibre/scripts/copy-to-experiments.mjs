@@ -29,7 +29,7 @@ async function fail(msg) {
 }
 
 // Top-level runtime files to mirror verbatim.
-const topLevelFiles = ['mapml-maplibre.js', 'mapml-maplibre.js.map'];
+const topLevelFiles = ['mapml.js', 'mapml.js.map'];
 
 try {
   await access(distDir);
