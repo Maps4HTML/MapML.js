@@ -39,20 +39,20 @@
     "@maplibre/maplibre-gl-style-spec": "^26.11.0",
     "css-tree": "^3.2.1",
     "maplibre-gl": "^6.16.0",
-    "media-query-parser": "file:vendor/media-query-parser",
-    "media-query-solver": "file:vendor/media-query-solver",
+    "media-query-parser": "file:../../vendor/media-query-parser",
+    "media-query-solver": "file:../../vendor/media-query-solver",
     "pmtiles": "^3.0.0",
-    "proj4": "^2.22.0"
+    "proj4": "^2.23.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.61.1",
+    "@playwright/test": "^1.64.1",
     "@types/css-tree": "^2.3.11",
     "@types/node": "^26.0.1",
     "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension.git#3b838e8809ae77cdfc551f7b7f80ac134a0ddb4f",
-    "playwright": "^1.61.1",
+    "playwright": "^1.64.1",
     "typescript": "^5.5.0",
     "vite": "^8.1.5",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.12"
   },
   "license": "W3C"
 }

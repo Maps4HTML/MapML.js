@@ -53,7 +53,8 @@
     "node": ">=22.22.2"
   },
   "allowScripts": {
-    "esbuild@0.25.12": true
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true
   },
   "files": [
     "dist",

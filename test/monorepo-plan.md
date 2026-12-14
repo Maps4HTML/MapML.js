@@ -302,10 +302,13 @@ Still to do, each its own commit:
   before publishing, what `dist/` holds, the licenses that ship. Done.
 - G1. MapML-Leaflet's dependencies only its removed tests used (Playwright,
   Express, serve-static, the npm `path` package) removed. Done.
-- G. Dependencies upgraded and deduplicated, then the full suite run.
-  `npm dedupe` fails as things stand: MapML-Leaflet's Rollup plugins accept
-  Rollup 3, the ports' Vite brings Rollup 4, and npm can't share one Rollup;
-  aligning versions comes first.
+- G2. Shared dependencies aligned (proj4, Playwright, Vitest) and every one
+  at the newest version in its range, from a fresh lockfile in which npm
+  shares what it can; one `vendor/` at the root for the three identical
+  vendored copies of media-query-parser and -solver. MapML-OpenLayers keeps
+  Vite 6 (MapML-MapLibre's is 8). Done.
+- G3. The full suite run on the upgraded dependencies, recording clean
+  results in `porting.json`.
 - H. The harness's `MapML.js` implementation renamed `MapML-Leaflet`
   (`MapML.js` kept as an alias; `porting.json` keys renamed), since
   `MapML.js` now names the repository.

@@ -1,10 +1,12 @@
 # Vendored dependencies
 
-These packages are dependencies that are bundled into `dist/` by Vite.
-They are kept here because `media-query-solver` was unpublished from the
-npm registry on 2026-09-30, which broke `npm ci`. `media-query-parser` is
-by the same author and is vendored pre-emptively. The same vendored copies
-are used by MapML.js (Maps4HTML/MapML.js commit
+These packages are dependencies that all three implementations bundle into
+their `dist/` (MapML.js with Rollup, MapML-OpenLayers and MapML-MapLibre with
+Vite); each names them as `file:../../vendor/<package>`. They are kept here
+because `media-query-solver` was unpublished from the npm registry on
+2026-09-30, which broke `npm ci`. `media-query-parser` is by the same author
+and is vendored pre-emptively. Each implementation had its own copy before
+they shared this repository (MapML.js since commit
 63164cfcd2dc8ebc3c3e00f5cadc881dc3707431).
 
 | Package | Version | Original npm tarball integrity | Source |
