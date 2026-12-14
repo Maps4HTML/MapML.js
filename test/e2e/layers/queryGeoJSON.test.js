@@ -42,7 +42,7 @@
 // EPSG:3978 (CBMTILE's pcrs) as its `crs` member says, is in Vermont.
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
-import { clickWhenStill } from '../../helpers/viewer.js';
+import { clickWhenStill, moveTo } from '../../helpers/viewer.js';
 import {
   boxOfDifference,
   mapPixels,
@@ -141,29 +141,6 @@ async function followZoomToHere(page, place) {
     });
 }
 
-// The view's top left in pcrs and its resolution (pcrs units per px).
-const viewOf = (page) =>
-  viewer(page).evaluate((v) => {
-    const { topLeft, bottomRight } = v.extent;
-    return {
-      left: topLeft.pcrs.horizontal,
-      top: topLeft.pcrs.vertical,
-      res: (bottomRight.pcrs.horizontal - topLeft.pcrs.horizontal) / v.width
-    };
-  });
-
-// Move the map to `place`, if it isn't there, and wait for it to get there.
-async function goTo(page, place) {
-  await viewer(page).evaluate((v, { lat, lon, zoom }) => {
-    const near = (a, b) => Math.abs(+a - b) < 1e-4;
-    if (near(v.lat, lat) && near(v.lon, lon) && +v.zoom === zoom) return;
-    return new Promise((resolve) => {
-      v.addEventListener('map-moveend', () => resolve(), { once: true });
-      v.zoomTo(lat, lon, zoom);
-    });
-  }, place);
-}
-
 async function open(page, file) {
   await page.goto(file, { waitUntil: 'networkidle' });
   await page.waitForLoadState('load');
@@ -250,22 +227,14 @@ for (const [projection, { file, places }] of Object.entries(PROJECTIONS)) {
         const place = { ...places[0], zoom: places[0].zoom - 2 };
         await open(page, file);
         await viewer(page).evaluate((v) => v.removeAttribute('controls'));
-        await goTo(page, place);
+        await moveTo(viewer(page), place);
         await page.mouse.move(1200, 700);
         const blank = await settledMapPixels(page, VIEWER, SIZE);
         await viewer(page).click({ position: CLICK });
         await expectResult(page, 1);
         await page.mouse.move(1200, 700);
         // back to the polygon, however opening the popup panned the map
-        await expect
-          .poll(async () => {
-            await goTo(page, place);
-            const before = await viewOf(page);
-            await page.waitForTimeout(200);
-            const after = await viewOf(page);
-            return before.left === after.left && before.top === after.top;
-          })
-          .toBe(true);
+        await moveTo(viewer(page), place);
         const popup = await dialog(page).elementHandle();
         await popup.evaluate((el) => (el.style.visibility = 'hidden'));
         await expect

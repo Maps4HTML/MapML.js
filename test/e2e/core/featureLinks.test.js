@@ -371,7 +371,12 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
             await square.focus();
             await page.keyboard.press('Enter');
           }
-          await (await opened).close();
+          const popup = await opened;
+          // loaded before it is closed: closing a page whose navigation the
+          // route above hasn't answered yet can hang, on a busy machine,
+          // until the test times out
+          await popup.waitForLoadState();
+          await popup.close();
           // focus back to the map, and the pointer off it
           await square.focus();
           await page.keyboard.press('Escape');

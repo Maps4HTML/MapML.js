@@ -133,6 +133,46 @@ export async function clickWhenStill(target, options) {
   await target.click(options);
 }
 
+/**
+ * Move `viewer` to `place` ({ lat, lon, zoom }) with its zoomTo(), unless it
+ * is there, and wait until it is still there: its extent the same two reads a
+ * beat apart, and its lat, lon and zoom those of `place`. A pan that is still
+ * going (a popup's, to fit it in the map) has not written lat and lon yet,
+ * which change when a move ends: read in the meantime, they say the map is
+ * where the pan started, and it would be left where the pan ends. The longer
+ * the pan, the likelier on a slow machine (MapML-OpenLayers's takes 1s).
+ */
+export async function moveTo(viewer, place) {
+  const state = () =>
+    viewer.evaluate((v, { lat, lon, zoom }) => {
+      const near = (a, b) => Math.abs(+a - b) < 1e-4;
+      return {
+        there: near(v.lat, lat) && near(v.lon, lon) && +v.zoom === zoom,
+        view: JSON.stringify(v.extent.topLeft.pcrs)
+      };
+    }, place);
+  await expect
+    .poll(async () => {
+      if (!(await state()).there) {
+        await viewer.evaluate(
+          (v, { lat, lon, zoom }) =>
+            new Promise((resolve) => {
+              v.addEventListener('map-moveend', () => resolve(), {
+                once: true
+              });
+              v.zoomTo(lat, lon, zoom);
+            }),
+          place
+        );
+      }
+      const before = await state();
+      await viewer.page().waitForTimeout(200);
+      const after = await state();
+      return before.view === after.view && after.there;
+    })
+    .toBe(true);
+}
+
 // Move the pointer off `viewer`, to its right.
 async function pointerOff(viewer) {
   const box = await viewer.boundingBox();

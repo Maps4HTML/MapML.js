@@ -31,6 +31,7 @@
 import { test, expect } from '@playwright/test';
 import { requires } from '../../helpers/capabilities.js';
 import { trackRequests } from '../../helpers/render.js';
+import { moveTo } from '../../helpers/viewer.js';
 
 // Each fixture, and its view, where both query extents are in the middle;
 // and the zoom an HTML result's "Zoom to here" goes to, the greatest showing
@@ -81,18 +82,8 @@ async function open(page, file) {
 // Click the middle of the fixture's view, where both query extents are, as
 // upstream. Opening a popup may have panned the map to show it (each
 // implementation pans its own way), so go back there first.
-async function query(page, { lat, lon, zoom }) {
-  await viewer(page).evaluate(
-    (v, { lat, lon, zoom }) => {
-      const near = (a, b) => Math.abs(+a - b) < 1e-4;
-      if (near(v.lat, lat) && near(v.lon, lon) && +v.zoom === zoom) return;
-      return new Promise((resolve) => {
-        v.addEventListener('map-moveend', () => resolve(), { once: true });
-        v.zoomTo(lat, lon, zoom);
-      });
-    },
-    { lat, lon, zoom }
-  );
+async function query(page, place) {
+  await moveTo(viewer(page), place);
   await viewer(page).click();
 }
 
