@@ -29,6 +29,6 @@ jobs:
     - run: npx playwright install-deps
       if: steps.playwright-cache.outputs.cache-hit == 'true'
       working-directory: test
-    - run: xvfb-run --auto-servernum -- npm run test:maplibre -- -- --workers=2 --retries=2
+    - run: xvfb-run --auto-servernum -- npm run test -- -- --workers=2 --retries=2
       env:
         CI: true
