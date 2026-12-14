@@ -318,6 +318,12 @@ Still to do, each its own commit:
   `PORTING.md`'s column, `CONTRACT.md`'s conformance rows and the README and
   PLAN.md places that name the implementation. Done.
 - J. `run.mjs --converted` removed (every spec is converted). Done.
+- L. Publishing to the experiments checkout moved from `test/scripts/` to
+  the root: `npm run experiments` (and `experiments:copy`) copies each
+  release folder, `dist/mapml-<impl>/`, into `experiments/dist/<name>/dist`
+  (gcds-ext-map as before). The packages' own `experiments` targets stay.
+  experiments' `templates/experiment.js` still loads `mapml-ol.js` and
+  `mapml-maplibre.js`: update it to `mapml.js` before the next copy.
 - K. The conversion's records (`porting.json`, `PORTING.md`, `FINISHING.md`,
   the triage reports) moved, unchanged, to `docs/history/`; `run.mjs` no
   longer records results, and the conversion's scripts (`tools/`) are gone.

@@ -136,25 +136,8 @@ cd test && MAPML_IMPL=ol npx playwright test e2e/core/mapElement.test.js:38 --de
 
 ### Publishing to the experiments checkout
 
-[scripts/experiments.mjs](scripts/experiments.mjs) runs each
-implementation's own `experiments` target, which builds it and copies its
-`dist/` into the `experiments` checkout beside this repository
-(`experiments/dist/<name>/dist`). gcds-ext-map has no such target, so the
-script builds it itself (`npm run build`) and copies `dist/gcds-ext-map`,
-without its test fixtures, to
-`experiments/dist/gcds-ext-map/dist/gcds-ext-map`, where experiments'
-`templates/gcds-ext-map.js` loads it. `--no-build` only copies the build
-already in each implementation's `dist/`:
-
-```bash
-npm run experiments -w test                    # build + copy all four
-npm run experiments:copy -w test               # copy existing builds only
-node test/scripts/experiments.mjs ol maplibre  # aliases as for run.mjs
-node test/scripts/experiments.mjs leaflet --no-build
-```
-
-MapML-Leaflet's target is `grunt experiments`, whose build includes the `format`
-step, so it may rewrite its sources (`npm run build` skips that step).
+That is a job for the repository's root, not the suite: `npm run
+experiments` (see the root [README](../README.md)).
 
 ## How it works
 

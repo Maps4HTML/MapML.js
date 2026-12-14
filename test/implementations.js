@@ -58,13 +58,8 @@ export const IMPLEMENTATIONS = [
     build: ['npm', 'run', 'build'],
     dist: 'dist',
     entry: 'mapml.js',
-    // Its `experiments` target (scripts/experiments.mjs): `build` builds and
-    // copies into the experiments checkout's dist/MapML-Leaflet/dist, `copy`
-    // only copies.
-    experiments: {
-      build: ['npx', 'grunt', 'experiments'],
-      copy: ['npx', 'grunt', 'clean:experiments', 'copy:experiments']
-    },
+    // Published to the experiments checkout by scripts/experiments.mjs.
+    experiments: { dest: 'dist/MapML-Leaflet/dist' },
     // The reference implementation: *-leaflet.test.js specs only run here.
     leaflet: true,
     capabilities: [
@@ -85,10 +80,7 @@ export const IMPLEMENTATIONS = [
     build: ['npm', 'run', 'build'],
     dist: 'dist',
     entry: 'mapml.js',
-    experiments: {
-      build: ['npm', 'run', 'experiments'],
-      copy: ['node', 'scripts/copy-to-experiments.js']
-    },
+    experiments: { dest: 'dist/MapML-OpenLayers/dist' },
     capabilities: [
       ...ALL_PROJECTIONS,
       'web-map',
@@ -107,10 +99,7 @@ export const IMPLEMENTATIONS = [
     build: ['npm', 'run', 'build'],
     dist: 'dist',
     entry: 'mapml.js',
-    experiments: {
-      build: ['npm', 'run', 'experiments'],
-      copy: ['node', 'scripts/copy-to-experiments.mjs']
-    },
+    experiments: { dest: 'dist/MapML-MapLibre/dist' },
     // MapML's built-in CRSs and custom TCRSs (defineCustomProjection),
     // registered with MapLibre's addProjection (MapML-MapLibre
     // src/renderer/maplibreProjection.ts). `view`: MapLibre's globe and
@@ -136,10 +125,9 @@ export const IMPLEMENTATIONS = [
     exclude: ['test'],
     entry: 'gcds-ext-map.esm.js',
     viewerTag: 'gcds-ext-map',
-    // It has no `experiments` target of its own: scripts/experiments.mjs
-    // builds it with `build` and copies `dist` (as `include`/`exclude` above)
-    // into ../experiments/<dest>, where experiments' templates/gcds-ext-map.js
-    // loads it.
+    // scripts/experiments.mjs builds it in its checkout and copies `dist`
+    // (as `include`/`exclude` above) into the experiments checkout, where
+    // experiments' templates/gcds-ext-map.js loads it.
     experiments: { dest: 'dist/gcds-ext-map/dist/gcds-ext-map' },
     // A Stencil port of MapML.js, on Leaflet and protomaps-leaflet. No
     // `<map is="web-map">` or `<layer->`.

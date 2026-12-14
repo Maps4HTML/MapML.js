@@ -88,6 +88,8 @@ $ npm ci                    # installs everything, and Playwright's browsers
 $ npm run build             # builds all three (or build:leaflet, build:openlayers, build:maplibre)
 $ npm test                  # the cross-port suite against all three (or test:leaflet, ...)
 $ npm run test:packages     # each implementation's own tests
+$ npm run experiments       # build, then copy each build into the experiments checkout beside this one
+$ npm run experiments:copy  # copy the existing builds only
 ```
 
 A feature is developed in one implementation's folder, tested with the
