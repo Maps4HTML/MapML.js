@@ -34,5 +34,4 @@ HTML pages or fixtures), see the `map-*-markup` skills.
 - A MapML behaviour is tested once, in the cross-port suite (the repository's
   `test/e2e`), for every implementation (`test/docs/PLAN.md`, D1). This
   package's own tests (`packages/mapml-openlayers/test`, with Vitest's in
-  `test/unit`) are only for OpenLayers internals, each with a reason in the
-  repository's `test/porting.json`.
+  `test/unit`) are only for OpenLayers internals, each saying why at its top.

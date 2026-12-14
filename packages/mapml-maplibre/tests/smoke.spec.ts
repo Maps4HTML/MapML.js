@@ -10,7 +10,7 @@ import { expect, test } from './hermetic-test';
  * jump; MapML.js's `_addToHistory` has no such check). The rest moved to
  * mapml-test (port tests batch 10, and earlier); its viewer-level
  * `<map-meta>` tests went with the feature, which MapML.js doesn't have
- * (mapml-test docs/FINISHING.md, 1d).
+ * (test/docs/history/FINISHING.md, 1d).
  */
 
 test.describe('history + reload', () => {

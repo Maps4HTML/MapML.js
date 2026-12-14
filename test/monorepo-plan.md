@@ -89,7 +89,7 @@ MapML.js/
     mapml-leaflet/         today's MapML.js (src/, Gruntfile.js)
     mapml-openlayers/      MapML-OpenLayers
     mapml-maplibre/        MapML-MapLibre
-  test/                    this repository: harness, docs, porting.json, e2e/
+  test/                    the cross-port suite: harness, docs, e2e/
   dist/                    the release (see below)
 ```
 
@@ -206,7 +206,9 @@ Document what isn't:
 - This repository becomes `test/`. `implementations.js` finds the three
   implementations in `packages/` instead of sibling checkouts; `--siblings`
   stays for gcds-ext-map, which remains a separate repository.
-- `porting.json` records one commit for all three.
+- One commit is the build of all three. (While the conversion was recorded in
+  `porting.json`, its results named one commit, `monorepo@<commit>`, for
+  all three: `docs/history/`.)
 - MapML.js's own `test/e2e` is gone (C): 132 of its 133 specs were `MOVED`
   copies, and the last one was skipped and already removed from this suite.
   Its Jest unit specs had not run since 2024 and went too.
@@ -215,13 +217,13 @@ Document what isn't:
 
 Each implementation keeps the tests that are about it alone (its renderer,
 its internals, its own handling of input the contract doesn't cover), each
-with a reason in `porting.json` (`kept`). They stay in the implementation's
-folder and run with its own tools:
+saying why in a comment at its top (`Port-specific, kept`). They stay in the
+implementation's folder and run with its own tools:
 
 | Package            | End to end (Playwright)                                          | Unit (Vitest)                 |
 | ------------------ | ---------------------------------------------------------------- | ----------------------------- |
 | `mapml-leaflet`    | none: its `test/` was removed (C); the cross-port suite tests it | none                          |
-| `mapml-openlayers` | `test/*.test.js` (9 files; 8 kept, 1 pending)                    | `test/unit` (7 files)         |
+| `mapml-openlayers` | `test/*.test.js` (8 files)                                       | `test/unit` (7 files)         |
 | `mapml-maplibre`   | `tests/*.spec.ts` (19 files, kept)                               | `src/**/*.test.ts` (22 files) |
 
 Every package names its scripts the same way, `test:unit` and `test:e2e`,
@@ -315,6 +317,11 @@ Still to do, each its own commit:
   (`MapML.js` kept as an alias), with `porting.json`'s result keys,
   `PORTING.md`'s column, `CONTRACT.md`'s conformance rows and the README and
   PLAN.md places that name the implementation. Done.
+- J. `run.mjs --converted` removed (every spec is converted). Done.
+- K. The conversion's records (`porting.json`, `PORTING.md`, `FINISHING.md`,
+  the triage reports) moved, unchanged, to `docs/history/`; `run.mjs` no
+  longer records results, and the conversion's scripts (`tools/`) are gone.
+  Each kept port-specific test says why at its top. Done.
 - Then CI and `sync.yml` back on (step 3.5), and the PR to Maps4HTML.
 
 The original outline:

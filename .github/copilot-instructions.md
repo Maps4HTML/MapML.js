@@ -30,8 +30,6 @@ Before changing tests or implementations, read and follow:
   suite. Its decisions (D1–D9) and the per-spec routine are canon.
 - [test/docs/CONTRACT.md](../test/docs/CONTRACT.md): what specs may rely on.
   Never assert on renderer internals or renderer-specific DOM.
-- [test/PORTING.md](../test/PORTING.md): where things stand. It is generated:
-  edit `test/porting.json`, then run `node test/tools/status.mjs`.
 - [test/monorepo-plan.md](../test/monorepo-plan.md): the move to this
   repository, and what is left of it.
 

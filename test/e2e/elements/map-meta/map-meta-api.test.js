@@ -1,7 +1,7 @@
 // New for all implementations (mapml-test docs/PLAN.md, port tests batch 9),
 // from MapML-OpenLayers test/meta.test.js: the <map-meta> element's API
 // (CONTRACT.md "Meta elements: <map-meta>"), and a viewer's own <map-meta>s
-// ignored (docs/FINISHING.md 1d, from MapML-MapLibre tests/smoke.spec.ts).
+// ignored (test/docs/history/FINISHING.md 1d, from MapML-MapLibre tests/smoke.spec.ts).
 import { test, expect } from '@playwright/test';
 
 test.describe('<map-meta> API', () => {

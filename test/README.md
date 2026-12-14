@@ -25,8 +25,9 @@ this folder). They are excluded from Prettier.
 - [docs/CONTRACT.md](docs/CONTRACT.md): what implementations must provide for
   the specs (control `data-testid`s, menu `data-id`s, control lifecycle,
   usable API).
-- [PORTING.md](PORTING.md): status of every spec and every port-specific
-  test, with the latest results, generated from [porting.json](porting.json).
+- [docs/history/](docs/history/): records of how the suite was built from
+  MapML.js's own, spec by spec (`porting.json`, `PORTING.md`), no longer
+  updated.
 
 ## Setup
 
@@ -74,7 +75,6 @@ Most specs run their tests twice, in CBMTILE and again in OSMTILE (see
 thorough run: in the spec files that have tests in both, it runs only one
 projection's (CBMTILE by default), so every file still runs, and specs that
 are about one projection run as usual. It takes about 1100 of the 1879 tests.
-Like any filtered run, it doesn't update `porting.json`.
 
 ```bash
 node test/scripts/run.mjs all --one-projection           # CBMTILE where both
@@ -95,20 +95,17 @@ For each implementation, [scripts/run.mjs](scripts/run.mjs):
    folder had uncommitted changes in `test/reports/<name>.build-info.json`,
 3. runs Playwright with `MAPML_IMPL=<name>`, writing `reports/<name>.json`
    and `test-results/<name>/`,
-4. unless the run was filtered (see [Porting status](#porting-status)),
-   records the results in `porting.json` and regenerates `PORTING.md`,
 
 and finally prints a pass/fail summary table. Arguments after `--` go to
 `playwright test`. Use `--siblings DIR` (or `MAPML_SIBLINGS`) if gcds-ext-map
 isn't checked out beside this repository.
 
-So a run leaves `porting.json` and `PORTING.md` modified in git (the other
-outputs are git-ignored). Playwright also writes a screenshot baseline for
-any test that has none yet, as a new `*-snapshots/` folder.
+A run's outputs are git-ignored, but Playwright writes a screenshot baseline
+for any test that has none yet, as a new `*-snapshots/` folder.
 
 Running `npx playwright test` directly in `test/` (or from the VS Code
 Playwright extension) tests `MAPML_IMPL`, or, when that is unset, whichever
-implementation was built most recently. It doesn't touch `porting.json`.
+implementation was built most recently.
 
 ### Debugging one test against one implementation
 
@@ -203,40 +200,6 @@ The rules for writing and converting specs are in
   only against MapML-Leaflet), and a test as a `test.fixme` marked
   `// TODO(cross-port): Leaflet-only`, until converted. None are left.
 
-## Porting status
-
-`scripts/run.mjs` records each run's per-spec results in
-[porting.json](porting.json) and regenerates [PORTING.md](PORTING.md), but
-only for unfiltered runs (no `-g`, `--grep`, `file:line`, ...), so partial
-runs never overwrite a spec's full results. After editing `porting.json` by
-hand (statuses, notes, superseded port-specific tests), run
-`node test/tools/status.mjs`.
-
-## Syncing upstream test changes
-
-No longer needed: since the monorepo, this is MapML.js's suite, and MapML.js
-has no other. How it was done while MapML.js kept its own (see
-[docs/PLAN.md](docs/PLAN.md), D7):
-
-```bash
-git -C ../MapML.js log --oneline <baseline>..main -- test/e2e   # baseline: porting.json
-git -C ../MapML.js show <sha> -- test/e2e > /tmp/upstream.patch
-# rename paths for any spec quarantined here as *-leaflet.test.js, e.g.
-sed -i 's#e2e/layers/templatedFeaturesCleanup.test.js#e2e/layers/templatedFeaturesCleanup-leaflet.test.js#g' /tmp/upstream.patch
-git apply --check -v /tmp/upstream.patch
-git apply --reject /tmp/upstream.patch   # then merge any *.rej by hand
-```
-
-Then update `upstream.baseline` and `upstream.synced` in `porting.json`.
-
-## Triage tools
-
-[tools/](tools) holds the scripts used to classify and quarantine failures:
-`triage.js reports/<name>.json` summarises a run, `classify-leaflet.js`
-finds Leaflet-bound tests, `quarantine-leaflet.js` applies (or `--restore`s)
-the `test.fixme` quarantine, and `retestid.js` rewrites Leaflet control
-selectors to the `data-testid` contract.
-
 ## History
 
 This started as `cross-port-test/` on the `cross-port-tests` branch of
@@ -244,6 +207,11 @@ MapML-OpenLayers (history carried over with `git subtree split`), where it ran
 upstream's suite against the OpenLayers port through Vite. It then became its
 own repository, mapml-test, and joined MapML.js as `test/` with
 `git subtree add` (its commit ids are kept).
+
+How each spec was converted, the bugs that found, and what became of every
+port-specific test are recorded in [docs/history/](docs/history/). The
+scripts that recorded results and triaged failures during the conversion
+(`tools/`) were removed when it ended; they are in git history.
 
 ## License
 

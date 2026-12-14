@@ -25,7 +25,7 @@ export default defineConfig({
   // implementation can pass them.
   testIgnore: impl.leaflet ? [] : '**/*-leaflet.test.js',
   outputDir: `test-results/${impl.name}`,
-  // Read by tools/status.mjs to attribute a JSON report to its implementation.
+  // Names the implementation in its JSON report.
   metadata: { impl: impl.name },
   reporter: [['list'], ['json', { outputFile: `reports/${impl.name}.json` }]],
   webServer: {

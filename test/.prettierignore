@@ -4,5 +4,4 @@ e2e/
 dist/
 reports/
 test-results/
-PORTING.md
-porting.json
+docs/history/

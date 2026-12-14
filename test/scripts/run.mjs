@@ -20,8 +20,7 @@
 //   --one-projection[=CBMTILE|OSMTILE]
 //                  Quicker, less thorough: in spec files that run in both
 //                  CBMTILE and OSMTILE, run only the given projection's tests
-//                  (default CBMTILE); every file still runs. Like any filtered
-//                  run, it doesn't update porting.json.
+//                  (default CBMTILE); every file still runs.
 //
 // Examples:
 //   node scripts/run.mjs ol -- test/e2e/core/mapElement.test.js
@@ -51,7 +50,6 @@ import {
   implDir,
   installDir
 } from '../implementations.js';
-import { updateStatus } from '../tools/status.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OTHER_PROJECTION = { CBMTILE: 'OSMTILE', OSMTILE: 'CBMTILE' };
@@ -286,16 +284,6 @@ function summarize(impl) {
 }
 
 const opts = parseArgs(process.argv.slice(2));
-// Only a run of whole files may update porting.json: a filtered run's counts
-// would overwrite a file's full results with a subset.
-const filtered =
-  opts.oneProjection !== null ||
-  opts.playwrightArgs.some(
-    (a) =>
-      /^(-g|--grep|--grep-invert|--last-failed|--only-changed|--repeat-each|--shard)\b/.test(
-        a
-      ) || /\.test\.js:\d+/.test(a)
-  );
 const results = {};
 let worst = 0;
 
@@ -328,8 +316,6 @@ for (const impl of opts.impls) {
       );
       worst = Math.max(worst, status);
       results[impl.name] = summarize(impl) ?? { error: `exit ${status}` };
-      const report = join(ROOT, 'reports', `${impl.name}.json`);
-      if (!filtered && existsSync(report)) updateStatus([report]);
     }
   } catch (e) {
     console.error(`\n${e.message}`);

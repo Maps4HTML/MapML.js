@@ -6,7 +6,7 @@ import { test, expect, type Page } from './hermetic-test';
 
 /**
  * MapML-MapLibre's own extent behaviour, where it differs from MapML.js
- * (port-only, kept: mapml-test docs/FINISHING.md 1d). The rest of this
+ * (port-only, kept: test/docs/history/FINISHING.md 1d). The rest of this
  * file moved to the cross-port suite (mapml-test port tests, batch 9:
  * elements/map-extent/map-extent, map-extent-api, map-layer/layer-extent,
  * mapml-viewer/general/mapml-viewer) or was superseded there.

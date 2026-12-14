@@ -7,8 +7,8 @@ import { expect, test, type Page } from './hermetic-test';
  * `<map-feature>` in MapLibre's terms: each feature layer becomes one
  * GeoJSON source drawn by fill, line and circle style layers. Everything
  * else these tests covered (rendering, tooltips, popups, focus stops,
- * extents) is tested for every implementation in mapml-test; see its
- * porting.json.
+ * extents) is tested for every implementation in the cross-port suite,
+ * test/e2e (test/docs/history/porting.json says where each went).
  *
  * Fixture: [demo/map-feature.html](../demo/map-feature.html) — one
  * OSM tile layer, one `<map-layer>` with three inline GCRS features
