@@ -579,8 +579,13 @@ for (const [projection, file] of Object.entries(RESTAURANTS)) {
             .zoomTo();
         }, SUSHI);
         const expected = await settledView(page);
-        await map(page).evaluate((v, [lat, lon, zoom]) => v.zoomTo(lat, lon, zoom), start);
-        await expect.poll(() => view(page)).toEqual(start);
+        // back to the start as the page loads it: moving back would re-fetch
+        // the features, and the stop found before the response replaced them
+        // would be the old feature's
+        await page.reload({ waitUntil: 'networkidle' });
+        await page.waitForLoadState('load');
+        await map(page).evaluate((v) => v.whenLayersReady());
+        expect(await view(page)).toEqual(start);
         await expect(stop(page)).toBeAttached();
 
         await stop(page).focus();
