@@ -34,7 +34,11 @@
 // tests/smoke.spec.ts, port tests batch 10).
 import { test, expect } from '@playwright/test';
 import { requires, viewerNeeds } from '../../helpers/capabilities.js';
-import { differingPixels, trackRequests } from '../../helpers/render.js';
+import {
+  boxOfDifference,
+  differingPixels,
+  trackRequests
+} from '../../helpers/render.js';
 import { VIEWERS } from '../../helpers/viewer.js';
 
 // The layer the fixtures' features link to (data/osmtile/osmtile-nw.mapml),
@@ -211,8 +215,9 @@ for (const [is, file] of Object.entries(FIXTURES)) {
         expect(
           (await differingPixels(page, off, on, 2)).length
         ).toBeGreaterThan(0);
-        // ...and drew the same after the change
-        expect(await differingPixels(page, redrawn, on, 2)).toEqual([]);
+        // ...and drew the same after the change (its box, if not: the
+        // differing pixels themselves would fill the log)
+        expect(await boxOfDifference(page, redrawn, on, 2)).toBeNull();
       });
     }
   );
