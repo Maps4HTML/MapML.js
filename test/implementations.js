@@ -59,7 +59,7 @@ export const IMPLEMENTATIONS = [
     dist: 'dist',
     entry: 'mapml.js',
     // Published to the experiments checkout by scripts/experiments.mjs.
-    experiments: { dest: 'dist/MapML-Leaflet/dist' },
+    experiments: { dest: 'dist/mapml-leaflet' },
     // The reference implementation: *-leaflet.test.js specs only run here.
     leaflet: true,
     capabilities: [
@@ -80,7 +80,7 @@ export const IMPLEMENTATIONS = [
     build: ['npm', 'run', 'build'],
     dist: 'dist',
     entry: 'mapml.js',
-    experiments: { dest: 'dist/MapML-OpenLayers/dist' },
+    experiments: { dest: 'dist/mapml-openlayers' },
     capabilities: [
       ...ALL_PROJECTIONS,
       'web-map',
@@ -99,7 +99,11 @@ export const IMPLEMENTATIONS = [
     build: ['npm', 'run', 'build'],
     dist: 'dist',
     entry: 'mapml.js',
-    experiments: { dest: 'dist/MapML-MapLibre/dist' },
+    // Pages need only the runtime, not the type declarations.
+    experiments: {
+      dest: 'dist/mapml-maplibre',
+      include: ['mapml.js', 'mapml.js.map', 'assets', 'LICENSE.md']
+    },
     // MapML's built-in CRSs and custom TCRSs (defineCustomProjection),
     // registered with MapLibre's addProjection (MapML-MapLibre
     // src/renderer/maplibreProjection.ts). `view`: MapLibre's globe and
@@ -128,7 +132,7 @@ export const IMPLEMENTATIONS = [
     // scripts/experiments.mjs builds it in its checkout and copies `dist`
     // (as `include`/`exclude` above) into the experiments checkout, where
     // experiments' templates/gcds-ext-map.js loads it.
-    experiments: { dest: 'dist/gcds-ext-map/dist/gcds-ext-map' },
+    experiments: { dest: 'dist/gcds-ext-map' },
     // A Stencil port of MapML.js, on Leaflet and protomaps-leaflet. No
     // `<map is="web-map">` or `<layer->`.
     capabilities: [...ALL_PROJECTIONS, 'pmtiles-stylesheet'],

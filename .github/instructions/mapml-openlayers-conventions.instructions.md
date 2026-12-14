@@ -234,7 +234,7 @@ and open the multi-root workspace (`*.code-workspace`) that lists all three.
 
 ## Experiments build
 - `npm run experiments` = `vite build && node scripts/copy-to-experiments.js`
-  (copies `dist/` to `~/experiments/dist/MapML-OpenLayers/dist`). Experiments are
+  (copies `dist/` to `~/experiments/dist/mapml-openlayers`). Experiments are
   served separately (e.g. live-server on :5501); hard-refresh to bypass its cache.
 
 ## Porting progress log (durable summary of completed slices)

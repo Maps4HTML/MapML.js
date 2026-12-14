@@ -1,5 +1,5 @@
 // Mirrors MapML.js's `grunt experiments` copy step: clean the experiments
-// checkout's dist/MapML-OpenLayers/dist folder, then copy this build's dist
+// checkout's dist/mapml-openlayers folder, then copy this build's dist
 // output into it so the experiments site runs against MapML-OpenLayers.
 import { existsSync, rmSync, cpSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -11,10 +11,7 @@ const projectRoot = resolve(scriptDir, '..');
 
 const src = resolve(projectRoot, 'dist');
 // The experiments checkout is beside the MapML.js repository.
-const dest = resolve(
-  projectRoot,
-  '../../../experiments/dist/MapML-OpenLayers/dist'
-);
+const dest = resolve(projectRoot, '../../../experiments/dist/mapml-openlayers');
 
 if (!existsSync(src)) {
   console.error(

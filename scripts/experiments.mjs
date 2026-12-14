@@ -3,10 +3,11 @@
 //
 // The three in this repository are built at the root (npm run build:<impl>,
 // which assembles dist/mapml-<impl>/), and their release folder is copied to
-// experiments/dist/<name>/dist (MapML-Leaflet, MapML-OpenLayers,
-// MapML-MapLibre). gcds-ext-map, a sibling checkout, is built there and its
-// dist copied to experiments/dist/gcds-ext-map/dist/gcds-ext-map, where
-// experiments' templates/gcds-ext-map.js loads it.
+// the same place in experiments' dist/ (dist/mapml-leaflet/, ...), with
+// dist/mapml-loader.js, so experiments' dist/ is laid out as the release's.
+// gcds-ext-map, a sibling checkout, is built there and its dist copied to
+// experiments/dist/gcds-ext-map/, where experiments' templates/gcds-ext-map.js
+// loads it.
 //
 // Usage:
 //   node scripts/experiments.mjs [<impl>... | all] [options]
@@ -34,7 +35,7 @@ import {
   implDir,
   installDir
 } from '../test/implementations.js';
-import { releaseDir } from './dist.mjs';
+import { LOADER, releaseDir } from './dist.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLISHED = IMPLEMENTATIONS.filter((i) => i.experiments);
@@ -80,8 +81,13 @@ function run(cmd, args, cwd) {
 
 // Where an implementation's build is, and the files of it to copy.
 function source(impl, src) {
-  if (impl.release)
-    return { from: releaseDir(impl.release), include: null, exclude: [] };
+  if (impl.release) {
+    return {
+      from: releaseDir(impl.release),
+      include: impl.experiments.include ?? null,
+      exclude: []
+    };
+  }
   return {
     from: join(src, impl.dist),
     include: impl.include,
@@ -139,6 +145,9 @@ for (const impl of opts.impls) {
       );
     }
     copy(impl, src, experiments);
+    if (impl.release) {
+      cpSync(join(ROOT, 'dist', LOADER), join(experiments, 'dist', LOADER));
+    }
     results[impl.name] = 'ok';
   } catch (e) {
     console.error(`\n${impl.name}: ${e.message}`);

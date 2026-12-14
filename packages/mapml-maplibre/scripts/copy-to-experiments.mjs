@@ -1,5 +1,5 @@
 // Copies the built runtime bundle from `dist/` into the sibling `experiments`
-// project beside the MapML.js repository, at `dist/MapML-MapLibre/dist`, so demos there load
+// project beside the MapML.js repository, at `dist/mapml-maplibre`, so demos there load
 // the freshly built polyfill.
 //
 // Run via `npm run experiments` (which builds first). Only the runtime
@@ -21,7 +21,7 @@ const repoRoot = resolve(here, '..');
 
 const distDir = resolve(repoRoot, 'dist');
 // The experiments checkout is beside the MapML.js repository.
-const destDir = resolve(repoRoot, '../../../experiments/dist/MapML-MapLibre/dist');
+const destDir = resolve(repoRoot, '../../../experiments/dist/mapml-maplibre');
 
 async function fail(msg) {
   console.error(`copy:experiments — ${msg}`);
