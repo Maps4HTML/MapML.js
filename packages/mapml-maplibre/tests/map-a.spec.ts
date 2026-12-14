@@ -1,3 +1,7 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): <map-a> links go into the
+// layer's aggregated GeoJSON source (linkHref, linkTarget, linkType): MapLibre
+// sources and style layers (renderer internals). The rest of what it tested is
+// in the cross-port suite, test/e2e.
 import { expect, test, type Page } from './hermetic-test';
 
 /**

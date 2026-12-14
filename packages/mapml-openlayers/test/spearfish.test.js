@@ -1,3 +1,7 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): a link's _layerRegistry
+// (internals), and the tile grid level a fractional view zoom draws, which no
+// public API reaches. The rest of what it tested is in the cross-port suite,
+// test/e2e.
 import { expect, test } from '@playwright/test';
 
 /**

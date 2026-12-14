@@ -1432,9 +1432,10 @@ instead of painting a grid over the data. Live example:
   license is only shown for a layer whose template link (tile/image/features)
   builds an OL source, since it rides on the source's `attributions`;
   MapML.js shows it for any checked layer.
-- Tests: the layer control's legend link and plain names and the license
-  anchors are in mapml-test elements/map-link/map-link-security.test.js;
-  test/legend.test.js keeps only `legendLinks` (+ fixture legend.html).
+- Tests: the legend in the layer control is in the cross-port
+  layers/layerLegend.test.js, and the license anchors in
+  elements/map-link/map-link-security.test.js. `legendLinks` itself is
+  untested: test/legend.test.js was deleted (it is not in the contract).
 
 ## Relative `tref` resolves against the LAYER DOCUMENT, not the page
 - A relative `tref` inside a fetched `<map-layer src>` document must resolve

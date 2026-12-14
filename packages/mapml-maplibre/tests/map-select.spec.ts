@@ -1,3 +1,8 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): this port's own API and
+// internals: the MapSelect.value setter (MapML-Leaflet's <map-select> has
+// none), getInputs() surfacing the select as a hidden input, and the <select>
+// surviving the layer control's rebuild. The rest of what it tested is in the
+// cross-port suite, test/e2e.
 import { expect, test, type Page, type Request, type Route } from './hermetic-test';
 
 /**

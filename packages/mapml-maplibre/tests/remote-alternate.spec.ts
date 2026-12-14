@@ -1,3 +1,6 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): the limit on following
+// alternates (MapML-Leaflet has none), this port's defence against malformed
+// ones. The rest of what it tested is in the cross-port suite, test/e2e.
 import { expect, test, type Page, type Route } from './hermetic-test';
 
 /**

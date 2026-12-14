@@ -1,3 +1,7 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): features carry their classes in
+// GeoJSON properties for the paint expressions, the author CSS is mirrored in
+// the shadow root, and selectors MapLibre paint can't express log a warning
+// (internals). The rest of what it tested is in the cross-port suite, test/e2e.
 import { expect, test, type Page } from './hermetic-test';
 
 /**

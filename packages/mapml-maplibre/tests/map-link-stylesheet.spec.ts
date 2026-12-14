@@ -1,3 +1,7 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): a stylesheet is fetched as
+// text/css, so the port's own Vite dev server sends CSS, not a JavaScript
+// module; the cross-port suite serves built bundles, where that can't happen.
+// The rest of what it tested is in the cross-port suite, test/e2e.
 import { expect, test, type Page } from './hermetic-test';
 
 /**

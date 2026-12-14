@@ -1,3 +1,6 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): how a static map's frozen zoom
+// buttons look (this port's styling). The rest of what it tested is in the
+// cross-port suite, test/e2e.
 import { expect, test } from '@playwright/test';
 
 /**

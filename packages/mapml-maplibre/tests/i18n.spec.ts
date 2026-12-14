@@ -1,3 +1,6 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): M.options' keys are frozen
+// (MapML-Leaflet freezes nothing). The rest of what it tested is in the cross-
+// port suite, test/e2e.
 import { expect, test } from './hermetic-test';
 
 /**

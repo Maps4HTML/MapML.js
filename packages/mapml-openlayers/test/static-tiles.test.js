@@ -1,3 +1,6 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): the _layerRegistry of a layer's
+// runs and the tile grid its tiles are on (internals). The rest of what it
+// tested is in the cross-port suite, test/e2e.
 import { expect, test } from '@playwright/test';
 
 /**

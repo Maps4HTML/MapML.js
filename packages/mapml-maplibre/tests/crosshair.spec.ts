@@ -1,3 +1,7 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): Shift+ArrowUp doesn't tilt the
+// map: MapLibre's own keyboard handler (its Shift+Arrow pitch) is replaced
+// (renderer internals). The rest of what it tested is in the cross-port suite,
+// test/e2e.
 import { expect, test, type Page, type Route } from './hermetic-test';
 
 /**

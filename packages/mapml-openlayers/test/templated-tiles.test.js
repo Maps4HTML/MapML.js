@@ -1,3 +1,6 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): a link's _layerRegistry, one
+// entry per run position (internals). The rest of what it tested is in the
+// cross-port suite, test/e2e.
 import { expect, test } from '@playwright/test';
 
 /**

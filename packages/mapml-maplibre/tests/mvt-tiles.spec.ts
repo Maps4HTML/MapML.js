@@ -1,3 +1,7 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): a variable-free XYZ MVT tref is
+// refused with a warning, and a stylesheet disabled by its media while a tile
+// link waits for it is passed over: MapML-Leaflet has neither, so there is no
+// reference. The rest of what it tested is in the cross-port suite, test/e2e.
 import { expect, test, type Page } from './hermetic-test';
 
 /**

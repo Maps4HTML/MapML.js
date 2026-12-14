@@ -5783,8 +5783,12 @@
         "notes": "Dragging a layer down and up in the layer control, with the DOM, the control and the drawing order kept in step (the drawing order now by pixels, not OL's layer collection), and the moved layer staying checked, are in core/drag.test.js."
       },
       "test/legend.test.js": {
-        "status": "pending",
-        "notes": "Its layer-control tests (inline and remote legend links, a plain name, a javascript: legend dropped) were deleted, with fixture test/fixtures/legend.mapml: superseded by elements/map-link/map-link-security.test.js. Left: the <map-layer>'s legendLinks, which isn't in the contract. Triage 2026-12-04 (docs/triage/remote.txt): 1 superseded. Verdict: Delete (keep it only if `legendLinks` is added to CONTRACT.md)"
+        "status": "deleted",
+        "notes": "Its layer-control tests (inline and remote legend links, a plain name, a javascript: legend dropped) were deleted, with fixture test/fixtures/legend.mapml: superseded by elements/map-link/map-link-security.test.js. Left: the <map-layer>'s legendLinks, which isn't in the contract. Triage 2026-12-04 (docs/triage/remote.txt): 1 superseded. Verdict: Delete (keep it only if `legendLinks` is added to CONTRACT.md) Deleted 2026-12-13: the legend behaviour users see is in layers/layerLegend and map-link-security; legendLinks, an undocumented MapML.js property MapML-MapLibre lacks, is not in the contract.",
+        "supersededBy": [
+          "layers/layerLegend.test.js",
+          "elements/map-link/map-link-security.test.js"
+        ]
       },
       "test/localization.test.js": {
         "status": "deleted",

@@ -165,7 +165,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 
 ## MapML-OpenLayers port-specific tests
 
-1 pending, 63 deleted, 8 kept, of 72.
+0 pending, 64 deleted, 8 kept, of 72.
 
 | Test | Status | Superseded by / reason |
 |---|---|---|
@@ -197,7 +197,7 @@ Results are from the latest unfiltered run of each file: ✓ passed,
 | test/layer-loadedmetadata.test.js | deleted | api/domApi-HTMLLayerElement.test.js Port tests batch 9: loadedmetadata (inline and remote layers, once, when ready) and a <map-feature> added then being drawn (by pixels) moved into api/domApi-HTMLLayerElement.test.js. Its fixture went with it. Triage 2026-12-04 (docs/triage/remote.txt): 2 uncovered. Verdict: Move then delete. |
 | test/layer-opacity.test.js | deleted | layers/layerOpacityAttribute.test.js The initial attribute on the property, a layer without it at 1, later attribute and property changes, and the slider matching and moving the layer's opacity are in layers/layerOpacityAttribute.test.js, judged by the property, the slider found by role and the drawing by pixels instead of OL's group opacity. Fixture layer-opacity.html deleted with it. |
 | test/layer-reorder.test.js | deleted | core/drag.test.js Dragging a layer down and up in the layer control, with the DOM, the control and the drawing order kept in step (the drawing order now by pixels, not OL's layer collection), and the moved layer staying checked, are in core/drag.test.js. |
-| test/legend.test.js | pending | Its layer-control tests (inline and remote legend links, a plain name, a javascript: legend dropped) were deleted, with fixture test/fixtures/legend.mapml: superseded by elements/map-link/map-link-security.test.js. Left: the <map-layer>'s legendLinks, which isn't in the contract. Triage 2026-12-04 (docs/triage/remote.txt): 1 superseded. Verdict: Delete (keep it only if `legendLinks` is added to CONTRACT.md) |
+| test/legend.test.js | deleted | layers/layerLegend.test.js,elements/map-link/map-link-security.test.js Its layer-control tests (inline and remote legend links, a plain name, a javascript: legend dropped) were deleted, with fixture test/fixtures/legend.mapml: superseded by elements/map-link/map-link-security.test.js. Left: the <map-layer>'s legendLinks, which isn't in the contract. Triage 2026-12-04 (docs/triage/remote.txt): 1 superseded. Verdict: Delete (keep it only if `legendLinks` is added to CONTRACT.md) Deleted 2026-12-13: the legend behaviour users see is in layers/layerLegend and map-link-security; legendLinks, an undocumented MapML.js property MapML-MapLibre lacks, is not in the contract. |
 | test/localization.test.js | deleted | mapml-viewer/localization.test.js Deleted with its fixture test/fixtures/localization.html: a port of the same upstream spec. |
 | test/locate.test.js | deleted | mapml-viewer/locateButton.test.js Deleted with its fixture test/fixtures/locate.html. Its locate() tests were already covered by api/locateApi.test.js; its button tests (corner, start, stop) moved here. |
 | test/map-a-inline-or-remote-templated.test.js | deleted | elements/map-a/map-a-inline-or-remote-templated.test.js |

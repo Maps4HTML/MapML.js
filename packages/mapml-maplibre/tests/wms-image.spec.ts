@@ -1,3 +1,6 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): the MapLibre image source
+// (internals), and this port's warnings for an unsupported input and a missing
+// tref. The rest of what it tested is in the cross-port suite, test/e2e.
 import { expect, test, type Page, type Request, type Route } from './hermetic-test';
 
 /**

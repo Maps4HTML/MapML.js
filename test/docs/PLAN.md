@@ -22,7 +22,7 @@ here are run from the root of the repository.
 Every behaviour MapML defines is tested once, here, against MapML-Leaflet,
 MapML-OpenLayers and MapML-MapLibre. Each implementation's own test directory
 keeps only tests that are truly about that implementation (its renderer
-internals, its unit tests), and every one it keeps has a recorded reason.
+internals, its unit tests), and every one it keeps says why at its top (D1).
 
 ## Repository
 
@@ -71,7 +71,9 @@ A MapML behaviour is tested in `test/e2e`, for all implementations. A
 port-specific test survives only if it tests that port's internals (e.g.
 MapML-OpenLayers' style probe, MapML-MapLibre's worker setup) or is a unit
 test. It then lives in that port's own test directory, never in `test/e2e`,
-and is recorded as `kept` in `porting.json` with the reason.
+and says why at its top, in a comment beginning `Port-specific, kept
+(test/docs/PLAN.md, D1):`. (Until the monorepo, the reasons were recorded in
+`porting.json`.)
 
 ### D2. Test behaviour through the contract, never through internals
 

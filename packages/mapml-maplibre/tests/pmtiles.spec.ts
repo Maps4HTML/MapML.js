@@ -1,3 +1,8 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): a tile link's stylesheet is
+// picked again when a stylesheet's disabled or href changes (MapML-Leaflet
+// picks it once), and no MapML console warnings on load (console output isn't
+// in the contract). The rest of what it tested is in the cross-port suite,
+// test/e2e.
 import { expect, test, type Page } from './hermetic-test';
 
 /**

@@ -1,3 +1,7 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): an unknown projection falling
+// back to OSMTILE (MapML-Leaflet throws and draws nothing) and the
+// projection="GLOBE" alias, both this port's own, and MapLibre's zoomSnap
+// (internals). The rest of what it tested is in the cross-port suite, test/e2e.
 import { expect, test, type Page } from './hermetic-test';
 
 /**

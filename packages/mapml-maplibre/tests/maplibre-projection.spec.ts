@@ -1,3 +1,6 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): MapML's projections registered
+// with MapLibre, and its workers (renderer internals). The rest of what it
+// tested is in the cross-port suite, test/e2e.
 import { expect, test } from './hermetic-test';
 
 /**

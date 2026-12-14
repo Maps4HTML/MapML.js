@@ -1,3 +1,7 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): text/mapml tile documents
+// grafted into their link's shadow root and removed when the view leaves the
+// extent: how this port draws them (MapML-Leaflet draws each document into its
+// tile's SVG). The rest of what it tested is in the cross-port suite, test/e2e.
 import { expect, test } from '@playwright/test';
 
 /**

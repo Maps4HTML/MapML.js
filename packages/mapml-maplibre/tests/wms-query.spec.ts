@@ -1,3 +1,7 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): this port's console warnings for
+// a query link without a tref and for an unrecognised <map-input> (MapML-
+// Leaflet ignores both silently). The rest of what it tested is in the cross-
+// port suite, test/e2e.
 import { expect, test, type Page, type Request, type Route } from './hermetic-test';
 
 /**

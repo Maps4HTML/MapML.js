@@ -1,3 +1,7 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): the shape of MapFeatureLayer's
+// style probe, which mirrors the SVG MapML-Leaflet renders (a g[data-fid] >
+// path selector styles a feature, a point is selectable as a path): OpenLayers
+// internals. The rest of what it tested is in the cross-port suite, test/e2e.
 import { expect, test } from '@playwright/test';
 
 /**

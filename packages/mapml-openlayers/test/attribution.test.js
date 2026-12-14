@@ -1,3 +1,6 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): OpenLayers' own credit in the
+// attribution (MapML-Leaflet credits Leaflet); a renderer's credit isn't in the
+// contract. The rest of what it tested is in the cross-port suite, test/e2e.
 import { expect, test } from '@playwright/test';
 
 /**

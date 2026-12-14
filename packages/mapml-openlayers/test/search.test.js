@@ -1,3 +1,7 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): on a narrow (240px) map the
+// search panel's close button stays on the map, this port's design experiment
+// DE-3 (DESIGN-EXPERIMENTS.md); the other implementations hang it off a map
+// that narrow. The rest of what it tested is in the cross-port suite, test/e2e.
 import { expect, test } from '@playwright/test';
 
 /**

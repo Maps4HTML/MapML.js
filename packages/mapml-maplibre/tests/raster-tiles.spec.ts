@@ -1,3 +1,8 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): each tile link's own MapLibre
+// source and layer (internals), and this port's warnings for a tile type it
+// can't draw (MapML-Leaflet fetches it as images) and for longitude/latitude
+// inputs without a position on a tile link. The rest of what it tested is in
+// the cross-port suite, test/e2e.
 import { expect, test, type Page, type Request, type Route } from './hermetic-test';
 
 /**

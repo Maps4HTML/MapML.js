@@ -1,3 +1,7 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): a MapLibre moveend that doesn't
+// change the view adds no history (MapLibre fires one for a no-op jump):
+// renderer internals. The rest of what it tested is in the cross-port suite,
+// test/e2e.
 import { expect, test } from './hermetic-test';
 
 /**

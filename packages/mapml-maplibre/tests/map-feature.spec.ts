@@ -1,3 +1,6 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): inline features register a per-
+// layer GeoJSON source and fill, line and circle style layers (renderer
+// internals). The rest of what it tested is in the cross-port suite, test/e2e.
 import { expect, test, type Page } from './hermetic-test';
 
 /**

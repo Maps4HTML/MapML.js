@@ -1,3 +1,7 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): a <map-link> outside a <map-
+// extent> has a null extent (MapML-Leaflet throws): this port's own handling of
+// input the contract doesn't cover. The rest of what it tested is in the cross-
+// port suite, test/e2e.
 import { test, expect, type Page } from './hermetic-test';
 
 /**

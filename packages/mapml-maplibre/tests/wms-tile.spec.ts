@@ -1,3 +1,6 @@
+// Port-specific, kept (test/docs/PLAN.md, D1): the MapLibre raster source
+// (internals), and this port's warning for an unsupported input. The rest of
+// what it tested is in the cross-port suite, test/e2e.
 import { expect, test, type Page, type Route } from './hermetic-test';
 
 /**
