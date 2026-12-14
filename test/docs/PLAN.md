@@ -19,7 +19,7 @@ here are run from the root of the repository.
 
 ## Goal
 
-Every behaviour MapML defines is tested once, here, against MapML.js,
+Every behaviour MapML defines is tested once, here, against MapML-Leaflet,
 MapML-OpenLayers and MapML-MapLibre. Each implementation's own test directory
 keeps only tests that are truly about that implementation (its renderer
 internals, its unit tests), and every one it keeps has a recorded reason.
@@ -202,12 +202,14 @@ a conversion needs it.
 
 ### D9. A failing test is suspect before the implementation is
 
-MapML.js is the reference, and upstream's own spec passes against it. So when
-a converted spec fails on MapML.js, the conversion is presumed wrong: it has
+MapML-Leaflet (MapML.js, on Leaflet) is the reference, and upstream's own
+spec passes against it. So when a converted spec fails on MapML-Leaflet, the
+conversion is presumed wrong: it has
 asserted something other than what upstream asserted (e.g. reading an
 attribute where upstream checked visibility), or set the scenario up
 differently. The same suspicion applies to failures on the other
-implementations whenever MapML.js and they disagree with upstream's intent.
+implementations whenever MapML-Leaflet and they disagree with upstream's
+intent.
 
 An implementation's source is changed only on evidence of misbehaviour that a
 user or author would see: reproduce it outside the converted spec (a probe
@@ -226,8 +228,8 @@ a MapML.js layer-control change was made, then reverted.)
 
 1. Mark it `in-progress` in `porting.json`.
 2. Run it on all three: `node test/scripts/run.mjs all --no-copy -- test/e2e/<spec>`.
-3. Sort every failure into one of (D9: on MapML.js, check the conversion
-   first):
+3. Sort every failure into one of (D9: on MapML-Leaflet, check the
+   conversion first):
    - **the conversion asserts something upstream didn't** → fix the test;
    - **test depends on one renderer** → rewrite it against the contract (D2);
    - **an implementation lacks part of the contract** → add it to

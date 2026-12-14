@@ -312,8 +312,9 @@ Still to do, each its own commit:
   MapML-OpenLayers 2434, 43; MapML-MapLibre 2447, 30; none failed or flaky.
   Done.
 - H. The harness's `MapML.js` implementation renamed `MapML-Leaflet`
-  (`MapML.js` kept as an alias; `porting.json` keys renamed), since
-  `MapML.js` now names the repository.
+  (`MapML.js` kept as an alias), with `porting.json`'s result keys,
+  `PORTING.md`'s column, `CONTRACT.md`'s conformance rows and the README and
+  PLAN.md places that name the implementation. Done.
 - Then CI and `sync.yml` back on (step 3.5), and the PR to Maps4HTML.
 
 The original outline:

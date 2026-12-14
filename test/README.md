@@ -3,12 +3,12 @@
 MapML.js's end-to-end test suite, run against every implementation in this
 repository, and against other MapML.js-derived ones:
 
-| Implementation                     | Where                                     | Built with      |
-| ---------------------------------- | ----------------------------------------- | --------------- |
-| `MapML.js` (the Leaflet reference) | `packages/mapml-leaflet`                  | `npm run build` |
-| `MapML-OpenLayers`                 | `packages/mapml-openlayers`               | `npm run build` |
-| `MapML-MapLibre`                   | `packages/mapml-maplibre`                 | `npm run build` |
-| `gcds-ext-map` (a Stencil port)    | `../gcds-ext-map`, beside this repository | `npm run build` |
+| Implementation                            | Where                                     | Built with      |
+| ----------------------------------------- | ----------------------------------------- | --------------- |
+| `MapML-Leaflet` (MapML.js, the reference) | `packages/mapml-leaflet`                  | `npm run build` |
+| `MapML-OpenLayers`                        | `packages/mapml-openlayers`               | `npm run build` |
+| `MapML-MapLibre`                          | `packages/mapml-maplibre`                 | `npm run build` |
+| `gcds-ext-map` (a Stencil port)           | `../gcds-ext-map`, beside this repository | `npm run build` |
 
 `gcds-ext-map`'s viewer element is `<gcds-ext-map>`; for it, the generated
 `mapml.js` also defines `<mapml-viewer>` as a subclass of `<gcds-ext-map>`, so
@@ -172,7 +172,7 @@ node test/scripts/experiments.mjs ol maplibre  # aliases as for run.mjs
 node test/scripts/experiments.mjs leaflet --no-build
 ```
 
-MapML.js's target is `grunt experiments`, whose build includes the `format`
+MapML-Leaflet's target is `grunt experiments`, whose build includes the `format`
 step, so it may rewrite its sources (`npm run build` skips that step).
 
 ## How it works
@@ -216,7 +216,7 @@ The rules for writing and converting specs are in
   `settledMapPixels` (centre-of-map screenshots, only ever compared with
   another capture from the same run).
 - A spec only Leaflet could pass was quarantined as `*-leaflet.test.js` (run
-  only against MapML.js), and a test as a `test.fixme` marked
+  only against MapML-Leaflet), and a test as a `test.fixme` marked
   `// TODO(cross-port): Leaflet-only`, until converted. None are left.
 
 ## Porting status

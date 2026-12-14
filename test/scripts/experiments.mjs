@@ -1,14 +1,14 @@
 // Publish one or all MapML.js-derived implementations to the `experiments`
 // checkout beside the MapML.js repository, by running each project's own
 // `experiments` target (which builds, then copies dist/ into
-// experiments/dist/<name>/dist, where <name> is MapML-Leaflet for MapML.js).
+// experiments/dist/<name>/dist).
 // gcds-ext-map has no such target: this script builds it and copies its dist
 // into experiments/dist/gcds-ext-map/dist/gcds-ext-map.
 //
 // Usage:
 //   node scripts/experiments.mjs [<impl>... | all] [options]
 //
-//   <impl>         MapML.js | MapML-OpenLayers | MapML-MapLibre | gcds-ext-map,
+//   <impl>         MapML-Leaflet | MapML-OpenLayers | MapML-MapLibre | gcds-ext-map,
 //                  or an alias (leaflet, openlayers/ol, maplibre/ml, gcds).
 //                  Default: all.
 //   --no-build     Don't build; copy each project's existing dist/ only.

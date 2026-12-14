@@ -48,8 +48,10 @@ export const CAPABILITIES = [
 
 export const IMPLEMENTATIONS = [
   {
-    name: 'MapML.js',
-    aliases: ['leaflet', 'mapmljs'],
+    // MapML.js, the Leaflet implementation; `MapML.js` names the whole
+    // repository now, so it is kept only as an alias.
+    name: 'MapML-Leaflet',
+    aliases: ['leaflet', 'mapml-leaflet', 'mapml.js', 'mapmljs'],
     dir: 'packages/mapml-leaflet',
     release: 'leaflet',
     // `grunt default` minus its `format` step, which rewrites the sources.

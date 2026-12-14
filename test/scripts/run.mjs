@@ -4,7 +4,7 @@
 // Usage:
 //   node scripts/run.mjs [<impl>... | all] [options] [-- <playwright args>]
 //
-//   <impl>         MapML.js | MapML-OpenLayers | MapML-MapLibre | gcds-ext-map,
+//   <impl>         MapML-Leaflet | MapML-OpenLayers | MapML-MapLibre | gcds-ext-map,
 //                  or an alias (leaflet, openlayers/ol, maplibre/ml, gcds).
 //                  Default, and `all`: the three in this repository
 //                  (packages/); gcds-ext-map, a sibling checkout, only when
