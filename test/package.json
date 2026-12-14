@@ -13,7 +13,6 @@
     "test:leaflet": "node scripts/run.mjs MapML-Leaflet",
     "test:openlayers": "node scripts/run.mjs MapML-OpenLayers",
     "test:maplibre": "node scripts/run.mjs MapML-MapLibre",
-    "test:converted": "node scripts/run.mjs --converted",
     "build": "node scripts/run.mjs --build-only",
     "experiments": "node scripts/experiments.mjs",
     "experiments:copy": "node scripts/experiments.mjs --no-build",

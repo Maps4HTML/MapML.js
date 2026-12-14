@@ -10,11 +10,10 @@
 //                  (packages/); gcds-ext-map, a sibling checkout, only when
 //                  named.
 //   --no-build     Don't build; copy the implementation's existing dist/.
-//   --no-copy      Don't build or copy; test what is already in dist/<name>/.
+//   --no-copy      Don't build or copy; test what is already in its release
+//                  folder (dist/mapml-<impl>/; test/dist/<name>/ for an
+//                  external one).
 //   --build-only   Build and copy, but don't run the tests.
-//   --converted    Run only the specs marked "converted" in the committed
-//                  porting.json (HEAD), i.e. conversions that have been
-//                  committed. Any spec files after -- are run as well.
 //   --siblings DIR Where external implementations' checkouts (gcds-ext-map)
 //                  live (default: the MapML.js repository's parent; or set
 //                  MAPML_SIBLINGS).
@@ -27,7 +26,6 @@
 // Examples:
 //   node scripts/run.mjs ol -- test/e2e/core/mapElement.test.js
 //   node scripts/run.mjs all --no-build -- --workers=2
-//   node scripts/run.mjs all --converted
 //   node scripts/run.mjs all --no-copy --one-projection=OSMTILE
 //   node scripts/run.mjs maplibre --build-only
 import { spawnSync } from 'node:child_process';
@@ -66,7 +64,6 @@ function parseArgs(argv) {
     build: true,
     copy: true,
     test: true,
-    converted: false,
     oneProjection: null,
     siblings: SIBLINGS,
     playwrightArgs: dashdash === -1 ? [] : argv.slice(dashdash + 1)
@@ -76,7 +73,6 @@ function parseArgs(argv) {
     if (a === '--no-build') opts.build = false;
     else if (a === '--no-copy') opts.build = opts.copy = false;
     else if (a === '--build-only') opts.test = false;
-    else if (a === '--converted') opts.converted = true;
     else if (a === '--one-projection' || a.startsWith('--one-projection=')) {
       opts.oneProjection = a.split('=')[1] ?? 'CBMTILE';
       if (!(opts.oneProjection in OTHER_PROJECTION)) {
@@ -123,22 +119,6 @@ function run(cmd, args, { cwd, env } = {}) {
 function git(cwd, ...args) {
   const r = spawnSync('git', args, { cwd, encoding: 'utf8' });
   return r.status === 0 ? r.stdout.trim() : null;
-}
-
-// The spec files porting.json marks "converted", read from HEAD so that only
-// committed conversions count.
-function convertedSpecs() {
-  const committed = git(ROOT, 'show', 'HEAD:./porting.json');
-  if (committed === null) {
-    throw new Error('--converted: cannot read porting.json from HEAD.');
-  }
-  const specs = Object.entries(JSON.parse(committed).specs)
-    .filter(([, s]) => s.status === 'converted')
-    .map(([file]) => `e2e/${file}`);
-  if (!specs.length) {
-    throw new Error('--converted: no spec is marked converted at HEAD.');
-  }
-  return specs;
 }
 
 // The Playwright args for --one-projection: `args` with a --grep-invert that
@@ -306,16 +286,6 @@ function summarize(impl) {
 }
 
 const opts = parseArgs(process.argv.slice(2));
-if (opts.converted) {
-  try {
-    const specs = convertedSpecs();
-    console.log(`Converted specs (HEAD):\n  ${specs.join('\n  ')}`);
-    opts.playwrightArgs.unshift(...specs);
-  } catch (e) {
-    console.error(e.message);
-    process.exit(1);
-  }
-}
 // Only a run of whole files may update porting.json: a filtered run's counts
 // would overwrite a file's full results with a subset.
 const filtered =

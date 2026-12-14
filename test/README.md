@@ -67,22 +67,6 @@ node test/scripts/run.mjs --help
 Each implementation's own tests (unit, and end to end where it has them) are
 not part of this suite: `npm run test:packages` runs them.
 
-### Running only the converted specs
-
-`--converted` runs only the specs that `porting.json` marks `converted`,
-reading it from `HEAD`, so a conversion counts once it is committed. It
-combines with the other options, and any spec files given after `--` are run
-too:
-
-```bash
-node test/scripts/run.mjs --converted                 # all three implementations
-node test/scripts/run.mjs ol --converted              # one of them
-node test/scripts/run.mjs ol --converted --no-copy    # what is already in dist/
-node test/scripts/run.mjs all --converted -- test/e2e/api/locateApi.test.js
-```
-
-It lists the specs it picked before running them.
-
 ### Running one projection
 
 Most specs run their tests twice, in CBMTILE and again in OSMTILE (see
