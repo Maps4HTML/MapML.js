@@ -237,14 +237,14 @@ ported to the others, which the same spec then checks.
 
 ## CI
 
-- Today: MapML.js's PR workflow (`ci-testing.yml`) ran its own suite, which
-  fails since the cross-port work (2026-12-12: 7 tests in 4 `MOVED` specs
+- MapML.js's PR workflow (`ci-testing.yml`) used to run its own suite, which
+  failed after the cross-port work (2026-12-12: 7 tests in 4 `MOVED` specs
   whose expectations predate contract changes, such as `mapml2geojson()`
-  converting from the feature's own coordinate system). It only runs by hand
-  (`on: [workflow_dispatch]`); PRs run no tests until the monorepo runs this
-  suite.
-- In the monorepo: one job per implementation running the cross-port suite,
-  plus each implementation's own tests.
+  converting from the feature's own coordinate system).
+- In the monorepo: `ci-testing.yml` runs on pull requests (and by hand) as
+  one job, `npm run test`, the cross-port suite against all three
+  implementations (2 workers, 2 retries). Each implementation's own tests
+  are not run in CI yet.
 - `sync.yml` pushes `dist/` to experiments, web-map-doc, mapml-extension,
   mapmlify and UCR-MapML-Matrix. It is off (runs by hand) from
   Maps4HTML/MapML.js#1070 until the monorepo PR, which turns it back on and

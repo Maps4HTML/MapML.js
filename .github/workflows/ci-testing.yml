@@ -1,9 +1,8 @@
 name: Continuous Testing
 
-# The cross-port suite (test/) against the Leaflet implementation. Off for
-# pull requests until the monorepo's CI is settled (test/monorepo-plan.md);
-# can be run by hand from the Actions tab.
-on: [workflow_dispatch]
+# The cross-port suite (test/) against every implementation in packages/
+# (Leaflet, OpenLayers, MapLibre). Can also be run by hand from the Actions tab.
+on: [pull_request, workflow_dispatch]
 
 jobs:
   build:
@@ -30,6 +29,6 @@ jobs:
     - run: npx playwright install-deps
       if: steps.playwright-cache.outputs.cache-hit == 'true'
       working-directory: test
-    - run: xvfb-run --auto-servernum -- npm run test:leaflet -- -- --workers=1 --retries=3
+    - run: xvfb-run --auto-servernum -- npm run test -- -- --workers=2 --retries=2
       env:
         CI: true
