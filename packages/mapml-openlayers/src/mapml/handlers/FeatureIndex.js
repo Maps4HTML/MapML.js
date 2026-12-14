@@ -39,6 +39,23 @@ function indexCenter(geometry) {
   ];
 }
 
+// Put `container`'s children in the order of `nodes`, without moving the one
+// that has focus: moving a node detaches it, which takes its focus away
+// (MapML.js re-sorts its index without moving the features' `<g>`s).
+function orderChildren(container, nodes) {
+  const focused = container.getRootNode().activeElement;
+  if (!nodes.includes(focused) || focused.parentNode !== container) {
+  container.replaceChildren(...nodes);
+  return;
+  }
+  for (const child of [...container.children]) {
+  if (!nodes.includes(child)) child.remove();
+  }
+  const at = nodes.indexOf(focused);
+  for (const node of nodes.slice(0, at)) container.insertBefore(node, focused);
+  container.append(...nodes.slice(at + 1));
+}
+
 export class FeatureIndex {
   constructor(viewer) {
     this._viewer = viewer;
@@ -274,10 +291,10 @@ export class FeatureIndex {
 
     this._sorted = candidates;
     // DOM order = tab order: ring first, then proxies nearest-to-centre.
-    this._container.replaceChildren(
+    orderChildren(this._container, [
       this._focusRing,
       ...candidates.map((e) => e.proxy)
-    );
+    ]);
     // Only the nearest feature is a tab stop (matches MapML.js _sortIndex).
     candidates.forEach((e, i) => {
       e.proxy.tabIndex = i === 0 ? 0 : -1;

@@ -718,12 +718,10 @@ export class FeatureFocusIndex implements FeatureIndexHost {
 
     entries.sort((a, b) => a.dist - b.dist);
 
-    // Re-parent all inbound proxies in sorted order. `replaceChildren`
-    // is cheap when the entries are already parented — the browser
-    // hoists them without dropping focus (the browser tracks the
-    // active element across DOM moves). The focus ring rides along
-    // as the first child so it renders behind the proxy buttons in
-    // paint order (no z-index gymnastics needed).
+    // Re-parent all inbound proxies in sorted order, without moving the
+    // focused one (orderChildren). The focus ring rides along as the
+    // first child so it renders behind the proxy buttons in paint order
+    // (no z-index gymnastics needed).
     //
     // Shadow-DOM caveat: `document.activeElement` returns the shadow
     // host (not the focused descendant) once the boundary is
@@ -732,7 +730,7 @@ export class FeatureFocusIndex implements FeatureIndexHost {
     const root = this.#container.getRootNode() as ShadowRoot | Document;
     const activeElement = root.activeElement;
     const newChildren = entries.map((e) => e.proxy);
-    this.#container.replaceChildren(this.#focusRing, ...newChildren);
+    orderChildren(this.#container, [this.#focusRing, ...newChildren]);
 
     // Every entry ends up as tabindex="-1" except the nearest one,
     // which becomes tabindex="0". Preserves the "one tab stop after
@@ -991,6 +989,26 @@ function distanceToPolyline(
     best = Math.min(best, Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)));
   }
   return best;
+}
+
+/**
+ * Put `container`'s children in the order of `nodes`, without moving the
+ * one that has focus: moving a node detaches it, which takes its focus away
+ * (MapML.js re-sorts its index without moving the features' `<g>`s).
+ */
+function orderChildren(container: HTMLElement, nodes: Element[]): void {
+  const root = container.getRootNode() as ShadowRoot | Document;
+  const focused = root.activeElement;
+  const at = focused ? nodes.indexOf(focused) : -1;
+  if (!focused || at < 0 || focused.parentNode !== container) {
+    container.replaceChildren(...nodes);
+    return;
+  }
+  for (const child of [...container.children]) {
+    if (!nodes.includes(child)) child.remove();
+  }
+  for (const node of nodes.slice(0, at)) container.insertBefore(node, focused);
+  container.append(...nodes.slice(at + 1));
 }
 
 /**

@@ -242,6 +242,34 @@ for (const [projection, config] of Object.entries(PROJECTIONS)) {
           await expect(tooltips(page)).toHaveCount(0);
         });
 
+        // Added: a stop keeps focus while the map moves and it stays in
+        // view (MapML.js re-sorts its index on moveend without moving the
+        // features' <g>s).
+        test('A focused feature keeps focus when the map moves', async ({
+          page
+        }) => {
+          await open(page, config.features);
+          await tabToFeatures(page, 'Tilematrix square');
+          await expectFocus(page, 'Tilematrix square');
+
+          // a twentieth of the map's height north
+          await viewer(page).evaluate(
+            (v) =>
+              new Promise((resolve) => {
+                const { topLeft, bottomRight } = v.extent;
+                const step =
+                  (topLeft.gcrs.vertical - bottomRight.gcrs.vertical) / 20;
+                v.addEventListener('map-moveend', () => resolve(), {
+                  once: true
+                });
+                v.zoomTo(+v.lat + step, +v.lon, +v.zoom);
+              })
+          );
+          // the index re-sorts once the move has ended
+          await page.waitForTimeout(250);
+          await expectFocus(page, 'Tilematrix square');
+        });
+
         // Added: an unchecked layer's features are no longer stops; moved in
         // from MapML-MapLibre tests/map-feature.spec.ts.
         test('Unchecking a layer takes its features out of the stops', async ({
