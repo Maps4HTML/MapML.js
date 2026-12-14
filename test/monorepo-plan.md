@@ -308,7 +308,9 @@ Still to do, each its own commit:
   vendored copies of media-query-parser and -solver. MapML-OpenLayers keeps
   Vite 6 (MapML-MapLibre's is 8). Done.
 - G3. The full suite run on the upgraded dependencies, recording clean
-  results in `porting.json`.
+  results in `porting.json` (`812d6d99`): MapML.js 2442 passed, 35 skipped;
+  MapML-OpenLayers 2434, 43; MapML-MapLibre 2447, 30; none failed or flaky.
+  Done.
 - H. The harness's `MapML.js` implementation renamed `MapML-Leaflet`
   (`MapML.js` kept as an alias; `porting.json` keys renamed), since
   `MapML.js` now names the repository.
