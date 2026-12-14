@@ -117,6 +117,13 @@ export class FeatureIndex {
     });
   }
 
+  // Refresh now, for a feature removed where the stop it leaves behind must
+  // go before the next key press (as Leaflet removes its SVG `<g>`), not on
+  // the next frame.
+  refresh() {
+    if (!this._destroyed) this._refresh();
+  }
+
   // Every ol/Feature that belongs to a <map-feature> in a currently-visible
   // layer, walking nested ol/layer/Groups, and every linked
   // `<area is="map-area">`'s (an `<area>` without an href isn't focusable in

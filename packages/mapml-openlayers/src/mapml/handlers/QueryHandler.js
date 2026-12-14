@@ -550,8 +550,9 @@ export class QueryHandler {
       this._queryLayer.getSource().clear();
       this._queryLayer._features = [];
       // Drop the result's focus stop, which the index only rebuilds on a
-      // move or a layer change; otherwise Tab from the map lands on it.
-      this._viewer._featureIndex?.scheduleRefresh();
+      // move or a layer change; otherwise Tab from the map lands on it. At
+      // once: a Tab pressed before the next frame would still find it.
+      this._viewer._featureIndex?.refresh();
     }
     for (const linkEl of this._activeLinks) {
       if (linkEl.shadowRoot) linkEl.shadowRoot.replaceChildren();
