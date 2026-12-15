@@ -1,8 +1,14 @@
 name: Sync Repositories
 
-# Off until the monorepo PR: pushes to main no longer copy dist/ to the
-# repositories below. Can still be run by hand from the Actions tab.
-on: [workflow_dispatch]
+# Pushes to main build every implementation and copy the release dist/ (the
+# Leaflet build at its root, each implementation in dist/mapml-<impl>/, and
+# mapml-loader.js) to the repositories below. Can also be run by hand from
+# the Actions tab.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
   build:
@@ -17,13 +23,19 @@ jobs:
         node-version: 22
         cache: npm
     - run: npm ci --ignore-scripts
-    - run: npm run build:leaflet
+    - run: npm run build
+    # Experiments' dist/ has the release folders and the loader (as
+    # `npm run experiments` lays it out), not the root copy of the Leaflet build.
+    - name: Stage experiments' dist
+      run: |
+        mkdir -p .sync/experiments
+        npm run experiments:copy -- leaflet openlayers maplibre --siblings .sync
     - name: Pushes to requirements repo
       uses: ./.github/actions/sync-repo
       env:
         API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
       with:
-        source_folder: 'dist/mapml-leaflet'
+        source_folder: 'dist'
         destination_repo: 'Maps4HTML/UCR-MapML-Matrix'
         destination_folder: 'dist'
         user_email: 'peter.rushforth@gmail.com'
@@ -35,7 +47,7 @@ jobs:
       env:
         API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
       with:
-        source_folder: 'dist/mapml-leaflet'
+        source_folder: 'dist'
         destination_repo: 'Maps4HTML/web-map-doc'
         destination_folder: 'static/dist'
         user_email: 'peter.rushforth@gmail.com'
@@ -47,9 +59,11 @@ jobs:
       env:
         API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
       with:
-        source_folder: 'dist/mapml-leaflet'
+        source_folder: '.sync/experiments/dist'
         destination_repo: 'Maps4HTML/experiments'
-        destination_folder: 'dist/mapml-leaflet'
+        destination_folder: 'dist'
+        # Published from its own repository by `npm run experiments`.
+        preserve: 'gcds-ext-map'
         user_email: 'peter.rushforth@gmail.com'
         user_name: 'prushforth'
         commit_msg: '[AUTO] Sync MapML Build'
@@ -59,7 +73,7 @@ jobs:
       env:
         API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
       with:
-        source_folder: 'dist/mapml-leaflet'
+        source_folder: 'dist'
         destination_repo: 'Maps4HTML/mapml-extension'
         destination_folder: 'src/dist'
         user_email: 'peter.rushforth@gmail.com'
@@ -71,7 +85,7 @@ jobs:
       env:
         API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
       with:
-        source_folder: 'dist/mapml-leaflet'
+        source_folder: 'dist'
         destination_repo: 'Maps4HTML/mapmlify'
         destination_folder: 'dist'
         user_email: 'peter.rushforth@gmail.com'
