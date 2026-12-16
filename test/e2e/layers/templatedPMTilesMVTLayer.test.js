@@ -333,7 +333,9 @@ for (const format of FORMATS) {
         await open(page, page_('templatedPMTilesMVTLayerCustomStyles'));
         // The 500px map; the streams, roads and restricted areas in the
         // stylesheet's colours. (MapML.js's rules also label the archsites,
-        // which the JSON stylesheet doesn't.)
+        // which the JSON stylesheet doesn't.) The JSON stylesheet's layers
+        // name a source of their own, as published styles' do; the tiles are
+        // still the tile link's.
         await expectDrawn(
           page,
           {

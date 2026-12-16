@@ -709,6 +709,7 @@ export class HTMLLinkElement extends HTMLElement {
     const options = {
       type: kind,
       glStyle,
+      styleUrl: styleLink.href,
       zoomBounds: this._templateVars ? this.getZoomBounds() : undefined,
       extentBounds: this._templateVars ? this.getBounds() : undefined,
       zIndex: this.zIndex,
@@ -723,6 +724,9 @@ export class HTMLLinkElement extends HTMLElement {
       const maxNativeZoom = options.zoomBounds?.maxNativeZoom;
       options.url = this._toOLTemplate(this.tref, this._extent.getInputs());
       options.projection = getProjection(mProj);
+      // The style is evaluated at the zoom of the tiles it draws, as MapML.js
+      // does (protomaps levelDiff 0), not at ol-mapbox-style's 512px zooms.
+      options.resolutions = grid.getResolutions();
       options.tileGrid = Number.isInteger(maxNativeZoom)
         ? new TileGrid({
             extent: grid.getExtent(),

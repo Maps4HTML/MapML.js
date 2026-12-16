@@ -1756,7 +1756,8 @@ D3), and a spec using one runs once per format:
   `pmtilesRulesReady`, a promise of it.
 - `maplibre-style-json`: `type="application/vnd.maplibre-style+json"`, a
   MapLibre style document of which `layers` is used (each layer's
-  `source-layer` names a layer of the tiles; its `source` is supplied).
+  `source-layer` names a layer of the tiles; its `source` is supplied,
+  replacing any the layer names, as published styles' layers do).
 
 The stylesheet used is the first enabled one of that type, in document
 order, in the tile link's `<map-extent>`, else in its `<map-layer>`: the
@@ -1777,7 +1778,7 @@ draws nothing.
 | Implementation   | Format                | Conforms?                                                                                                                                                                                                                                                                      |
 | ---------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | MapML-Leaflet    | `pmtiles-stylesheet`  | yes (the reference)                                                                                                                                                                                                                                                            |
-| MapML-OpenLayers | `maplibre-style-json` | yes, since its `cross-port: layers/templatedPMTilesMVTLayer` commit (a link without a stylesheet was in view, so its layer wasn't `disabled`; what it drew was clipped to its `extent`, so a pmtiles archive with a `<map-meta name="extent">` drew nothing at zoom 0)         |
+| MapML-OpenLayers | `maplibre-style-json` | yes, since its `cross-port: layers/templatedPMTilesMVTLayer` commit (a link without a stylesheet was in view, so its layer wasn't `disabled`; what it drew was clipped to its `extent`, so a pmtiles archive with a `<map-meta name="extent">` drew nothing at zoom 0), and its `vector tile styles` commit (a style whose layers named their own `source` drew nothing) |
 | MapML-MapLibre   | `maplibre-style-json` | yes, since its `cross-port: layers/templatedPMTilesMVTLayer` commit (a link without a stylesheet was in view, so its layer wasn't `disabled`; it fetched only the tiles within its `extent`, so the map was blank along the edges of the archive's `<map-meta name="extent">`) |
 
 ## Vector tile zooms
@@ -1800,6 +1801,11 @@ tiles a zoom lower:
 
 A `type="application/pmtiles"` archive is read as it says (its tiles are
 512px): its `tref` names no tiles.
+
+Its stylesheet is evaluated at the zoom of the tiles it draws: a style
+layer's `minzoom` and `maxzoom`, and its zoom functions, are tile zooms.
+Published styles enable each layer at the tile levels its `source-layer` is
+in, so a stylesheet evaluated a zoom off its tiles leaves layers undrawn.
 
 | Implementation   | Conforms?                                                                                                                                                                                                                                                                                        |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

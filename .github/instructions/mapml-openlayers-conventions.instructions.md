@@ -746,8 +746,10 @@ still live in per-machine repo memory; this section is the committed state.
   `type:'vector'|'geojson'`, and each style layer to carry a `source` id — the
   MapML style link has neither (source injected at runtime). FIX in
   TemplatedPMTilesLayer `_applyGlStyle`: synthesize `sources:{'mapml-vector':{type:
-  'vector'}}` + stamp each layer's `source`, then `stylefunction(layer, glStyleForOL,
-  'mapml-vector')`. (2) per-feature source-layer is read as
+  'vector'}}` + stamp EVERY layer's `source` (overwriting one the layer names:
+  published styles' layers all name one, e.g. CBMT's `"source":"esri"`, and
+  keeping it made stylefunction match no layer, so nothing drew), then
+  `stylefunction(layer, glStyleForOL, 'mapml-vector')`. (2) per-feature source-layer is read as
   `feature.getProperties()[source.format_.layerName_ ?? 'mvt:layer']`; OL's
   `ol/format/MVT` defaults `layerName_='layer'` and ol-pmtiles uses a bare
   `new MVT()`, so features carry their source-layer under `'layer'` and match
@@ -787,8 +789,8 @@ still live in per-machine repo memory; this section is the committed state.
   same style-JSON pipeline with `ol/source/VectorTile`+`ol/format/MVT` instead of
   PMTilesVectorSource, plus tref `{name}`→`{z}/{x}/{y}` rewriting via
   `_toOLTemplate`. Also deferred: runtime disabled-swap between two sibling
-  stylesheets, `media` on the style link, sprite/glyph (web-font) handling,
-  opacity cascade onto vector style layers.
+  stylesheets, `media` on the style link, glyph (web-font) handling,
+  opacity cascade onto vector style layers. (Sprites: done, below.)
 
 ### Phase 11 — MVT XYZ vector tiles (DONE; follow-up to pmtiles)
 - `<map-link rel="tile" type="application/vnd.mapbox-vector-tile">` now renders
@@ -812,6 +814,24 @@ still live in per-machine repo memory; this section is the committed state.
 - url: `_toOLTemplate(tref, extent.getInputs())` rewrites author var names to OL
   `{z}/{x}/{y}` (order preserved, so `{z}/{y}/{x}.mvt` stays valid — OL fills
   placeholders by name). pmtiles url stays `new URL(tref, getBase())` (archive).
+- STYLE ZOOM == TILE ZOOM: for MVT, `stylefunction` gets the MapML grid's
+  `resolutions` (map-link `options.resolutions = grid.getResolutions()`), so
+  style minzoom/maxzoom/zoom functions are evaluated at the tile zoom drawn,
+  as MapML.js's protomaps rules are (levelDiff 0). With ol-mapbox-style's
+  default 512px resolutions they were a zoom lower than the tiles, and a
+  published style (CBMT: source-layers per tile level, e.g. `Road/Med/(4-7)`)
+  lost every layer whose level didn't match. pmtiles keeps the default (its
+  grid is 512px, so the two already agree). mapml-test CONTRACT.md "Vector
+  tile zooms".
+- SPRITES: `_loadSprites` fetches the style's `sprite` (string or `[{id,url}]`,
+  resolved against the style link's `href`, `@2x` at devicePixelRatio >= 1.5,
+  as ol-mapbox-style applyStyle does) and re-runs `stylefunction` with
+  `spriteData`/`spriteImageUrl`; the layer draws without icons meanwhile.
+  `withoutNonSdfIconColor` drops `icon-color` from layers whose icons aren't
+  SDF: ol-mapbox-style tints every icon with it (and HIDES one whose colour is
+  transparent, as CBMT's `rgba(255,255,255,0)`), MapLibre only SDF icons.
+  Glyphs are not loaded: labels use the font names as CSS fonts.
+  Experiment: experiments/styling/vector-tile-styles/.
 - `_findVectorStyleLink` FIX (needed for remote themed layers): the remote
   (`map-layer src`) branch used `getRootNode().querySelector(':host > '+s)`, but
   `:host` does NOT match in ShadowRoot.querySelector — replaced with
