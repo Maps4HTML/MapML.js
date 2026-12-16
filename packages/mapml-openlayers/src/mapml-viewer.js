@@ -676,6 +676,8 @@ export const MapmlViewerMixin = (Base) =>
         this.renderRoot?.replaceChildren();
         this._container = null;
         this._sizeStyle = null;
+        // removed while fullscreen, which the browser then exits
+        this._staticForFullscreen();
       }
     }
 
@@ -975,8 +977,12 @@ export const MapmlViewerMixin = (Base) =>
       // this path so authors cannot suppress the data-licensing UI.
       this._createControls();
       this._toggleControls();
-      // Keep the map sized to its container when entering/leaving fullscreen.
-      this._onFullscreenChange = () => this._map?.updateSize();
+      // Keep the map sized to its container when entering/leaving fullscreen,
+      // and not static while it is fullscreen (_staticForFullscreen).
+      this._onFullscreenChange = () => {
+        this._map?.updateSize();
+        this._staticForFullscreen();
+      };
       document.addEventListener('fullscreenchange', this._onFullscreenChange);
     }
 
@@ -1081,6 +1087,20 @@ export const MapmlViewerMixin = (Base) =>
         interaction.setActive(active);
       });
       this._updateZoomButtons();
+    }
+
+    // Fullscreen is for using the map, so a static map isn't static while it
+    // is fullscreen. Leaving fullscreen brings back the state from before.
+    // Ported from MapML.js mapml-viewer.js _staticForFullscreen.
+    _staticForFullscreen() {
+      if (this._map && this.isFullScreen()) {
+        if (this._staticBeforeFullscreen === undefined)
+          this._staticBeforeFullscreen = this.static;
+        this.static = false;
+      } else if (this._staticBeforeFullscreen !== undefined) {
+        this.static = this._staticBeforeFullscreen;
+        delete this._staticBeforeFullscreen;
+      }
     }
 
     // Disable the (optional) zoom control's buttons that can't act: both while

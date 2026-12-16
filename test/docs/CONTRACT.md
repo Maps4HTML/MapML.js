@@ -141,11 +141,22 @@ matches `:fullscreen` (`document.fullscreenElement` is then the outermost
 shadow host), and the button's title (the locale's `btnFullScreen`, or
 `btnExitFullScreen` while fullscreen) and the item's label follow its state.
 
-| Implementation   | Conforms?           |
-| ---------------- | ------------------- |
-| MapML-Leaflet    | yes (the reference) |
-| MapML-OpenLayers | yes                 |
-| MapML-MapLibre   | yes                 |
+A `static` viewer isn't static while it is fullscreen, which is for using
+the map. Entering fullscreen, however it is entered, removes the viewer's
+`static` attribute, so the map can be moved and the `static` property, the
+zoom buttons and the `static-control` say so. Leaving fullscreen (by the
+button, the menu, `document.exitFullscreen()` or Escape, or by removing the
+viewer from the document) puts back the state from before: `static` again if
+it was, not if it wasn't, whatever was set while fullscreen. The viewer has
+made the change by the time the button's title shows the new state
+(`document.fullscreenElement` changes a frame earlier, before the
+`fullscreenchange` event).
+
+| Implementation   | Conforms?                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| MapML-Leaflet    | yes (the reference); not static while fullscreen since `cross-port: mapml-viewer/staticAttribute — fullscreen` |
+| MapML-OpenLayers | yes; not static while fullscreen since the same commit                                                     |
+| MapML-MapLibre   | yes; not static while fullscreen since the same commit                                                     |
 
 ### Zoom limits
 

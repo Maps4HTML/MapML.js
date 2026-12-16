@@ -16,6 +16,10 @@
 // (MapML-MapLibre's zoom buttons came back to life on any move), and at the
 // minimum zoom, removing static leaves zoom out disabled (MapML-MapLibre
 // enabled both buttons).
+//
+// Added: a static map isn't static while fullscreen, which is for using the
+// map. Entering fullscreen removes `static`, and exiting puts back the state
+// the map had before, whatever was set while it was fullscreen.
 import { test, expect } from '@playwright/test';
 import { VIEWERS } from '../../../helpers/viewer.js';
 import { requires, viewerNeeds } from '../../../helpers/capabilities.js';
@@ -196,6 +200,22 @@ export default function staticAttribute(viewerKind, fixtures) {
     }
   }
 
+  const fullscreenButton = (page) =>
+    viewer(page).getByTestId('fullscreen-control').getByRole('button');
+  // Whether the viewer is the fullscreen element, once the Fullscreen API,
+  // which is asynchronous, has settled, and the viewer has handled its
+  // fullscreenchange (document.fullscreenElement changes a frame before it),
+  // as the button's title shows.
+  const expectFullscreen = async (page, on) => {
+    await expect
+      .poll(() => viewer(page).evaluate((v) => document.fullscreenElement === v))
+      .toBe(on);
+    await expect(fullscreenButton(page)).toHaveAttribute(
+      'title',
+      on ? 'Exit fullscreen' : 'View fullscreen'
+    );
+  };
+
   for (const [projection, start] of Object.entries(PROJECTIONS)) {
     test.describe(`static attribute, ${viewerKind}, ${projection}`, { tag: `@${viewerKind}` }, () => {
       requires(test, ...viewerNeeds(viewerKind));
@@ -285,6 +305,97 @@ export default function staticAttribute(viewerKind, fixtures) {
         await expectZoomButtons(page, true);
         await focusMap(page);
         await expectStill(page);
+      });
+
+      test('A static map is not static while fullscreen, and is static again after', async ({
+        page
+      }) => {
+        await viewer(page).evaluate((v) => (v.static = true));
+        await fullscreenButton(page).click();
+        await expectFullscreen(page, true);
+        await expect(viewer(page)).not.toHaveAttribute('static');
+        expect(await viewer(page).evaluate((v) => v.static)).toBe(false);
+        await expectZoomButtons(page, false);
+        await moves(
+          page,
+          () => INTERACTIONS['a drag'](page),
+          'a drag left the fullscreen map still'
+        );
+        await fullscreenButton(page).click();
+        await expectFullscreen(page, false);
+        await expect(viewer(page)).toHaveAttribute('static');
+        await expectZoomButtons(page, true);
+        // the map has focus again after fullscreen (CONTRACT.md)
+        await expectStill(page);
+      });
+
+      test('Leaving fullscreen by script makes a static map static again', async ({
+        page
+      }) => {
+        await viewer(page).evaluate((v) => (v.static = true));
+        await fullscreenButton(page).click();
+        await expectFullscreen(page, true);
+        await expect(viewer(page)).not.toHaveAttribute('static');
+        // as the browser does when the user presses Escape
+        await page.evaluate(() => document.exitFullscreen());
+        await expectFullscreen(page, false);
+        await expect(viewer(page)).toHaveAttribute('static');
+        await expectZoomButtons(page, true);
+      });
+
+      test('Leaving fullscreen restores the state from before it', async ({
+        page
+      }) => {
+        // not static before: made static while fullscreen, not static after
+        await fullscreenButton(page).click();
+        await expectFullscreen(page, true);
+        await viewer(page).evaluate((v) => (v.static = true));
+        await expect(viewer(page)).toHaveAttribute('static');
+        await expectZoomButtons(page, true);
+        await fullscreenButton(page).click();
+        await expectFullscreen(page, false);
+        await expect(viewer(page)).not.toHaveAttribute('static');
+        await expectZoomButtons(page, false);
+        // static before: made static and not again while fullscreen, static
+        // after
+        await viewer(page).evaluate((v) => (v.static = true));
+        await fullscreenButton(page).click();
+        await expectFullscreen(page, true);
+        await viewer(page).evaluate((v) => {
+          v.static = true;
+          v.static = false;
+        });
+        await fullscreenButton(page).click();
+        await expectFullscreen(page, false);
+        await expect(viewer(page)).toHaveAttribute('static');
+        await expectZoomButtons(page, true);
+      });
+
+      test('A static map removed while fullscreen is static again', async ({
+        page
+      }) => {
+        await viewer(page).evaluate((v) => (v.static = true));
+        await fullscreenButton(page).click();
+        await expectFullscreen(page, true);
+        await expect(viewer(page)).not.toHaveAttribute('static');
+        // removing the fullscreen element takes the document out of fullscreen
+        await viewer(page).evaluate((v) => {
+          const parent = v.parentNode;
+          v.remove();
+          window.removedViewer = { v, parent };
+        });
+        await expect
+          .poll(() => page.evaluate(() => document.fullscreenElement))
+          .toBe(null);
+        expect(
+          await page.evaluate(() => window.removedViewer.v.hasAttribute('static'))
+        ).toBe(true);
+        await page.evaluate(() => {
+          const { v, parent } = window.removedViewer;
+          parent.appendChild(v);
+        });
+        await expect(viewer(page)).toHaveAttribute('static');
+        await expectZoomButtons(page, true);
       });
     });
   }

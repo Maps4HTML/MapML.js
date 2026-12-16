@@ -446,6 +446,10 @@ class extends Base {
   #boundDragoverHandler: ((event: DragEvent) => void) | null = null;
   /** Ctrl+V on the host: see {@link #installPasteKeyHandler}. */
   #boundPasteKeydownHandler: ((event: KeyboardEvent) => void) | null = null;
+  /** `fullscreenchange` on the document: see {@link #staticForFullscreen}. */
+  #boundFullscreenChange: (() => void) | null = null;
+  /** Whether the map was static when it entered fullscreen; unset outside it. */
+  #staticBeforeFullscreen: boolean | undefined;
 
   /**
    * Live-region `<output>` used by the `announceMovement` feature to
@@ -746,6 +750,10 @@ ${debugOverlayCss}`;
     // handlers are wired unconditionally, not gated on `controls`.
     this.#installDragDropHandlers();
     this.#installPasteKeyHandler();
+    // Whether or not there is a fullscreen control: the map menu and
+    // scripts make the viewer fullscreen too.
+    this.#boundFullscreenChange = () => this.#staticForFullscreen();
+    document.addEventListener('fullscreenchange', this.#boundFullscreenChange);
 
     // Screen-reader movement announcements (`M.options.announceMovement`).
     // Off by default — authors opt in via `<map-options>` in `<head>`,
@@ -794,6 +802,10 @@ ${debugOverlayCss}`;
     this.#uninstallCrosshair();
     this.#uninstallDragDropHandlers();
     this.#uninstallPasteKeyHandler();
+    if (this.#boundFullscreenChange !== null) {
+      document.removeEventListener('fullscreenchange', this.#boundFullscreenChange);
+      this.#boundFullscreenChange = null;
+    }
     this.#uninstallAnnounceMovement();
     this.#featureIndexOverlay?.destroy();
     this.#featureIndexOverlay = null;
@@ -814,6 +826,8 @@ ${debugOverlayCss}`;
     this.#view = 'map';
     this.#zoomRangeFromLayers = false;
     this.#connected = false;
+    // Removed while fullscreen, which the browser then exits.
+    this.#staticForFullscreen();
   }
 
   attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
@@ -3434,6 +3448,24 @@ ${debugOverlayCss}`;
     // Let the StaticControl button (and any author listeners) sync their
     // pressed state to the new attribute value.
     this.dispatchEvent(new CustomEvent('mapml:staticchanged'));
+  }
+
+  /**
+   * Fullscreen is for using the map, so a static map isn't static while
+   * it is fullscreen. Leaving fullscreen brings back the state from
+   * before. Ports MapML.js's `_staticForFullscreen` in
+   * `src/mapml-viewer.js`. Fullscreen is read with `:fullscreen`, not
+   * `document.fullscreenElement`, which is the outermost shadow host when
+   * the viewer is in another element's shadow root.
+   */
+  #staticForFullscreen(): void {
+    if (this.#connected && this.matches(':fullscreen')) {
+      this.#staticBeforeFullscreen ??= this.static;
+      this.static = false;
+    } else if (this.#staticBeforeFullscreen !== undefined) {
+      this.static = this.#staticBeforeFullscreen;
+      this.#staticBeforeFullscreen = undefined;
+    }
   }
 };
 

@@ -415,6 +415,8 @@ export class HTMLWebMapElement extends HTMLMapElement {
     delete this._map;
     delete this._featureIndexOverlay;
     this._deleteControls();
+    // removed while fullscreen, which the browser then exits
+    this._staticForFullscreen();
   }
   adoptedCallback() {
     //    console.log('Custom map element moved to new page.');
@@ -811,6 +813,18 @@ export class HTMLWebMapElement extends HTMLMapElement {
       }
     }
   }
+  // Fullscreen is for using the map, so a static map isn't static while it
+  // is fullscreen. Leaving fullscreen brings back the state from before.
+  _staticForFullscreen() {
+    if (this._map?.isFullscreen()) {
+      if (this._staticBeforeFullscreen === undefined)
+        this._staticBeforeFullscreen = this.static;
+      this.static = false;
+    } else if (this._staticBeforeFullscreen !== undefined) {
+      this.static = this._staticBeforeFullscreen;
+      delete this._staticBeforeFullscreen;
+    }
+  }
 
   _dropHandler(event) {
     event.preventDefault();
@@ -1126,6 +1140,11 @@ export class HTMLWebMapElement extends HTMLMapElement {
     this.whenLayersReady().then(() => {
       this._map.on('layeradd layerremove', setMapMinAndMaxZoom, this);
     });
+    // Leaflet's fullscreenchange, not the DOM's: it fires for pseudo-fullscreen
+    // too, and after Leaflet has updated isFullscreen() (the DOM event reaches
+    // this element before Leaflet's listener on document), right after the
+    // fullscreen button's title changes.
+    this._map.on('fullscreenchange', this._staticForFullscreen, this);
     this.addEventListener('fullscreenchange', function (event) {
       if (document.fullscreenElement === null) {
         // full-screen mode has been exited
