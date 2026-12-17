@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>templatedPMTilesCustomTCRS.html</title>
+    <script type="module" src="../mapml.js"></script>
+  </head>
+  <body>
+    <script type="module">
+      // NRCan's CBMT vector tile service in EPSG:3978 (CBMT_CBCT_3978_V_OSM),
+      // on its own grid: 512px tiles, described as 256px tiles at twice its
+      // resolutions, which cover the same ground.
+      const map = document.querySelector('mapml-viewer');
+      map.projection = map.defineCustomProjection(`{
+        "projection": "CBMT3978",
+        "proj4string": "+proj=lcc +lat_0=49 +lon_0=-95 +lat_1=49 +lat_2=77 +x_0=0 +y_0=0 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs",
+        "origin": [-34655613.47869982, 38474944.64475933],
+        "resolutions": [270746.98030234233, 135373.49015117117, 67686.74507558558, 33843.37253779279, 16921.686268896396, 8460.843134448198, 4230.421567224099, 2115.2107836120495, 1057.6053918060247, 528.8026959030124, 264.4013479515062, 132.2006739757531, 66.10033698787655, 33.05016849393827, 16.525084246969136, 8.262542123484568, 4.131271061742284, 2.065635530871142, 1.032817765435571, 0.5164088827177855, 0.25820444135889276, 0.12910222067944638, 0.06455111033972319, 0.032275555169861594],
+        "bounds": [[-34655613.4786, -30001471.16378328], [34655613.47869982, 37640131.723900005]],
+        "tilesize": 256
+      }`);
+    </script>
+    <mapml-viewer data-testid="viewer" projection="CBMT3978" zoom="2" lat="60" lon="-95" width="400" height="400">
+      <map-layer label="CBMT in EPSG:3978" data-testid="cbmt3978" checked>
+        <map-link rel="stylesheet" type="application/pmtiles+stylesheet" href="./cbmt3978StyleRules.js"></map-link>
+        <map-link rel="license" href="https://open.canada.ca/en/open-government-licence-canada" title="Open Government Licence – Canada"></map-link>
+        <map-extent units="CBMT3978" checked="checked" hidden="hidden">
+          <map-input name="z" type="zoom" min="1" max="2"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <!-- The service's zoom 1 and 2 tiles, under data/tiles/cbmt3978
+               (MapML-MapLibre asks for those a zoom lower). -->
+          <map-link rel="tile" type="application/vnd.mapbox-vector-tile" tref="../tiles/cbmt3978/{z}/{y}/{x}.pbf"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

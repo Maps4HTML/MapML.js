@@ -683,11 +683,14 @@ export class HTMLLinkElement extends HTMLElement {
     if (!this.isConnected) {
       return;
     }
-    // Vector tiles are only supported in OSMTILE (Web Mercator), mirroring
-    // MapML.js TemplatedPMTilesLayer.isVisible.
-    if (viewer.projection !== 'OSMTILE') {
+    // A pmtiles archive is in Web Mercator (PMTiles' only projection), so it
+    // is drawn in OSMTILE only, as MapML.js's TemplatedPMTilesLayer.isVisible
+    // draws every vector tile link. {z}/{x}/{y} tiles are the extent's tile
+    // matrix's, in any TCRS (mapml-test CONTRACT.md "Vector tile
+    // projections").
+    if (kind === 'pmtiles' && viewer.projection !== 'OSMTILE') {
       console.warn(
-        '<map-link rel="tile"> vector tiles are only supported in the OSMTILE projection.'
+        '<map-link rel="tile" type="application/pmtiles"> archives are only supported in the OSMTILE projection.'
       );
       return;
     }

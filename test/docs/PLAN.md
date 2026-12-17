@@ -97,9 +97,10 @@ This is declared, not hidden:
   `layer-`, MapML.js's legacy name for `<map-layer>`, which the ports don't
   define, `web-map` and `map-area`, the `<map is="web-map">` viewer and the
   `<area is="map-area">` of its image map, which gcds-ext-map doesn't have,
-  `view`, MapML-MapLibre's globe and perspective camera modes, and
+  `view`, MapML-MapLibre's globe and perspective camera modes,
   `pmtiles-stylesheet` or `maplibre-style-json`, the format it reads vector
-  tile stylesheets in).
+  tile stylesheets in, and `vector-tile-projections`, `{z}/{x}/{y}` vector
+  tiles in a projection other than OSMTILE).
 - A spec that runs on both viewer elements requires `web-map` for its
   `<map is="web-map">` tests (`viewerNeeds(is)` in
   [test/helpers/capabilities.js](../test/helpers/capabilities.js)). A spec

@@ -36,6 +36,8 @@ const ALL_PROJECTIONS = [
 // camera modes (docs/CONTRACT.md, "View modes"). `pmtiles-stylesheet` and
 // `maplibre-style-json`: the format an implementation reads vector tile
 // stylesheets in (docs/CONTRACT.md, "Vector tile stylesheets").
+// `vector-tile-projections`: {z}/{x}/{y} vector tiles drawn in a projection
+// other than OSMTILE (docs/CONTRACT.md, "Vector tile projections").
 export const CAPABILITIES = [
   ...ALL_PROJECTIONS,
   'layer-',
@@ -43,7 +45,8 @@ export const CAPABILITIES = [
   'map-area',
   'view',
   'pmtiles-stylesheet',
-  'maplibre-style-json'
+  'maplibre-style-json',
+  'vector-tile-projections'
 ];
 
 export const IMPLEMENTATIONS = [
@@ -85,7 +88,8 @@ export const IMPLEMENTATIONS = [
       ...ALL_PROJECTIONS,
       'web-map',
       'map-area',
-      'maplibre-style-json'
+      'maplibre-style-json',
+      'vector-tile-projections'
     ],
     // Port-specific tests, to be superseded by test/e2e (docs/PLAN.md).
     // test/unit holds vitest unit tests of OL internals: port-specific by nature.
@@ -113,7 +117,8 @@ export const IMPLEMENTATIONS = [
       'web-map',
       'map-area',
       'view',
-      'maplibre-style-json'
+      'maplibre-style-json',
+      'vector-tile-projections'
     ],
     portTests: { dir: 'tests', match: /\.spec\.ts$/ }
   },

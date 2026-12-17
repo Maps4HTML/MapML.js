@@ -761,8 +761,17 @@ still live in per-machine repo memory; this section is the committed state.
   projection == the built-in 3857, and PMTilesVectorSource defaults to 3857, so it
   all aligns. Style minzoom/maxzoom evaluate against VIEW zoom (via
   `stylefunction`'s default resolutions), matching MapLibre semantics.
-- Projection gate: pmtiles only in OSMTILE (mirrors MapML.js
-  TemplatedPMTilesLayer.isVisible) — `_applyVectorTile` warns+skips otherwise.
+- Projection gate: pmtiles ARCHIVES only in OSMTILE (PMTiles is Web Mercator;
+  mirrors MapML.js TemplatedPMTilesLayer.isVisible) — `_applyVectorTile`
+  warns+skips otherwise. `{z}/{x}/{y}` MVT links draw in ANY TCRS (built-in
+  or custom), on the extent's tile grid: the `vector-tile-projections`
+  capability, which MapML.js lacks and MapML-MapLibre has (a zoom lower, as
+  ever; mapml-test CONTRACT.md
+  "Vector tile projections"; experiments/styling/vector-tile-styles/lambert/,
+  NRCan's EPSG:3978 CBMT tiles in a custom TCRS). A custom TCRS's `tilesize`
+  is ignored by `getTileGrid` (always 256, as MapML.js's TemplatedTileLayer
+  ignores it): describe a 512px-tile service as 256px tiles at twice its
+  resolutions.
 - `declutter:true` on the VectorTile layer (label/symbol dedup). `getDeclutter()`
   returns a truthy GROUP-ID STRING, not `true` (test asserts truthy).
 - The pmtiles archive (PROTOMAPS-SCHEMA basemap: earth/water/landuse/roads/

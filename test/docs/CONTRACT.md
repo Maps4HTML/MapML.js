@@ -1745,7 +1745,9 @@ all equal it (MapML.js `map-tile.js` `_calculateExtent`).
 ## Vector tile stylesheets
 
 A `<map-link rel="tile">` of `type="application/pmtiles"` or
-`type="application/vnd.mapbox-vector-tile"` is drawn (in OSMTILE only) with
+`type="application/vnd.mapbox-vector-tile"` is drawn (in OSMTILE, and for
+the latter in other projections where the implementation can: "Vector tile
+projections") with
 a `<map-link rel="stylesheet">` whose `type` is the implementation's vector
 tile stylesheet format. That format is a capability ([PLAN.md](PLAN.md),
 D3), and a spec using one runs once per format:
@@ -1785,9 +1787,8 @@ draws nothing.
 
 A `<map-link rel="tile" type="application/vnd.mapbox-vector-tile">`'s
 `tref` names tiles of the map's tile matrix, as any tile link's does (the
-MapML specification's `tilematrix`; in OSMTILE, the only projection vector
-tiles are drawn in, 256px tiles), not the vector tile convention's 512px
-tiles a zoom lower:
+MapML specification's `tilematrix`; in OSMTILE, 256px tiles), not the
+vector tile convention's 512px tiles a zoom lower:
 
 - At each map zoom, rounded, it asks for the tiles of that zoom: its zoom
   input is filled with it, and its `column` and `row` location inputs with
@@ -1812,6 +1813,27 @@ in, so a stylesheet evaluated a zoom off its tiles leaves layers undrawn.
 | MapML-Leaflet    | yes, since its `cross-port: contract — Vector tile zooms` commit (it asked for protomaps-leaflet's default 512px tiles a zoom lower; a `{z}/{x}/{y}` `tref` now gets `levelDiff` 0)                                                                                                              |
 | MapML-OpenLayers | yes, since its `cross-port: contract — Vector tile zooms` commit (past its zoom input's `max` it asked for tiles of the map's zoom, which a server with tiles to `max` doesn't have, and drew nothing)                                                                                           |
 | MapML-MapLibre   | no: MapLibre draws only 512px vector tiles (a vector source's `tileSize` must be 512, and symbol layout assumes it), so it asks for the tiles a zoom lower ([prushforth/MapML-MapLibre#3](https://github.com/prushforth/MapML-MapLibre/issues/3)). The test is a `test.fixme` on MapML-MapLibre. |
+
+## Vector tile projections
+
+A `type="application/vnd.mapbox-vector-tile"` link's tiles are its
+`<map-extent>`'s tile matrix's ("Vector tile zooms"), so they can be in any
+TCRS, built in or defined with `defineCustomProjection`. An implementation
+with the `vector-tile-projections` capability draws them in whatever
+projection the map is in, and evaluates their stylesheet at that tile
+matrix's zooms. One without it draws vector tiles in OSMTILE only: in another
+projection the link draws and fetches nothing and isn't in view (MapML.js
+`TemplatedPMTilesLayer.isVisible`), so its `<map-extent>`, and a
+`<map-layer>` with nothing else in view, are `disabled` ("Link elements").
+
+A `type="application/pmtiles"` archive is in Web Mercator (the PMTiles
+format's only projection), so it is drawn in OSMTILE only, everywhere.
+
+| Implementation   | `vector-tile-projections`? |
+| ---------------- | -------------------------- |
+| MapML-Leaflet    | no: protomaps-leaflet's layer is never in view outside OSMTILE (`TemplatedPMTilesLayer.isVisible`) |
+| MapML-OpenLayers | yes, since its `cross-port: layers/templatedPMTilesMVTLayer — vector tile projections` commit (it drew vector tiles in OSMTILE only, as MapML.js does) |
+| MapML-MapLibre   | yes, as it draws a custom TCRS (on MapLibre's own quad grid, from the TCRS's origin): checked in one whose levels halve. It asks for its tiles a zoom lower, as in OSMTILE ("Vector tile zooms") |
 
 ## Licenses and legends: `<map-link rel="license">`, `rel="legend"`
 

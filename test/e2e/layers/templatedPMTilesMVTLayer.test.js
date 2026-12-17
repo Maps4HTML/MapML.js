@@ -10,9 +10,10 @@
 // templatedPMTilesMVTLayerCustomStyles.html,
 // templatedPMTilesMVTLayerMaxZoom.html and
 // templatedPMTilesMVTLayerMissingStyles.html with pmtilesRulesModule.js and
-// customPmtilesStyleRules.js, and their -json twins with
-// templatedPMTilesDark.json, templatedPMTilesLight.json and
-// customPmtilesStyleRules.json.
+// customPmtilesStyleRules.js, and templatedPMTilesCustomTCRS.html with
+// cbmt3978StyleRules.js; and their -json twins with
+// templatedPMTilesDark.json, templatedPMTilesLight.json,
+// customPmtilesStyleRules.json and cbmt3978Styles.json.
 //
 // Upstream compared Leaflet screenshots with baselines, and read MapML.js's
 // console messages. Here the stylesheets draw in colours nothing else on the
@@ -22,6 +23,7 @@
 // (D4) and polls instead of sleeping.
 import { test, expect } from '@playwright/test';
 import { requires, impl } from '../../helpers/capabilities.js';
+import { supports } from '../../implementations.js';
 import {
   countPixelsOfColour,
   mapPixels,
@@ -59,6 +61,7 @@ const SIZE = 300;
 // MapML-MapLibre's colours can be a level off.
 const TOLERANCE = 2;
 const MVT = /\.mvt(\?|$)/;
+const PBF = /\/cbmt3978\/.*\.pbf$/;
 
 // Waits until the map is drawn with at least `min` pixels of each of
 // `drawn`'s colours, then, once it has settled, that nothing is drawn in
@@ -433,6 +436,48 @@ for (const format of FORMATS) {
         expect(extent.topLeft.gcrs.horizontal).toBeCloseTo(-103.88, 1);
         expect(extent.topLeft.gcrs.vertical).toBeCloseTo(44.5, 1);
       });
+
+      // NRCan's CBMT vector tiles in EPSG:3978, in a custom TCRS that is the
+      // service's own grid (docs/CONTRACT.md, "Vector tile projections").
+      test(
+        'A vector tile link draws in a custom TCRS, on its tile matrix',
+        { tag: ['@custom-projection', '@vector-tile-projections'] },
+        async ({ page }) => {
+          requires(test, 'custom-projection', 'vector-tile-projections');
+          const requests = trackRequests(page, PBF);
+          await open(page, page_('templatedPMTilesCustomTCRS'));
+          await expect(page.getByTestId('cbmt3978')).not.toHaveAttribute(
+            'disabled'
+          );
+          // The countries (at this zoom, Canada's provinces and territories),
+          // in the stylesheet's colour, from tiles of the service's grid,
+          // which data/tiles/cbmt3978 has. (Which zoom's is "Vector tile
+          // zooms"' business: MapML-MapLibre's are a zoom lower.)
+          await expectDrawn(page, { 'the countries': [LIGHT_EARTH, 1000] });
+          for (const url of requests.urls) {
+            expect(url).toMatch(/\/cbmt3978\/[12]\/[0-3]\/[0-3]\.pbf$/);
+          }
+        }
+      );
+
+      test(
+        'Without vector-tile-projections, a vector tile link in a custom TCRS is never drawn',
+        { tag: '@custom-projection' },
+        async ({ page }) => {
+          requires(test, 'custom-projection');
+          test.skip(
+            supports(impl, 'vector-tile-projections'),
+            `${impl.name} draws vector tiles in any projection`
+          );
+          const requests = trackRequests(page, PBF);
+          await open(page, page_('templatedPMTilesCustomTCRS'));
+          await expect(page.getByTestId('cbmt3978')).toHaveAttribute(
+            'disabled'
+          );
+          await expectDrawn(page, {}, { 'the countries': LIGHT_EARTH });
+          expect(requests.count(PBF), 'no tiles are fetched').toBe(0);
+        }
+      );
     }
   );
 }
