@@ -1,0 +1,4 @@
+# Vector tiles are binary: no line-ending conversion, no text diffs.
+*.pbf binary
+*.mvt binary
+*.pmtiles binary
