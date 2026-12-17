@@ -594,8 +594,7 @@ still live in per-machine repo memory; this section is the committed state.
   layerControlUtils.js (drag hit-test), AnnounceMovement.js (`<output>` insert),
   FeatureIndex.js (activeElement). `layer.shadowRoot` (remote-content graft on
   `<map-layer>`/`<map-link>`) is a DIFFERENT shadow root — leave those alone.
-- web-map overrides: `get layers` (getElementsByTagName, not `:scope >` — the
-  shadow-host div sits between), `get areas`, `_changeWidth/_changeHeight`
+- web-map overrides: `get areas`, `_changeWidth/_changeHeight`
   (inline style on the `<map>` element itself + `_container`, ported from
   web-map.js — NOT the `:host` size-rule poke the autonomous viewer uses),
   `_initShadowRoot` (super + a light-DOM `<style>` hiding `[is="web-map"] >
@@ -610,6 +609,11 @@ still live in per-machine repo memory; this section is the committed state.
 - Registration: web-map.js self-registers
   `customElements.define('web-map', HTMLWebMapElement, { extends: 'map' })`
   (customized built-in) and index.js imports it → same bundle as MapML.js.
+  `<mapml-viewer>` is defined in index.js, AFTER web-map (not in
+  mapml-viewer.js, which web-map.js imports): a `<mapml-viewer>` in a
+  `<map is="web-map">` is that map's JS fallback and stays inert when the map
+  upgraded, which `Util.isFallbackMap(viewer)` can only tell once web-map is
+  defined. Same order in MapML.js and MapML-MapLibre.
   Usage is `<map is="web-map">`; the element is Chromium-only (customized
   built-ins are unsupported in WebKit — fine for the Playwright suite).
 - Tests: moved to the cross-port suite, mapml-test api/domApi-web-map.test.js

@@ -135,8 +135,9 @@ export class HTMLWebMapElement extends HTMLMapElement {
       this.setAttribute('zoom', parsedVal);
     }
   }
+  // Its own layers, not those of a <mapml-viewer> fallback in it.
   get layers() {
-    return this.getElementsByTagName('map-layer');
+    return this.querySelectorAll(':scope > map-layer');
   }
   get areas() {
     return this.getElementsByTagName('area');
@@ -330,6 +331,7 @@ export class HTMLWebMapElement extends HTMLMapElement {
     shadowRoot.appendChild(tmpl.content.cloneNode(true));
     shadowRoot.appendChild(this._container);
     this.appendChild(rootDiv);
+    Util.installMapmlDefaultStyle(this);
     if (this.getRootNode() instanceof ShadowRoot) {
       if (!this.getRootNode().getElementById(mapDefaultCSS.id))
         this.getRootNode().prepend(mapDefaultCSS);
@@ -496,7 +498,9 @@ export class HTMLWebMapElement extends HTMLMapElement {
             this._map.options.projection = newValue;
             let layersReady = [];
             this._map.announceMovement.disable();
-            for (let layer of this.querySelectorAll('map-layer,layer-')) {
+            for (let layer of this.querySelectorAll(
+              ':scope > map-layer, :scope > layer-'
+            )) {
               layer.removeAttribute('disabled');
               let reAttach = this.removeChild(layer);
               this.appendChild(reAttach);
@@ -505,7 +509,9 @@ export class HTMLWebMapElement extends HTMLMapElement {
             return Promise.allSettled(layersReady).then(() => {
               // For single-layer case (e.g. link traversal), synchronously set
               // zoom constraints so that layer.zoomTo() uses correct bounds
-              const layers = this.querySelectorAll('map-layer,layer-');
+              const layers = this.querySelectorAll(
+                ':scope > map-layer, :scope > layer-'
+              );
               if (layers.length === 1) {
                 const layer = layers[0];
                 if (layer.extent) {

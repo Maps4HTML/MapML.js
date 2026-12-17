@@ -202,6 +202,7 @@ export class HTMLMapmlViewerElement extends HTMLElement {
     this._traversalCall = false;
   }
   connectedCallback() {
+    if (Util.isFallbackMap(this)) return;
     this.whenProjectionDefined(this.projection)
       .then(() => {
         this._setLocale();
@@ -336,6 +337,7 @@ export class HTMLMapmlViewerElement extends HTMLElement {
     shadowRoot.appendChild(mapDefaultCSS);
     shadowRoot.appendChild(tmpl.content.cloneNode(true));
     shadowRoot.appendChild(this._container);
+    Util.installMapmlDefaultStyle(this);
   }
   _createMap() {
     if (!this._map) {
@@ -371,6 +373,8 @@ export class HTMLMapmlViewerElement extends HTMLElement {
     }
   }
   disconnectedCallback() {
+    // never connected, as the fallback of a <map> that is a viewer
+    if (!this.shadowRoot) return;
     this._removeEvents();
     while (this.shadowRoot.firstChild) {
       this.shadowRoot.removeChild(this.shadowRoot.firstChild);
@@ -1636,7 +1640,8 @@ HTMLMapmlViewerElement.prototype.matchMedia = function (...args) {
   return matchMedia.apply(this, args);
 };
 
-window.customElements.define('mapml-viewer', HTMLMapmlViewerElement);
+// web-map first: a <mapml-viewer> in a <map is="web-map"> is its fallback, and
+// sees whether that map became a viewer as it connects (Util.isFallbackMap).
 try {
   window.customElements.define('web-map', HTMLWebMapElement, {
     extends: 'map'
@@ -1649,6 +1654,7 @@ try {
     'Exception occurred while defining custom built-in elements:\n' + error
   );
 }
+window.customElements.define('mapml-viewer', HTMLMapmlViewerElement);
 window.customElements.define('map-layer', HTMLLayerElement);
 window.customElements.define('layer-', LayerDashElement);
 window.customElements.define('map-caption', HTMLMapCaptionElement);

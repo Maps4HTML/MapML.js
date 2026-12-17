@@ -126,12 +126,15 @@ if (typeof customElements !== 'undefined') {
   // defined before its select would have its connectedCallback fire
   // (and read siblings) while those siblings are still plain
   // HTMLElements — breaking `instanceof MapSelect` gates.
-  define('mapml-viewer', MapmlViewer);
+  //
   // `<map is="web-map">` — the customized built-in viewer. Defined with
   // `<mapml-viewer>` (before the MapML child elements) so a `<map-layer>`
   // connecting during upgrade finds an already-upgraded host to call
-  // `registerLayer` on. Guarded because customized built-ins are
-  // unsupported in WebKit, where `define()` with `extends` throws.
+  // `registerLayer` on, and before it, so a `<mapml-viewer>` in a
+  // `<map is="web-map">`, its fallback, sees whether that map became a
+  // viewer as it connects (`isFallbackMap`). Guarded because customized
+  // built-ins are unsupported in WebKit, where `define()` with `extends`
+  // throws.
   if (!customElements.get('web-map')) {
     try {
       customElements.define('web-map', WebMap, { extends: 'map' });
@@ -143,6 +146,7 @@ if (typeof customElements !== 'undefined') {
       );
     }
   }
+  define('mapml-viewer', MapmlViewer);
   define('map-layer', MapLayer);
   define('map-extent', MapExtent);
   define('map-feature', MapFeature);

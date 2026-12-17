@@ -1136,6 +1136,33 @@ a `<map-layer src>`), nothing drawn, and the poster stays visible.
 | MapML-OpenLayers | yes, since its `cross-port: web-map/mapNotUpgraded` commit (likewise, as did `<map-feature>`, `<map-link>`, `<map-style>`)                                   |
 | MapML-MapLibre   | yes, since its `cross-port: web-map/mapNotUpgraded` commit (its elements threw calling the `<map>`'s missing methods, about a dozen errors per page)         |
 
+### A mapml-viewer fallback in a web-map
+
+A `<mapml-viewer>` in a `<map is="web-map">` is that map's JavaScript
+fallback, for browsers where the `<map>` doesn't become a web map:
+
+- Where the `<map>` is a web map, the fallback stays inert: it draws
+  nothing, it and the MapML elements in it make no requests and throw no
+  errors, and none of its layers is the `<map>`'s. The `<map>`'s `layers`
+  and its layer control hold only its own `<map-layer>` children, and its
+  `whenLayersReady()` waits for those alone.
+- Inert is quiet too, here and in a web-map that never upgrades: the MapML
+  elements don't wait for a viewer that won't come, so nothing is logged,
+  even once MapML.js's 10 second `whenReady()` timeouts have passed.
+- Where the `<map>` never upgrades (see above), the fallback is the map, as
+  any `<mapml-viewer>` is. The `<map>`'s own MapML isn't page content: its
+  `<map-caption>` takes no room. A running viewer adds a stylesheet to its
+  document (or shadow root) that hides every `<map-caption>`, which no viewer
+  draws anyway.
+- `<map is="web-map">` is defined before `<mapml-viewer>`, so the fallback
+  knows which case it is in as it connects.
+
+| Implementation   | Conforms?                                                                                                                                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MapML-Leaflet    | yes (the reference), since its `cross-port: web-map/mapFallback` commit (the fallback drew a second, hidden map, and its layers were in the `<map>`'s `layers`; the `<map>`'s caption was page text; in an inert or never-upgraded map, `<map-input>`, `<map-link>` and `<map-feature>` logged timeouts after 10 seconds, and `<map-tile>` fetched its image) |
+| MapML-OpenLayers | yes, since its `cross-port: web-map/mapFallback` commit (likewise, and the `<map>`'s layer control listed the fallback's layers)                                                                                                                     |
+| MapML-MapLibre   | yes, since its `cross-port: web-map/mapFallback` commit (the fallback drew a second, hidden map, which fetched tiles and had its own layer control; the `<map>`'s caption was page text)                                                             |
+
 ## Layer extents: `<map-layer>.extent`, `<map-extent>.extent`
 
 As for `<map-feature>`, `extent` is MapML.js's object, and its `zoom` is

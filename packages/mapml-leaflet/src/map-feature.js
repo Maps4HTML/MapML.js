@@ -171,6 +171,7 @@ export class HTMLFeatureElement extends HTMLElement {
   }
 
   connectedCallback() {
+    if (Util.isFallbackMap(this.getMapEl())) return;
     /* jshint ignore:start */
     this.#hasConnected = true;
     /* jshint ignore:end */
@@ -217,6 +218,8 @@ export class HTMLFeatureElement extends HTMLElement {
   }
 
   disconnectedCallback() {
+    // never connected, in a map that is fallback content
+    if (!this._parentEl) return;
     if (
       this.getLayerEl()?.hasAttribute('data-moving') ||
       this._parentEl.parentElement?.hasAttribute('data-moving')

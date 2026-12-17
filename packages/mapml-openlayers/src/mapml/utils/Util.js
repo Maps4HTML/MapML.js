@@ -1538,10 +1538,28 @@ export const Util = {
   },
   // A <map is="web-map"> that never became one, as in a browser without
   // customized built-ins (WebKit): a plain <map>, whose <img usemap> image map
-  // is the page's content. The MapML elements in it leave it alone. Ported
-  // from MapML.js Util.js.
+  // is the page's content. Or a <mapml-viewer> in a <map> that did become
+  // one: that map's JavaScript fallback, for browsers where it doesn't. The
+  // MapML elements in either leave it alone. Ported from MapML.js Util.js.
   isFallbackMap(mapEl) {
-    return mapEl instanceof HTMLMapElement && !('whenReady' in mapEl);
+    if (mapEl instanceof HTMLMapElement) return !('whenReady' in mapEl);
+    const map = mapEl?.parentElement?.closest('map');
+    return !!map && 'whenReady' in map;
+  },
+  // Styles for MapML elements that are never drawn as page content, wherever
+  // they are: the <map-caption> of a <map> that didn't become a viewer, for
+  // one, while the <mapml-viewer> in it draws the map. Once per document or
+  // shadow root, as document styles don't reach into shadow roots. Ported
+  // from MapML.js Util.js.
+  installMapmlDefaultStyle(el) {
+    const id = 'mapml-default-style';
+    const root = el.getRootNode();
+    const inShadow = root instanceof ShadowRoot;
+    if ((inShadow ? root : document).getElementById(id)) return;
+    const style = document.createElement('style');
+    style.id = id;
+    style.textContent = 'map-caption { display: none; }';
+    (inShadow ? root : document.head).prepend(style);
   },
   getClosest(node, selector) {
     if (!node) {

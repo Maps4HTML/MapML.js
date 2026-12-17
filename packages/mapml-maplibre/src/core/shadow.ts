@@ -140,11 +140,33 @@ function shadowIncludingPath(node: Node): number[] {
 /**
  * A `<map is="web-map">` that never became one, as in a browser without
  * customized built-ins (WebKit): a plain `<map>`, whose `<img usemap>`
- * image map is the page's content. The MapML elements in it have no
- * viewer and leave it alone. Ported from MapML.js `Util.isFallbackMap`.
+ * image map is the page's content. Or a `<mapml-viewer>` in a `<map>`
+ * that did become one: that map's JavaScript fallback, for browsers where
+ * it doesn't. The MapML elements in either have no viewer and leave it
+ * alone. Ported from MapML.js `Util.isFallbackMap`.
  */
 export function isFallbackMap(el: Element | null): boolean {
-  return el instanceof HTMLMapElement && !('whenReady' in el);
+  if (el instanceof HTMLMapElement) return !('whenReady' in el);
+  const map = el?.parentElement?.closest('map');
+  return !!map && 'whenReady' in map;
+}
+
+/**
+ * Styles for MapML elements that are never drawn as page content,
+ * wherever they are: the `<map-caption>` of a `<map>` that didn't become
+ * a viewer, for one, while the `<mapml-viewer>` in it draws the map. Once
+ * per document or shadow root, as document styles don't reach into
+ * shadow roots. Ported from MapML.js `Util.installMapmlDefaultStyle`.
+ */
+export function installMapmlDefaultStyle(el: Element): void {
+  const id = 'mapml-default-style';
+  const root = el.getRootNode();
+  const inShadow = root instanceof ShadowRoot;
+  if ((inShadow ? root : document).getElementById(id) !== null) return;
+  const style = document.createElement('style');
+  style.id = id;
+  style.textContent = 'map-caption { display: none; }';
+  (inShadow ? root : document.head).prepend(style);
 }
 
 /**

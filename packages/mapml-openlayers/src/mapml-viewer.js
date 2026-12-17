@@ -555,7 +555,7 @@ export const MapmlViewerMixin = (Base) =>
     }
 
     connectedCallback() {
-      if (this._map) {
+      if (this._map || Util.isFallbackMap(this)) {
         return;
       }
       // A custom projection may be registered (defineCustomProjection) after the
@@ -815,6 +815,7 @@ export const MapmlViewerMixin = (Base) =>
       container.className = 'mapml-container';
       shadow.append(style, container);
       this._container = container;
+      Util.installMapmlDefaultStyle(this);
     }
 
     _createMap() {
@@ -1789,7 +1790,3 @@ export const MapmlViewerMixin = (Base) =>
   };
 
 export class HTMLMapmlViewerElement extends MapmlViewerMixin(HTMLElement) {}
-
-if (!customElements.get('mapml-viewer')) {
-  customElements.define('mapml-viewer', HTMLMapmlViewerElement);
-}

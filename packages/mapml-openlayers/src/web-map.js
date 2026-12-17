@@ -10,7 +10,9 @@
  *    exposed through the shared `renderRoot` accessor;
  *  - the default object size + author width/height are applied to the `<map>`
  *    element itself (light-DOM style) rather than the shadow host;
- *  - `layers` / `areas` mirror MapML.js web-map.js (getElementsByTagName).
+ *  - `areas` mirrors MapML.js web-map.js (getElementsByTagName); `layers` is
+ *    the shared `:scope > map-layer`, so a `<mapml-viewer>` fallback's layers
+ *    aren't the `<map>`'s.
  *
  * Registered as a customized built-in (`{ extends: 'map' }`) in the same bundle
  * as `<mapml-viewer>`, matching MapML.js.
@@ -20,13 +22,6 @@ import { MapmlViewerMixin } from './mapml-viewer.js';
 const WEB_MAP_DEFAULT_STYLE_ID = 'web-map-default-style';
 
 export class HTMLWebMapElement extends MapmlViewerMixin(HTMLMapElement) {
-  // The `<map-layer>` children (ported from MapML.js web-map.js `get layers`,
-  // which uses getElementsByTagName). Overrides the autonomous viewer's
-  // `:scope > map-layer` because web-map wraps its shadow host in a child div.
-  get layers() {
-    return Array.from(this.getElementsByTagName('map-layer'));
-  }
-
   get areas() {
     return this.getElementsByTagName('area');
   }

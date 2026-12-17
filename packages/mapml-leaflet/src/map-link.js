@@ -267,6 +267,7 @@ export class HTMLLinkElement extends HTMLElement {
     super();
   }
   async connectedCallback() {
+    if (Util.isFallbackMap(this.getMapEl())) return;
     this.#hasConnected = true; /* jshint ignore:line */
     if (
       this.getLayerEl().hasAttribute('data-moving') ||

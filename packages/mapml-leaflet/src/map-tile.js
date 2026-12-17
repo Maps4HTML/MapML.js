@@ -107,6 +107,7 @@ export class HTMLTileElement extends HTMLElement {
     super.setAttribute(name, value);
   }
   async connectedCallback() {
+    if (Util.isFallbackMap(this.getMapEl())) return;
     // initialization is done in connectedCallback, attribute initialization
     // calls (which happen first) are effectively ignored, so we should be able
     // to rely on them being all correctly set by this time e.g. zoom, row, col

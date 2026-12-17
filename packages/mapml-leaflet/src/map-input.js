@@ -186,6 +186,7 @@ export class HTMLInputElement extends HTMLElement {
     return Util.getClosest(this, 'map-layer,layer-');
   }
   attributeChangedCallback(name, oldValue, newValue) {
+    if (Util.isFallbackMap(this.getMapEl())) return;
     this.whenReady()
       .then(() => {
         switch (name) {
@@ -266,6 +267,7 @@ export class HTMLInputElement extends HTMLElement {
     super();
   }
   connectedCallback() {
+    if (Util.isFallbackMap(this.getMapEl())) return;
     this.parentElement
       .whenReady()
       .then(() => {

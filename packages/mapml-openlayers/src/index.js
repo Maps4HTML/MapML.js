@@ -16,6 +16,12 @@ import { HTMLStyleElement } from './map-style.js';
 import { HTMLAnchorElement } from './map-a.js';
 import { HTMLTileElement } from './map-tile.js';
 
+// After web-map, which web-map.js defines as it's imported: a <mapml-viewer>
+// in a <map is="web-map"> is its fallback, and sees whether that map became a
+// viewer as it connects (Util.isFallbackMap).
+if (!customElements.get('mapml-viewer')) {
+  customElements.define('mapml-viewer', HTMLMapmlViewerElement);
+}
 if (!customElements.get('map-layer')) {
   customElements.define('map-layer', HTMLLayerElement);
 }

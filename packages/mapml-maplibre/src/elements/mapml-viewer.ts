@@ -25,7 +25,7 @@ import {
   type MapmlProjection
 } from '../core/projection';
 import { isMapmlView, isViewAvailable, viewProfile, type MapmlView } from '../core/view';
-import { VIEWER_SELECTOR } from '../core/shadow';
+import { VIEWER_SELECTOR, installMapmlDefaultStyle, isFallbackMap } from '../core/shadow';
 import { defineCustomTiledCrs, nearestScaleZoom } from '../core/projections';
 import { MapLibreRenderer } from '../renderer/MapLibreRenderer';
 import { isFlatView } from '../renderer/mapLibreMap';
@@ -603,7 +603,7 @@ ${debugOverlayCss}`;
    * MapML.js's 5 seconds, it warns and draws OSMTILE.
    */
   connectedCallback(): void {
-    if (this.#connected || this.#pendingConnect) return;
+    if (this.#connected || this.#pendingConnect || isFallbackMap(this)) return;
     const projAttr = this.getAttribute('projection');
     if (projAttr === null || isMapmlProjection(projAttr)) {
       this.#connect();
@@ -634,6 +634,7 @@ ${debugOverlayCss}`;
     this.#source = this.outerHTML;
 
     this._initShadowRoot();
+    installMapmlDefaultStyle(this);
 
     // As MapML.js (issue #274): the map is an ARIA application, named by
     // its <map-caption>.
