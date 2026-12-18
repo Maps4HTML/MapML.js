@@ -546,6 +546,8 @@ class extends Base {
 :host(mapml-viewer[frameborder="0"]) { border-width: 0; }
 :host(mapml-viewer[hidden]) { display: none !important; }
 .container { position: absolute; inset: 0; }
+.maplibregl-canvas-container.maplibregl-interactive.mapml-static,
+.maplibregl-canvas-container.maplibregl-interactive.mapml-static:active { cursor: auto; }
 ${layerControlCss}
 ${reloadButtonCss}
 ${viewControlCss}
@@ -3441,6 +3443,9 @@ ${debugOverlayCss}`;
       if (isStatic) h.disable();
       else h.enable();
     }
+    // No grab cursor on a map that can't be dragged, as Leaflet's dragging
+    // handler removes .leaflet-grab (see .mapml-static in _initShadowRoot).
+    map.getCanvasContainer().classList.toggle('mapml-static', isStatic);
     // The zoom buttons, through the nav control's own update (wrapped in
     // #createControls to honour `static`), so a map that stops being static
     // still keeps the button at its zoom limit disabled. There is no nav

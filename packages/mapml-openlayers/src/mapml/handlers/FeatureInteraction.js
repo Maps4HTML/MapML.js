@@ -149,9 +149,10 @@ export class FeatureInteraction {
       .getOverlayContainerStopEvent()
       .contains(e.originalEvent.target);
     const feature = overOverlay ? null : this._featureAtPixel(e.pixel);
-    const target = this._map.getTargetElement();
+    // The pointer cursor, over the viewport's grab cursor (see the viewer's
+    // .mapml-interactive rule; Leaflet's .leaflet-interactive).
+    this._map.getViewport().classList.toggle('mapml-interactive', !!feature);
     if (feature) {
-      if (target) target.style.cursor = 'pointer';
       // A sub-ring link sits on top of the feature's own link, as its path
       // does upstream.
       const link =
@@ -169,7 +170,6 @@ export class FeatureInteraction {
         this._tooltip.setPosition(e.coordinate);
       }
     } else {
-      if (target) target.style.cursor = '';
       this._tooltipEl.hidden = true;
       this._tooltip.setPosition(undefined);
       this.hideLinkPreview();

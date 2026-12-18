@@ -809,6 +809,14 @@ export const MapmlViewerMixin = (Base) =>
         '@media (forced-colors: active) { :host { --mapml-focus-ring-color: Highlight; } }',
         // The map's own focus ring is the crosshair's `.mapml-outline`.
         ':host(:focus) { outline: none; }',
+        // Map cursors, as Leaflet's: grab over a map that can be dragged
+        // (.leaflet-grab, see _toggleStatic), pointer over a feature
+        // (.leaflet-interactive, see FeatureInteraction), and auto over the
+        // controls and popups (.leaflet-control, .leaflet-popup-pane).
+        '.ol-viewport.mapml-grab { cursor: grab; }',
+        '.ol-viewport.mapml-grab:active { cursor: grabbing; }',
+        '.ol-viewport.mapml-interactive, .ol-viewport.mapml-interactive:active { cursor: pointer; }',
+        '.ol-overlaycontainer, .ol-overlaycontainer-stopevent { cursor: auto; }',
         '.mapml-container { position: relative; width: 100%; height: 100%; }'
       ].join('\n');
       const container = document.createElement('div');
@@ -1087,6 +1095,8 @@ export const MapmlViewerMixin = (Base) =>
       this._map.getInteractions().forEach((interaction) => {
         interaction.setActive(active);
       });
+      // The grab cursor, as Leaflet's dragging handler toggles .leaflet-grab.
+      this._map.getViewport().classList.toggle('mapml-grab', active);
       this._updateZoomButtons();
     }
 
