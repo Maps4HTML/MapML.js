@@ -38,7 +38,10 @@ npm ci   # or npm install; also installs Playwright's browsers
 ```
 
 One install covers the three implementations and this suite (npm
-workspaces). The suite uses the Chromium that comes with Playwright 1.64.x.
+workspaces). The suite uses the Chromium that comes with Playwright 1.64.x,
+and its WebKit for the few specs about what only mobile Safari does, which
+`test.use()` [helpers/mobileSafari.js](helpers/mobileSafari.js) (an iPhone
+in WebKit) at the top of the file.
 gcds-ext-map, a separate repository, needs its own checkout beside this
 repository and its own `npm ci`.
 

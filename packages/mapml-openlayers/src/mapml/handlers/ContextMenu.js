@@ -22,8 +22,12 @@
  *     - Enter / Space → activate focused item
  *     - F → toggle fullscreen
  *     - Escape / ContextMenu → close
+ *
+ * On a touch screen a long press opens it; in mobile Safari, which fires no
+ * `contextmenu` for one, through TapHold (Leaflet's, which MapML.js has).
  */
 import { MapKeyboard } from './MapKeyboard.js';
+import { TapHold, tapHoldNeeded } from './TapHold.js';
 import { Util } from '../utils/Util.js';
 import { toBounds as bounds } from '../geometry/Bounds.js';
 
@@ -76,10 +80,16 @@ export class ContextMenu {
     document.addEventListener('keydown', this._onDocumentKeyDown);
     document.addEventListener('fullscreenchange', this._onFullscreenChange);
 
+    if (tapHoldNeeded()) {
+      this._tapHold = new TapHold(this._map, viewer._container);
+      this._tapHold.enable();
+    }
+
     this._updateEnabledState();
   }
 
   destroy() {
+    this._tapHold?.disable();
     this._map.un('contextmenu', this._onMapContextMenu);
     this._menu.removeEventListener('keydown', this._onMenuKeyDown);
     document.removeEventListener('mousedown', this._onDocumentMouseDown, true);

@@ -1754,3 +1754,19 @@ instead of painting a grid over the data. Live example:
   `playwright.config.js` and overrides `use.baseURL` + `webServer.command/url`
   (`npm run dev -- --port=5199 --strictPort`). Don't kill the user's server.
 
+
+## Long press in mobile Safari: TapHold (Leaflet's, ported)
+- Mobile Safari fires no `contextmenu` on a long press; Leaflet's
+  `Map.TapHold` (on by default there) simulates one, so MapML.js gets it for
+  free. `src/mapml/handlers/TapHold.js` ports it, enabled by ContextMenu
+  under Leaflet's condition (touch + Safari + mobile UA); Chrome/Android fire
+  their own `contextmenu`, so it stays off there.
+- It listens for `touchstart` on `viewer._container` and dispatches the
+  `contextmenu` (composed) on the touched element, so the OL map's
+  `contextmenu` and the layer control's handler both see it.
+- Unlike Leaflet, OL makes `click`/`singleclick` from `pointerup`, which the
+  touchend `preventDefault` doesn't stop: TapHold `preventDefault()`s the map
+  `pointerup` ending a long press (OL then emulates no click), or lifting the
+  finger would also query / follow a `<map-a>`.
+- Tests: cross-port core/touchDeviceMobileSafari.test.js (WebKit as an
+  iPhone, `test/helpers/mobileSafari.js`).
