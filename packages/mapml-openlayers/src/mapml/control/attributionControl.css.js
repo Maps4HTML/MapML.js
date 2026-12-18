@@ -9,9 +9,11 @@
  * are hidden so only the icon shows in both states.
  */
 export const attributionControlCss = /* css */ `
+/* ol.css right-aligns the text; MapML.js and MapLibre start-align it. */
 .ol-attribution {
   font-family: 'Helvetica Neue', Arial, Helvetica, sans-serif;
   font-size: 12px;
+  text-align: start;
 }
 
 /* Collapsed: the whole control is just the circular button — strip OL's
@@ -107,8 +109,9 @@ img.mapml-cg-logo {
    ported from MapML.js mapml.css (.shortcuts-button / .shortcuts-dialog).
    The compound selector outranks OL's own .ol-control button sizing rule
    (block, 1.375em square, white text), which would otherwise squash the
-   label into a tiny circle. */
-.ol-attribution .shortcuts-button {
+   label into a tiny circle, and its .ol-touch .ol-control button rule
+   (font-size: 1.5em), which would enlarge the label on touch devices. */
+.ol-control.ol-attribution .shortcuts-button {
   display: inline-block;
   width: auto;
   height: auto;
