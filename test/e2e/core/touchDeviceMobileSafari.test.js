@@ -1,13 +1,10 @@
 // New (not from upstream). Mobile Safari fires no `contextmenu` on a long
 // press, as Chrome does, so an implementation must recognize one itself:
-// MapML.js has Leaflet's TapHold for it, MapML-MapLibre its own long-press
-// handler on the map. core/touchDevice.test.js runs in Chromium, where the
+// MapML.js has Leaflet's TapHold for it, MapML-OpenLayers a port of it,
+// MapML-MapLibre its own long-press handler on the map and TapHold on the
+// layer control. core/touchDevice.test.js runs in Chromium, where the
 // browser's `contextmenu` hides whether it does; this runs in WebKit, as an
-// iPhone (helpers/mobileSafari.js), where nothing else opens the menu.
-//
-// Only the map menu: a long press on a layer in the layer control opens no
-// layer menu in mobile Safari in MapML.js either (Leaflet's controls stop
-// the touchstart TapHold listens for on the map).
+// iPhone (helpers/mobileSafari.js), where nothing else opens the menus.
 import { test, expect } from '@playwright/test';
 import { mobileSafari } from '../../helpers/mobileSafari.js';
 
@@ -17,6 +14,11 @@ const MENU =
   '.mapml-contextmenu:not(.mapml-layer-menu):not(.mapml-extent-menu):not(#mapml-copy-submenu)';
 const viewer = (page) => page.locator('mapml-viewer');
 const menu = (page) => viewer(page).locator(MENU);
+const layerMenu = (page) => viewer(page).locator('.mapml-layer-menu');
+const extentMenu = (page) => viewer(page).locator('.mapml-extent-menu');
+const layerControl = (page) => page.getByTestId('layer-control');
+const layerGroup = (page, name = 'CBMT - INLINE') =>
+  layerControl(page).getByRole('group', { name, exact: true });
 
 // The middle of a locator's box, in page coordinates.
 async function middle(locator) {
@@ -89,5 +91,28 @@ test.describe('Touch devices, in mobile Safari', () => {
   test('A touch that moves, then is held, opens no menu', async ({ page }) => {
     await touch(page, await middle(viewer(page)), { move: 80 });
     await expect(menu(page)).toBeHidden();
+  });
+
+  test('A long press on the closed layer control opens it, and no menu', async ({
+    page
+  }) => {
+    await expect(layerGroup(page)).toBeHidden();
+    await touch(page, await middle(layerControl(page)));
+    await expect(layerGroup(page)).toBeVisible();
+    for (const m of [menu, layerMenu, extentMenu]) {
+      await expect(m(page)).toBeHidden();
+    }
+  });
+
+  test('A long press on a layer in the open layer control opens its layer menu, and leaves the control open', async ({
+    page
+  }) => {
+    await layerControl(page).tap();
+    await expect(layerGroup(page)).toBeVisible();
+    const name = layerGroup(page).getByText('CBMT - INLINE', { exact: true });
+    await touch(page, await middle(name));
+    await expect(layerMenu(page)).toBeVisible();
+    await expect(menu(page)).toBeHidden();
+    await expect(layerGroup(page)).toBeVisible();
   });
 });

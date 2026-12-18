@@ -2,6 +2,7 @@ import type { IControl, Map as MapLibreMap } from 'maplibre-gl';
 
 import type { MapLayer } from '../elements/map-layer';
 import type { MapmlViewer } from '../elements/mapml-viewer';
+import { TapHold, tapHoldNeeded } from './TapHold';
 
 /**
  * `LayerControl` — MapML.js-style layer toggle panel.
@@ -30,6 +31,7 @@ export class LayerControl implements IControl {
   #layersChangedListener: ((event: Event) => void) | undefined;
   #collapseListener: (() => void) | undefined;
   #outsideTouchListener: ((e: TouchEvent) => void) | undefined;
+  #tapHold: TapHold | undefined;
   #fitObserver: ResizeObserver | undefined;
   #fitFrame = 0;
   #overlays: HTMLElement | undefined;
@@ -151,6 +153,13 @@ export class LayerControl implements IControl {
       passive: true
     });
 
+    // A long press on a layer or extent opens its menu in mobile Safari too,
+    // which fires no contextmenu for one (Leaflet's TapHold, in MapML.js).
+    if (tapHoldNeeded()) {
+      this.#tapHold = new TapHold(container);
+      this.#tapHold.enable();
+    }
+
     // Auto-collapse on movestart, matching MapML.js.
     this.#collapseListener = collapse;
     map.on('movestart', this.#collapseListener);
@@ -189,6 +198,8 @@ export class LayerControl implements IControl {
       this.#map.getContainer().removeEventListener('touchstart', this.#outsideTouchListener);
       this.#outsideTouchListener = undefined;
     }
+    this.#tapHold?.disable();
+    this.#tapHold = undefined;
     if (this.#layersChangedListener) {
       this.#viewer.removeEventListener('mapml:layerschanged', this.#layersChangedListener);
     }

@@ -460,19 +460,17 @@ or the layer control (or must detect long presses itself, as MapML-MapLibre
 does on its canvas).
 
 Mobile Safari fires no `contextmenu` on a long press, so there an
-implementation must recognize one on the map itself (MapML.js has Leaflet's
-TapHold), and lifting the finger must not also click the map.
-core/touchDeviceMobileSafari.test.js runs in WebKit as an iPhone
-(`test/helpers/mobileSafari.js`), making the touches in the page, since
-Playwright has none to hold in WebKit. A long press on a layer in the layer
-control opens no layer menu there in MapML.js (Leaflet's controls stop the
-touchstart TapHold listens for), so that isn't asserted.
+implementation must recognize one itself (MapML.js has Leaflet's TapHold),
+on the map and on the layer control, and lifting the finger must not also
+click the map. core/touchDeviceMobileSafari.test.js runs in WebKit as an
+iPhone (`test/helpers/mobileSafari.js`), making the touches in the page,
+since Playwright has none to hold in WebKit.
 
 | Implementation   | Conforms?                                                                                                                                                                                                                                           |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MapML-Leaflet    | yes (the reference)                                                                                                                                                                                                                                 |
+| MapML-Leaflet    | yes (the reference), and in mobile Safari on the layer control since TapHold has its touchstart too (the control stopped it, so a long press on a layer opened nothing) |
 | MapML-OpenLayers | yes, since its `cross-port: core/touchDevice` commit (a long press on the closed layer control opened the map menu, which listened on the whole viewport, controls included; a tap on Copy opened the submenu on mouseenter and closed it on click), and in mobile Safari since it ported TapHold (a long press opened nothing) |
-| MapML-MapLibre   | yes                                                                                                                                                                                                                                                 |
+| MapML-MapLibre   | yes, and in mobile Safari on the layer control since it ported TapHold there (a long press on a layer opened nothing)                                                                                                                              |
 
 ## Movement announcements: `.mapml-screen-reader-output`
 

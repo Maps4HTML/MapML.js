@@ -76,6 +76,18 @@ export var LayerControl = Control.Layers.extend({
       this._preventDefaultContextMenu,
       this
     );
+    // Leaflet's TapHold (on in mobile Safari, which fires no contextmenu on
+    // a long press) listens for touchstart on the map container, which the
+    // control stops (disableClickPropagation): give it the control's, so a
+    // long press on a layer opens its menu there too.
+    if (this._map.tapHold?.enabled()) {
+      DomEvent.on(
+        this._container,
+        'touchstart',
+        this._map.tapHold._onDown,
+        this._map.tapHold
+      );
+    }
     this._update();
     if (this._layers.length < 1 && !this._map._showControls) {
       this._container.setAttribute('hidden', '');
@@ -104,6 +116,14 @@ export var LayerControl = Control.Layers.extend({
         .getContainer()
         .removeEventListener('touchstart', this._outsideTouchHandler);
       this._outsideTouchHandler = null;
+    }
+    if (map.tapHold) {
+      DomEvent.off(
+        this._container,
+        'touchstart',
+        map.tapHold._onDown,
+        map.tapHold
+      );
     }
   },
   addOrUpdateOverlay: function (layer, name) {
