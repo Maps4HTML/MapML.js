@@ -1,0 +1,48 @@
+{
+  "version": 8,
+  "name": "custom spearfish",
+  "layers": [
+    {
+      "id": "streams",
+      "type": "line",
+      "source": "spearfish",
+      "source-layer": "streams",
+      "paint": { "line-color": "steelblue", "line-width": 2 }
+    },
+    {
+      "id": "roads",
+      "type": "line",
+      "source": "spearfish",
+      "source-layer": "roads",
+      "paint": { "line-color": "maroon", "line-width": 2 }
+    },
+    {
+      "id": "restricted-fill",
+      "type": "fill",
+      "source": "spearfish",
+      "source-layer": "restricted",
+      "paint": { "fill-color": "red", "fill-opacity": 0.5 }
+    },
+    {
+      "id": "restricted-line",
+      "type": "line",
+      "source": "spearfish",
+      "source-layer": "restricted",
+      "paint": { "line-color": "red", "line-width": 2 }
+    },
+    {
+      "id": "archsites",
+      "type": "circle",
+      "source": "spearfish",
+      "source-layer": "archsites",
+      "paint": { "circle-color": "red", "circle-radius": 3 }
+    },
+    {
+      "id": "bugsites",
+      "type": "circle",
+      "source": "spearfish",
+      "source-layer": "bugsites",
+      "paint": { "circle-color": "black", "circle-radius": 3 }
+    }
+  ]
+}

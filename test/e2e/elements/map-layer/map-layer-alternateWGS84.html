@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>map-layer alternate (WGS84)</title>
+  <meta charset="utf-8">
+  <script type="module" src="mapml.js"></script>
+  <style>
+    map-layer {display: none}
+  </style>
+</head>
+
+<body>
+  <!-- For map-layer-alternate.test.js: a WGS84 map's only layer is in
+       OSMTILE, and links an alternate in WGS84. The first viewer's layer is
+       remote (alternate/osmtile.mapml), the second's inline, its content that document's.
+       The documents' relative tile and query trefs are answered by the
+       spec. The page keeps only the viewer its query names (?remote or
+       ?inline), so the requests are that viewer's. -->
+  <mapml-viewer data-testid="remote" projection="WGS84" lat="0" lon="0" zoom="2" width="400" height="300" controls>
+    <map-layer src="alternate/osmtile.mapml" checked></map-layer>
+  </mapml-viewer>
+  <mapml-viewer data-testid="inline" projection="WGS84" lat="0" lon="0" zoom="2" width="400" height="300" controls>
+    <map-layer checked>
+      <map-title>OSMTILE document</map-title>
+      <map-link rel="alternate" projection="CBMTILE" href="alternate/cbmtile/doc.mapml"></map-link>
+      <map-link rel="alternate" projection="WGS84" href="alternate/wgs84/doc.mapml"></map-link>
+      <map-link rel="alternate" projection="APSTILE" href="alternate/apstile/doc.mapml"></map-link>
+      <map-extent units="OSMTILE" checked hidden>
+        <map-input name="z" type="zoom" min="0" max="10"></map-input>
+        <map-input name="x" type="location" units="tilematrix" axis="column"></map-input>
+        <map-input name="y" type="location" units="tilematrix" axis="row"></map-input>
+        <map-input name="i" type="location" units="map" axis="i"></map-input>
+        <map-input name="j" type="location" units="map" axis="j"></map-input>
+        <map-link rel="tile" tref="alternate/tiles/{z}/{x}/{y}.png"></map-link>
+        <map-link rel="query" tref="alternate/query?i={i}&amp;j={j}"></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+  <script>
+    for (const v of document.querySelectorAll('mapml-viewer')) {
+      if (!location.search.includes(v.dataset.testid)) v.remove();
+    }
+  </script>
+</body>
+
+</html>

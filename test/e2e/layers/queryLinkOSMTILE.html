@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Query Link Extent Test (OSMTILE)</title>
+  <!-- OSMTILE counterpart of queryLink.html: one query extent, here over
+       pcrs -1.5E7..1.5E7 easting and -8E6..8E6 northing (about 135W to
+       135E, 58S to 58N), answered with the same six results
+       (data/tiles/osmtile/us_map_query_osmtile.mapml), one in each cs and
+       one without geometry. No other layer, so the map draws nothing but
+       the result shown. -->
+  <script type="module" src="mapml.js"></script>
+  <style>
+    map-layer {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <mapml-viewer style="width: 500px;height: 500px;" projection="OSMTILE" zoom="2" lat="35" lon="-100" controls>
+    <map-layer label="Inline Templated Tile" checked>
+      <map-meta name="zoom" content="min=0,max=6"></map-meta>
+      <map-extent units="OSMTILE" checked hidden>
+        <map-input name="i" type="location" units="map" axis="i" ></map-input>
+        <map-input name="j" type="location" units="map" axis="j" ></map-input>
+        <map-input name="xmin" type="location" units="pcrs" position="top-left" axis="easting" min="-1.5E7"
+          max="1.5E7" ></map-input>
+        <map-input name="ymin" type="location" units="pcrs" position="bottom-left" axis="northing" min="-8E6"
+          max="8E6" ></map-input>
+        <map-input name="xmax" type="location" units="pcrs" position="top-right" axis="easting" min="-1.5E7"
+          max="1.5E7" ></map-input>
+        <map-input name="ymax" type="location" units="pcrs" position="top-left" axis="northing" min="-8E6"
+          max="8E6" ></map-input>
+        <map-input name="w" type="width" ></map-input>
+        <map-input name="h" type="height" ></map-input>
+        <map-link rel="query" tref="data/osmtile/us_map_query_osmtile.mapml?{i}{j}{xmin}{ymin}{xmax}{ymax}{w}{h}" ></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+</body>
+
+</html>

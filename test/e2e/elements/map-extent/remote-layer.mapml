@@ -1,6 +1,8 @@
 <mapml-  xmlns="http://www.w3.org/1999/xhtml">
 <map-head>
   <map-title>Queryable remote WMS image Layer</map-title>
+  <!-- what map-extent.getMeta('zoom') finds once the extent's own is removed -->
+  <map-meta data-testid="remote-meta-zoom-1" name="zoom" content="min=0,max=21"></map-meta>
 </map-head>
 <map-body>
         <!-- this is a separate layer in order to test that the layer becomes
@@ -12,7 +14,7 @@
           <!-- should work the same -->
           <map-meta name="extent" content="top-left-easting=-13898086, top-left-northing=7357523, bottom-right-easting=-12675094, bottom-right-northing=6134530"></map-meta>
           <!-- set zoom bounds via map-meta vs map-input/min/max -->
-          <map-meta name="zoom" content="min=0,max=21"></map-meta>
+          <map-meta data-testid="remote-meta-zoom-2" name="zoom" content="min=0,max=21"></map-meta>
           <map-input name="w" type="width"></map-input>
           <map-input name="h" type="height"></map-input>
           <map-input name="i" type="location" units="map" axis="i"></map-input>

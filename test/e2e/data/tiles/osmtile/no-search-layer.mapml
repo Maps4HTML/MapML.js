@@ -1,0 +1,15 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <!-- OSMTILE counterpart of ../../no-search-layer.mapml (same links), shaped like
+       ../../search-japanese.mapml: an OSMTILE extent with no tiles, so
+       the search specs run in OSMTILE as well as CBMTILE. -->
+  <map-head>
+    <map-title>Layer without search</map-title>
+  </map-head>
+  <map-body>
+    <map-extent units="OSMTILE" checked="checked">
+      <map-input name="z" type="zoom" value="17" min="0" max="17"></map-input>
+      <map-input name="y" type="location" units="tilematrix" axis="row" min="0" max="131071"></map-input>
+      <map-input name="x" type="location" units="tilematrix" axis="column" min="0" max="131071"></map-input>
+    </map-extent>
+  </map-body>
+</mapml->

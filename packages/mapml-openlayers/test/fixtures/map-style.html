@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MapML-OpenLayers map-style fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        height: 100vh;
+      }
+      map-layer {
+        display: none;
+      }
+    </style>
+    <script type="module" src="/src/index.js"></script>
+  </head>
+  <body>
+    <mapml-viewer projection="OSMTILE" lat="45" lon="-90" zoom="3" controls>
+      <map-layer id="styled-layer" label="Styled" checked>
+        <map-meta name="cs" content="gcrs"></map-meta>
+        <map-style>
+          g[data-fid="fid-poly"] > path {stroke: rgb(4, 5, 6); fill: rgb(4, 5, 6)}
+          g[data-fid="fid-point"] > path {stroke: rgb(7, 8, 9)}
+        </map-style>
+        <map-feature id="fid-poly" zoom="3">
+          <map-geometry cs="gcrs">
+            <map-polygon>
+              <map-coordinates>-100 20 -100 30 -80 30 -80 20 -100 20</map-coordinates>
+            </map-polygon>
+          </map-geometry>
+        </map-feature>
+        <map-feature id="fid-point" zoom="3">
+          <map-geometry cs="gcrs">
+            <map-point><map-coordinates>-60 25</map-coordinates></map-point>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

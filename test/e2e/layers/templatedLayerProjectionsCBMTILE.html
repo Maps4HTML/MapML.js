@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Templated layers in CBMTILE</title>
+  <meta charset="utf-8">
+  <script type="module" src="mapml.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    map-layer {display: none}
+  </style>
+</head>
+
+<body>
+  <!-- One layer per kind of templated link, in CBMTILE, for
+       templatedLayerProjections.test.js. The tiles and the image are
+       images/toporama_en.jpg, the same picture whatever the query; the
+       /projections/ documents (text/mapml tiles, features, query results)
+       are answered by the spec. -->
+  <mapml-viewer data-testid="viewer" projection="CBMTILE" lat="60" lon="-95" zoom="2" width="640" height="480" controls>
+    <map-layer label="z/x/y tiles" checked>
+      <map-extent label="z/x/y tiles" units="CBMTILE" checked hidden>
+        <map-input name="z" type="zoom" min="0" max="10"></map-input>
+        <map-input name="x" type="location" units="tilematrix" axis="column"></map-input>
+        <map-input name="y" type="location" units="tilematrix" axis="row"></map-input>
+        <map-link rel="tile" tref="images/toporama_en.jpg?zxy={z}/{x}/{y}"></map-link>
+      </map-extent>
+    </map-layer>
+    <map-layer label="Tile boxes" checked>
+      <map-extent label="Tile boxes" units="CBMTILE" checked hidden>
+        <map-input name="z" type="zoom" min="0" max="10"></map-input>
+        <map-input name="txmin" type="location" units="tilematrix" position="top-left" axis="easting"></map-input>
+        <map-input name="tymin" type="location" units="tilematrix" position="bottom-left" axis="northing"></map-input>
+        <map-input name="txmax" type="location" units="tilematrix" position="top-right" axis="easting"></map-input>
+        <map-input name="tymax" type="location" units="tilematrix" position="top-left" axis="northing"></map-input>
+        <map-link rel="tile" tref="images/toporama_en.jpg?z={z}&amp;BBOX={txmin},{tymin},{txmax},{tymax}"></map-link>
+      </map-extent>
+    </map-layer>
+    <map-layer label="Image" checked>
+      <map-extent label="Image" units="CBMTILE" checked hidden>
+        <map-input name="w" type="width"></map-input>
+        <map-input name="h" type="height"></map-input>
+        <map-input name="xmin" type="location" units="pcrs" position="top-left" axis="easting"></map-input>
+        <map-input name="ymin" type="location" units="pcrs" position="bottom-left" axis="northing"></map-input>
+        <map-input name="xmax" type="location" units="pcrs" position="top-right" axis="easting"></map-input>
+        <map-input name="ymax" type="location" units="pcrs" position="top-left" axis="northing"></map-input>
+        <map-link rel="image" tref="images/toporama_en.jpg?image=1&amp;WIDTH={w}&amp;HEIGHT={h}&amp;BBOX={xmin},{ymin},{xmax},{ymax}"></map-link>
+      </map-extent>
+    </map-layer>
+    <map-layer label="MapML tiles" checked>
+      <map-extent label="MapML tiles" units="CBMTILE" checked hidden>
+        <map-input name="z" type="zoom" min="0" max="10"></map-input>
+        <map-input name="col" type="location" units="tilematrix" axis="column"></map-input>
+        <map-input name="row" type="location" units="tilematrix" axis="row"></map-input>
+        <map-link rel="tile" type="text/mapml" tref="projections/mapml/{z}/{col}/{row}.mapml"></map-link>
+      </map-extent>
+    </map-layer>
+    <map-layer label="Features" checked>
+      <map-extent label="Features" units="CBMTILE" checked hidden>
+        <map-input name="xmin" type="location" units="pcrs" position="top-left" axis="easting"></map-input>
+        <map-input name="ymin" type="location" units="pcrs" position="bottom-left" axis="northing"></map-input>
+        <map-input name="xmax" type="location" units="pcrs" position="top-right" axis="easting"></map-input>
+        <map-input name="ymax" type="location" units="pcrs" position="top-left" axis="northing"></map-input>
+        <map-link rel="features" tref="projections/features?BBOX={xmin},{ymin},{xmax},{ymax}"></map-link>
+      </map-extent>
+    </map-layer>
+    <map-layer label="Query" checked>
+      <map-extent label="Query" units="CBMTILE" checked hidden>
+        <map-input name="w" type="width"></map-input>
+        <map-input name="h" type="height"></map-input>
+        <map-input name="i" type="location" units="map" axis="i"></map-input>
+        <map-input name="j" type="location" units="map" axis="j"></map-input>
+        <map-input name="xmin" type="location" units="pcrs" position="top-left" axis="easting"></map-input>
+        <map-input name="ymin" type="location" units="pcrs" position="bottom-left" axis="northing"></map-input>
+        <map-input name="xmax" type="location" units="pcrs" position="top-right" axis="easting"></map-input>
+        <map-input name="ymax" type="location" units="pcrs" position="top-left" axis="northing"></map-input>
+        <map-link rel="query" tref="projections/query?BBOX={xmin},{ymin},{xmax},{ymax}&amp;WIDTH={w}&amp;HEIGHT={h}&amp;I={i}&amp;J={j}"></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+</body>
+
+</html>

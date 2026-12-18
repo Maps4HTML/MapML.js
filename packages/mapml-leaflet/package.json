@@ -1,0 +1,69 @@
+{
+  "name": "@maps4html/mapml-leaflet",
+  "private": true,
+  "version": "0.18.1",
+  "description": "Custom <mapml-viewer> element suite",
+  "keywords": [
+    "mapml-viewer",
+    "mapml",
+    "web-components",
+    "web",
+    "maps",
+    "map",
+    "web-map",
+    "layer"
+  ],
+  "main": "dist/mapml.js",
+  "module": "dist/mapml.js",
+  "author": "Maps for HTML Community Group",
+  "repository": {
+    "type": "git",
+    "url": "git://github.com/Maps4HTML/MapML.js.git"
+  },
+  "website": "http://maps4html.org/Web-Map-Doc/",
+  "bugs": {
+    "url": "https://github.com/Maps4HTML/MapML.js/issues"
+  },
+  "license": "W3C",
+  "contributors": [
+    {
+      "name": "Maps for HTML community",
+      "email": "public-maps4html@w3.org",
+      "url": "https://github.com/Maps4HTML/MapML.js/graphs/contributors"
+    }
+  ],
+  "scripts": {
+    "build": "grunt clean:dist copy:main copy:images customRollup cssmin"
+  },
+  "devDependencies": {
+    "@rollup/plugin-alias": "^5.1.1",
+    "@rollup/plugin-legacy": "^3.0.2",
+    "@rollup/plugin-node-resolve": "^15.2.3",
+    "@rollup/plugin-terser": "^0.4.4",
+    "diff": "^5.1.0",
+    "grunt": "^1.4.0",
+    "grunt-contrib-clean": "^2.0.0",
+    "grunt-contrib-concat": "~1.0.0",
+    "grunt-contrib-copy": "~1.0.0",
+    "grunt-contrib-cssmin": "^4.0.0",
+    "grunt-contrib-jshint": "~3.2.0",
+    "grunt-contrib-watch": "~1.1.0",
+    "grunt-html": "^15.2.2",
+    "grunt-prettier": "^2.2.0",
+    "leaflet": "^1.9.4",
+    "leaflet.locatecontrol": "git+https://github.com/Maps4HTML/leaflet-locatecontrol.git#04001e9ecd4c842069920f3e85179f5b531c6718",
+    "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension.git#3b838e8809ae77cdfc551f7b7f80ac134a0ddb4f",
+    "media-query-parser": "file:../../vendor/media-query-parser",
+    "media-query-solver": "file:../../vendor/media-query-solver",
+    "proj4": "^2.23.0",
+    "proj4leaflet": "git+https://github.com/Maps4HTML/proj4leaflet.git#es-module",
+    "protomaps-leaflet": "^4.0.1",
+    "rollup": "^3.29.5"
+  },
+  "files": [
+    "dist",
+    "LICENSE.md",
+    "README.md",
+    "CONTRIBUTING.md"
+  ]
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Templated MapML tiles (rel=tile type=text/mapml) Test</title>
+    <style>
+      map-layer {
+        display: none;
+      }
+    </style>
+    <script type="module" src="/src/index.js"></script>
+  </head>
+  <body>
+    <mapml-viewer
+      style="width: 512px; height: 512px"
+      projection="OSMTILE"
+      zoom="12"
+      lat="44.43624007037486"
+      lon="-103.75010212355214"
+      controls
+    >
+      <map-layer label="Spearfish" checked>
+        <!-- Layer-scoped styles: GeoServer sends the tile documents with
+             mapmlskipheadstyles:true, so this is the ONLY source of feature
+             styling for the tiled content. -->
+        <map-style>
+          .bbox {display:none} .simple_streams-r1-s1{stroke-opacity:1.0;
+          stroke-width:2.0; stroke:#003EBA; stroke-linecap:butt}
+          .restricted-r1-s1{stroke-opacity:1.0; stroke-width:1.0; fill:#FF0000;
+          fill-opacity:0.7; stroke:#AA0000; stroke-linecap:butt}
+        </map-style>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input
+            name="z"
+            type="zoom"
+            value="18"
+            min="0"
+            max="18"
+          ></map-input>
+          <map-input
+            name="x"
+            type="location"
+            axis="column"
+            units="tilematrix"
+            min="55430"
+            max="55616"
+          ></map-input>
+          <map-input
+            name="y"
+            type="location"
+            axis="row"
+            units="tilematrix"
+            min="94810"
+            max="94944"
+          ></map-input>
+          <map-link
+            data-testid="mapml-tile-link"
+            tref="/test/fixtures/mapml-tiles/{z}/{x}/{y}.mapml"
+            rel="tile"
+            type="text/mapml"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

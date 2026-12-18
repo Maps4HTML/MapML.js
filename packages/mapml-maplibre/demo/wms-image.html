@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WMS-shaped rel="image" fixture</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+        }
+
+        mapml-viewer {
+            display: block;
+            width: 100%;
+            height: 100vh;
+        }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+</head>
+
+<body>
+    <!--
+      Two <map-layer>s, one per coordinate system the WMS server
+      might expect its BBOX in. Both target fake hosts that the
+      Playwright test intercepts via `page.route`, returning a
+      1x1 PNG so MapLibre's image source loads without hitting a
+      real network.
+
+      - lyr-pcrs uses `units="pcrs"` inputs; the server receives
+        BBOX in Web Mercator metres.
+      - lyr-gcrs uses `units="gcrs"` inputs; the server receives
+        BBOX in longitude/latitude degrees.
+
+      Both declare `type="width"` / `type="height"` inputs so the
+      WIDTH= and HEIGHT= query params match the viewport CSS-pixel
+      dimensions on every moveend.
+    -->
+    <mapml-viewer projection="OSMTILE" lat="45" lon="-75" zoom="4" controls>
+        <map-layer data-testid="lyr-pcrs" label="PCRS WMS" checked>
+            <map-link rel="license" href="https://example.test/license" title="Example WMS License"></map-link>
+            <map-extent units="OSMTILE" checked hidden>
+                <map-input name="z" type="zoom" min="0" max="18"></map-input>
+                <map-input name="w" type="width"></map-input>
+                <map-input name="h" type="height"></map-input>
+                <map-input name="xmin" type="location" units="pcrs" axis="easting" position="top-left"></map-input>
+                <map-input name="ymin" type="location" units="pcrs" axis="northing" position="bottom-left"></map-input>
+                <map-input name="xmax" type="location" units="pcrs" axis="easting" position="bottom-right"></map-input>
+                <map-input name="ymax" type="location" units="pcrs" axis="northing" position="top-right"></map-input>
+                <map-link rel="image"
+                    tref="https://wms-pcrs.example.test/wms?SERVICE=WMS&amp;REQUEST=GetMap&amp;CRS=EPSG:3857&amp;WIDTH={w}&amp;HEIGHT={h}&amp;BBOX={xmin},{ymin},{xmax},{ymax}"></map-link>
+            </map-extent>
+        </map-layer>
+
+        <map-layer data-testid="lyr-gcrs" label="GCRS WMS" checked>
+            <map-extent units="OSMTILE" checked hidden>
+                <map-input name="z" type="zoom" min="0" max="18"></map-input>
+                <map-input name="w" type="width"></map-input>
+                <map-input name="h" type="height"></map-input>
+                <map-input name="w0" type="location" units="gcrs" axis="longitude" position="top-left"></map-input>
+                <map-input name="s0" type="location" units="gcrs" axis="latitude" position="bottom-left"></map-input>
+                <map-input name="e0" type="location" units="gcrs" axis="longitude" position="bottom-right"></map-input>
+                <map-input name="n0" type="location" units="gcrs" axis="latitude" position="top-right"></map-input>
+                <map-link rel="image"
+                    tref="https://wms-gcrs.example.test/wms?SERVICE=WMS&amp;REQUEST=GetMap&amp;CRS=EPSG:4326&amp;WIDTH={w}&amp;HEIGHT={h}&amp;BBOX={w0},{s0},{e0},{n0}"></map-link>
+            </map-extent>
+        </map-layer>
+
+    </mapml-viewer>
+
+    <!--
+      Bad-input templates used by the warn-and-skip tests. Cloned
+      into the viewer at runtime so each test can observe the
+      resulting console warning and assert no layer was added.
+    -->
+    <template data-testid="bad-axis">
+        <map-layer data-testid="lyr-bad-axis" label="BadAxis" checked>
+            <map-extent units="OSMTILE" checked hidden>
+                <map-input name="w" type="width"></map-input>
+                <map-input name="h" type="height"></map-input>
+                <!-- axis="column" is tilematrix-only, not viewport-bbox. -->
+                <map-input name="col" type="location" units="tilematrix" axis="column" position="top-left"></map-input>
+                <map-link rel="image" tref="https://bad-axis.example.test/wms?w={w}&amp;h={h}&amp;c={col}"></map-link>
+            </map-extent>
+        </map-layer>
+    </template>
+
+    <template data-testid="no-tref">
+        <map-layer data-testid="lyr-no-tref" label="NoTref" checked>
+            <map-extent units="OSMTILE" checked hidden>
+                <map-link rel="image"></map-link>
+            </map-extent>
+        </map-layer>
+    </template>
+</body>
+
+</html>

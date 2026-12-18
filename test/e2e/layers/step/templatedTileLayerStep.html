@@ -6,9 +6,16 @@
   <script type="module" src="../mapml.js"></script>
   <style>
     html {height: 100%} body {height: inherit} * {margin: 0;padding: 0;}
+    map-layer {display: none}
   </style>
 </head>
 <body>
+<!-- A painting (Henri Rousseau, The Banks of the Bièvre near Bicêtre, public
+     domain), tiled by maps4html.org/TiledArt-Rousseau as a Tile Map Service
+     at zooms 0 to 4, here in the western hemisphere. The tiles this spec's
+     views need are vendored in data/tiles/tms. With step="3", the link's
+     tiles are fetched at zoom 0 for zooms 0 to 2, at zoom 3 for zooms 3
+     and 4, and past its native max (zooms 5 to 7) at 4. -->
 <mapml-viewer style="width: 600px;height:600px" projection="WGS84" zoom="1" lat="-10" lon="-112" controls>
 
   <map-layer label="Inline Countries" checked>
@@ -19,7 +26,7 @@
       <map-input name="row" type="location" axis="row" units="tilematrix" min="0" max="2"></map-input>
       <map-input name="col" type="location" axis="column" units="tilematrix" min="0" max="2"></map-input>
 
-      <map-link tms rel="tile" tref="https://maps4html.org/TiledArt-Rousseau/TheBanksOfTheBièvreNearBicêtre/{zoomLevel}/{col}/{row}.png" ></map-link>
+      <map-link tms rel="tile" tref="../tiles/tms/{zoomLevel}/{col}/{row}.png" ></map-link>
 
     </map-extent>
   </map-layer>

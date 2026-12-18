@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Search Disabled State Test (OSMTILE)</title>
+  <meta charset="UTF-8">
+  <script type="module" src="mapml.js"></script>
+  <style>
+    html { height: 100% }
+    body { height: inherit; margin: 0; padding: 0; }
+  </style>
+</head>
+<body>
+  <!-- OSMTILE counterpart of searchDisabled.html: the local layer draws the
+       local OSMTILE tiles (zoom 0-1), and the remote layer's documents are
+       the OSMTILE ones in /data/osmtile. -->
+  <mapml-viewer data-testid="viewer" style="height: 400px; width: 500px;"
+      projection="OSMTILE" zoom="1" lat="47" lon="-92" controls
+      controlslist="search">
+    <map-layer data-testid="local-layer" label="Local Layer" checked>
+      <map-extent units="OSMTILE" checked hidden>
+        <map-input name="z" type="zoom" value="1" min="0" max="1"></map-input>
+        <map-input name="x" type="location" units="tilematrix" axis="column" min="0" max="1"></map-input>
+        <map-input name="y" type="location" units="tilematrix" axis="row" min="0" max="1"></map-input>
+        <map-link rel="tile" tref="/data/osmtile/{z}/{x}/{y}.png"></map-link>
+      </map-extent>
+    </map-layer>
+    <map-layer data-testid="remote-layer" label="Remote Layer" src="/data/osmtile/no-search-layer.mapml" checked>
+    </map-layer>
+  </mapml-viewer>
+</body>
+</html>

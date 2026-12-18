@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>mapml-viewerScaleWGS84.html</title>
+  <meta charset="UTF-8">
+  <script type="module" src="mapml.js"></script>
+  <style>
+    html {
+      height: 100%
+    }
+
+    body {
+      height: inherit
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- The WGS84 counterpart of mapml-viewer.html, for
+       mapml-viewerScale.test.js. The layer's tiles are templatedTileLayer's
+       countries, whose documents stop at zoom 2, but the map zooms from 0 to
+       18 (the layer's map-meta). At zoom 2 the view stays inside the world
+       (beyond it, see docs/CONTRACT.md "WGS84 extents"). -->
+  <mapml-viewer data-testid="testviewer" style="height: 600px;width:500px;" projection="WGS84" zoom="2" lat="0" lon="10" controls>
+    <map-layer data-testid="testlayer" label="WGS84 - INLINE" checked>
+      <map-meta name="zoom" content="min=0,max=18"></map-meta>
+      <map-extent units="WGS84" checked hidden>
+        <map-input name="zoomLevel" type="zoom" min="0" max="2"></map-input>
+        <map-input name="row" type="location" axis="row" units="tilematrix"></map-input>
+        <map-input name="col" type="location" axis="column" units="tilematrix"></map-input>
+        <map-link rel="tile" type="text/mapml" tref="data/wgs84/{zoomLevel}/r{row}_c{col}.mapml"></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+</body>
+
+</html>

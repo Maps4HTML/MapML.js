@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Multiple Extents Test (OSMTILE)</title>
+  <meta charset="UTF-8">
+  <!-- OSMTILE counterpart of multipleExtents.html: a layer with a tile extent
+       and a features extent, and a layer with one hidden image extent. At the
+       initial view (zoom 3) the tile extent (tilematrix columns and rows 1 to 3)
+       covers the top of the map and the features extent (longitude -80 to
+       -60, latitude 21 to 60) the middle; as in upstream's fixture, panning
+       south 7 times by keyboard leaves only the features extent in view and
+       once more leaves neither. The features are in
+       data/tiles/osmtile/multipleExtents_features.mapml. -->
+  <script type="module" src="mapml.js"></script>
+  <style>
+    html {
+      height: 100%
+    }
+
+    body {
+      height: inherit
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    map-layer {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <mapml-viewer style="width: 500px;height: 500px;" projection="OSMTILE" zoom="3" lat="64" lon="-90" controls>
+    <map-layer data-testid="multiple-extents" label="Multiple Extents" checked>
+      <map-extent data-testid="cbmt-extent" label="cbmt" units="OSMTILE" checked>
+        <map-input name="zoomLevel" type="zoom" value="3" min="0" max="3" ></map-input>
+        <map-input name="row" type="location" axis="row" units="tilematrix" min="1" max="3" ></map-input>
+        <map-input name="col" type="location" axis="column" units="tilematrix" min="1" max="3" ></map-input>
+        <map-link data-testid="cbmt-template" rel='tile' tref='/data/osmtile/{zoomLevel}/{col}/{row}.png' ></map-link>
+      </map-extent>
+      <map-extent data-testid="alabama-extent" label="alabama_feature" units="OSMTILE" checked>
+        <map-input name="z" type="zoom" min="2" max="18" value="0"></map-input>
+        <map-input name="xmin" type="location" units="gcrs" axis="longitude" position="top-left" min="-80" max="-60" ></map-input>
+        <map-input name="ymin" type="location" units="gcrs" axis="latitude" position="bottom-right" min="21" max="60" ></map-input>
+        <map-input name="xmax" type="location" units="gcrs" axis="longitude" position="bottom-right" min="-80" max="-60" ></map-input>
+        <map-input name="ymax" type="location" units="gcrs" axis="latitude" position="top-left" min="21" max="60" ></map-input>
+        <map-link rel="features" tref="data/multipleExtents_features.mapml?{xmin}{ymin}{xmax}{ymax}{z}" ></map-link>
+      </map-extent>
+    </map-layer>
+    <map-layer data-testid="single-extent" label="One hidden Extent" checked>
+      <map-extent units="OSMTILE" checked hidden>
+        <map-meta name="zoom" content="min=2,max=4"></map-meta>
+        <map-input name="w" type="width" ></map-input>
+        <map-input name="h" type="height" ></map-input>
+        <map-input name="xmin" type="location" units="pcrs" position="top-left" axis="easting"></map-input>
+        <map-input name="ymin" type="location" units="pcrs" position="bottom-left" axis="northing"></map-input>
+        <map-input name="xmax" type="location" units="pcrs" position="top-right" axis="easting"></map-input>
+        <map-input name="ymax" type="location" units="pcrs" position="top-left" axis="northing"></map-input>
+        <map-link rel="image"
+          tref="images/toporama_en.jpg?SERVICE=WMS&REQUEST=GetMap&FORMAT=image/jpeg&TRANSPARENT=FALSE&STYLES=&VERSION=1.3.0&LAYERS=WMS-Toporama&WIDTH={w}&HEIGHT={h}&CRS=EPSG:3857&BBOX={xmin},{ymin},{xmax},{ymax}&m4h=t" ></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+  <textarea name="message" rows="10" cols="100"></textarea>
+</body>
+
+</html>

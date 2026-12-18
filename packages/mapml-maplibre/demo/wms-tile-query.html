@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tile-shaped WMS rel="query" fixture</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+        }
+
+        mapml-viewer {
+            display: block;
+            width: 100%;
+            height: 100vh;
+        }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+</head>
+
+<body>
+    <!--
+      GeoServer's tile-shaped WMS output: `<map-input units="tilematrix">`
+      redefines the bbox corners as being scoped to *each tile being
+      requested*, not the whole viewport. The same four corner tokens
+      feed both the `rel="tile"` GetMap-per-tile image request and the
+      `rel="query"` GetFeatureInfo request; the query additionally uses
+      tile-local `x={i}`/`y={j}` pixel offsets (0..255 within the tile
+      the click landed in) rather than viewport pixels.
+
+      `units="tilematrix"` is the signal that these inputs are per-tile;
+      `rel="tile"` on the `<map-input>` is optional sugar. Hosts are
+      fake `.example.test` names intercepted by the Playwright test.
+    -->
+    <mapml-viewer projection="OSMTILE" lat="-42" lon="147" zoom="5" controls>
+        <map-layer data-testid="tasmania" label="Tasmania" checked>
+            <map-extent units="OSMTILE" label="Tasmania" checked="checked">
+                <map-input name="z" type="zoom" min="0" max="18"></map-input>
+                <map-input name="txmin" type="location" rel="tile" position="top-left" axis="easting"
+                    units="tilematrix"></map-input>
+                <map-input name="tymin" type="location" rel="tile" position="bottom-left" axis="northing"
+                    units="tilematrix"></map-input>
+                <map-input name="txmax" type="location" rel="tile" position="top-right" axis="easting"
+                    units="tilematrix"></map-input>
+                <map-input name="tymax" type="location" rel="tile" position="top-left" axis="northing"
+                    units="tilematrix"></map-input>
+                <map-link rel="tile"
+                    tref="https://wmstile.example.test/geoserver/topp/wms?request=GetMap&amp;crs=MapML:OSMTILE&amp;service=WMS&amp;bbox={txmin},{tymin},{txmax},{tymax}&amp;layers=tasmania_boundary&amp;format=image/png&amp;width=256&amp;styles=green&amp;version=1.3.0&amp;transparent=true&amp;height=256"></map-link>
+                <map-input name="i" type="location" axis="i" units="tile"></map-input>
+                <map-input name="j" type="location" axis="j" units="tile"></map-input>
+                <map-link rel="query"
+                    tref="https://wmsquery.example.test/geoserver/topp/wms?request=GetFeatureInfo&amp;query_layers=tasmania_boundary&amp;crs=MapML:OSMTILE&amp;bbox={txmin},{tymin},{txmax},{tymax}&amp;version=1.3.0&amp;transparent=true&amp;service=WMS&amp;layers=tasmania_boundary&amp;width=256&amp;x={i}&amp;feature_count=50&amp;y={j}&amp;styles=green&amp;info_format=text/mapml&amp;height=256"></map-link>
+            </map-extent>
+        </map-layer>
+    </mapml-viewer>
+</body>
+
+</html>

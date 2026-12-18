@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>&lt;area is="map-area"&gt; — image-map areas as map geometry</title>
+    <style>
+      /* Areas are styled with the SVG presentation properties, exactly
+         as in MapML.js: the element's computed style drives the paint. */
+      area {
+        fill: #3388ff;
+        fill-opacity: 0.3;
+        stroke: #3388ff;
+        stroke-width: 3;
+      }
+      area#circle-area {
+        fill: #d62728;
+        stroke: #d62728;
+      }
+      area#poly-area {
+        fill: #2ca02c;
+        stroke: #2ca02c;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <h1><code>&lt;area is="map-area"&gt;</code></h1>
+
+    <p>
+      Pixel <code>coords</code> from the image map are unprojected against the
+      map's initial view, so the shapes become geographic and pan / zoom with
+      the map. Each area's <code>href</code> is followed on click or keyboard
+      activation.
+    </p>
+
+    <map
+      is="web-map"
+      data-testid="area-map"
+      name="areamap"
+      width="600"
+      height="400"
+      projection="OSMTILE"
+      lat="45.4"
+      lon="-75.7"
+      zoom="10"
+      controls
+    >
+      <map-caption>Ottawa, with image-map areas</map-caption>
+      <map-layer label="OpenStreetMap" checked>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="19"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            type="image/png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+      <area
+        is="map-area"
+        id="rect-area"
+        data-testid="rect-area"
+        shape="rect"
+        coords="50,50,200,150"
+        href="https://example.com/rect"
+        alt="Rectangular area"
+      />
+      <area
+        is="map-area"
+        id="circle-area"
+        data-testid="circle-area"
+        shape="circle"
+        coords="380,120,60"
+        href="https://example.com/circle"
+        alt="Circular area"
+      />
+      <area
+        is="map-area"
+        id="poly-area"
+        data-testid="poly-area"
+        shape="poly"
+        coords="120,300,300,250,340,360,160,380"
+        href="https://example.com/poly"
+        alt="Polygonal area"
+      />
+    </map>
+  </body>
+</html>

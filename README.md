@@ -15,6 +15,36 @@ $ npm install @maps4html/mapml
 
 See [instructions](https://maps4html.org/web-map-doc/docs/installation#install-the-mapml-viewer-suite-of-custom-elements) for further details.
 
+### Choosing an implementation
+
+The package holds three implementations of the same elements, each as a
+`mapml.js` in its own folder of `dist/`:
+
+| Load                             | Implementation                                |
+| -------------------------------- | --------------------------------------------- |
+| `dist/mapml.js`                  | MapML.js, on Leaflet (as in earlier releases) |
+| `dist/mapml-leaflet/mapml.js`    | the same                                      |
+| `dist/mapml-openlayers/mapml.js` | MapML-OpenLayers                              |
+| `dist/mapml-maplibre/mapml.js`   | MapML-MapLibre                                |
+
+```html
+<script type="module" src="https://unpkg.com/@maps4html/mapml/dist/mapml-openlayers/mapml.js"></script>
+```
+
+Or let the page choose with `dist/mapml-loader.js` and a `data-impl` of
+`leaflet` (the default), `openlayers` or `maplibre` (a `?impl=` query
+parameter on the page wins):
+
+```html
+<script src="https://unpkg.com/@maps4html/mapml/dist/mapml-loader.js" data-impl="maplibre"></script>
+```
+
+The loader loads the implementation after the page's other scripts, so a
+script that calls the elements' methods waits for them first, e.g. with
+`await customElements.whenDefined('mapml-viewer')`. Each `mapml.js` starts
+with a comment naming its implementation, and sets `M.implementation` to
+`'leaflet'`, `'openlayers'` or `'maplibre'`.
+
 ## Usage
 
 You create a map with one or more layers via the &lt;mapml-viewer> HTML tag. Add
@@ -40,6 +70,32 @@ OR inline content
   </map-layer>
 </mapml-viewer>
 ```
+
+## Development
+
+This repository holds three implementations of the MapML custom elements,
+and the test suite they share:
+
+| Folder                                                   | What                                                          |
+| -------------------------------------------------------- | ------------------------------------------------------------- |
+| [packages/mapml-leaflet](packages/mapml-leaflet)         | MapML.js on [Leaflet](https://leafletjs.com/), the reference   |
+| [packages/mapml-openlayers](packages/mapml-openlayers)   | MapML-OpenLayers, on [OpenLayers](https://openlayers.org/)     |
+| [packages/mapml-maplibre](packages/mapml-maplibre)       | MapML-MapLibre, on [MapLibre GL JS](https://maplibre.org/)     |
+| [test](test)                                             | the cross-port end-to-end suite, run against all three         |
+
+```console
+$ npm ci                    # installs everything, and Playwright's browsers
+$ npm run build             # builds all three (or build:leaflet, build:openlayers, build:maplibre)
+$ npm test                  # the cross-port suite against all three (or test:leaflet, ...)
+$ npm run test:packages     # each implementation's own tests
+$ npm run experiments       # build, then copy each build into the experiments checkout beside this one
+$ npm run experiments:copy  # copy the existing builds only
+```
+
+A feature is developed in one implementation's folder, tested with the
+cross-port suite (see [test/README.md](test/README.md)), then ported to the
+others. [test/docs/CONTRACT.md](test/docs/CONTRACT.md) says what the suite
+expects of every implementation.
 
 ## Contributing
 

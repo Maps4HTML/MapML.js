@@ -1,0 +1,54 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-meta charset="UTF-8"></map-meta>
+    <map-meta content="text/mapml" http-equiv="Content-Type"></map-meta>
+    <map-meta name="projection" content="OSMTILE"></map-meta>
+    <map-meta name="cs" content="pcrs"></map-meta>
+    <map-meta name="extent" content="top-left-easting=-11562876.52,top-left-northing=5543397.10,bottom-right-easting=-11535972.86,bottom-right-northing=5522909.35"></map-meta>
+  </map-head>
+  <map-body>
+    <map-tile col="867" row="1481" zoom="12" src="/test/fixtures/tiles/12/867/1481.png"></map-tile>
+    <map-feature id="streams.17" class="simple_streams-r1-s1">
+      <map-geometry>
+        <map-linestring>
+          <map-coordinates>-1.154658E7 5540650 -1.154671E7 5541060 -1.154662E7 5541140 -1.154663E7 5541250 -1.154651E7 5541280 -1.154648E7 5541530 -1.154637E7 5541530 -1.154647E7 5541800 -1.154641E7 5541990 -1.154619E7 5542010 -1.154616E7 5542370 -1.154594E7 5542510 -1.154588E7 5542690 -1.154563E7 5542720 -1.154557E7 5543100</map-coordinates>
+        </map-linestring>
+      </map-geometry>
+    </map-feature>
+    <map-feature id="streams.19" class="simple_streams-r1-s1">
+      <map-geometry>
+        <map-linestring>
+          <map-coordinates>-1.154615E7 5538460 -1.154611E7 5538720 -1.154623E7 5538810 -1.154635E7 5539100 -1.15461E7 5539280 -1.154601E7 5539470 -1.154608E7 5539550 -1.154631E7 5539610 -1.154619E7 5539800 -1.15463E7 5540050 -1.154654E7 5540330 -1.154652E7 5540500 -1.154658E7 5540650</map-coordinates>
+        </map-linestring>
+      </map-geometry>
+    </map-feature>
+    <map-feature id="streams.21" class="simple_streams-r1-s1">
+      <map-geometry>
+        <map-linestring>
+          <map-coordinates>-1.154569E7 5537860 -1.154575E7 5537980 -1.154588E7 5537930 -1.1546E7 5538060 -1.154601E7 5538240 -1.154615E7 5538460</map-coordinates>
+        </map-linestring>
+      </map-geometry>
+    </map-feature>
+    <map-feature id="streams.22" class="simple_streams-r1-s1">
+      <map-geometry>
+        <map-linestring>
+          <map-coordinates>-1.154688591493304E7 5537709.82443359 -1.154684E7 5537750 -1.154683E7 5537870 -1.154658E7 5538180 -1.154638E7 5538270 -1.154629E7 5538440 -1.154615E7 5538460</map-coordinates>
+        </map-linestring>
+      </map-geometry>
+    </map-feature>
+    <map-feature id="streams.24" class="simple_streams-r1-s1">
+      <map-geometry>
+        <map-linestring>
+          <map-coordinates>-1.154504875058594E7 5542619.08750658 -1.154505E7 5542620 -1.154514E7 5542770 -1.15454E7 5542920 -1.154546E7 5543030 -1.154557E7 5543100</map-coordinates>
+        </map-linestring>
+      </map-geometry>
+    </map-feature>
+    <map-feature id="streams.25" class="simple_streams-r1-s1">
+      <map-geometry>
+        <map-linestring>
+          <map-coordinates>-1.154892443550331E7 5537709.82443359 -1.154892E7 5537720 -1.154842E7 5538160 -1.154841E7 5538250 -1.154831E7 5538370 -1.154806E7 5538510 -1.154807E7 5538590 -1.154797E7 5538800 -1.154803E7 5539130 -1.154783E7 5539510 -1.154761E7 5539590 -1.154746E7 5539740 -1.154738E7 5539890 -1.154716E7 5540030 -1.154711E7 5540260 -1.154658E7 5540650</map-coordinates>
+        </map-linestring>
+      </map-geometry>
+    </map-feature>
+  </map-body>
+</mapml->

@@ -1,459 +1,213 @@
-// MOVED to mapml-test: test/e2e/elements/map-tile/map-tile.test.js (see mapml-test docs/PLAN.md)
-import { test, expect, chromium } from '@playwright/test';
+// Converted for all implementations (mapml-test docs/PLAN.md). Upstream:
+// MapML.js test/e2e/elements/map-tile/map-tile.test.js.
+//
+// <map-tile> elements added to or removed from a <map-layer> are drawn, or
+// stop being drawn, and of two tiles at the same position the last one is
+// drawn. Upstream compared whole-page Leaflet screenshots and read
+// MapML.js's internals (_tileDiv, _tileLayer._container, the shadow root's
+// <img>s), after fixed sleeps, in one persistent context. Here each test
+// loads its own page (D4), in CBMTILE on upstream's fixture and in OSMTILE on
+// a counterpart (D3), and what is drawn is judged by pixels (D5): each tile
+// image (D8) is mostly one colour that nothing else on the map has, so a
+// capture says which tiles are drawn. Upstream's "changing src attribute
+// updates tile image" is elements/map-tile/map-tile-row-col-zoom-immutable's
+// "src attribute can still be changed after initialization".
+//
+// Added with the port tests, batch 6, from MapML-OpenLayers
+// test/static-tiles.test.js: a <map-tile>'s extent is its cell of the tile
+// matrix, and its zoom range is its zoom alone.
+import { test, expect } from '@playwright/test';
+import { requires } from '../../../helpers/capabilities.js';
+import {
+  countPixelsOfColour,
+  settledMapPixels
+} from '../../../helpers/render.js';
 
-// These are whole-viewport golden images. Browser upgrades routinely shift
-// anti-aliased/colour-converted pixels by +/-1 in a single channel, which is
-// invisible but trips exact comparison. Allow a handful of such pixels: a real
-// tile appearing or disappearing differs by tens of thousands of pixels.
-const SNAPSHOT_OPTIONS = { maxDiffPixels: 100 };
+const PROJECTIONS = {
+  CBMTILE: 'map-tile-test.html',
+  OSMTILE: 'map-tile-testOSMTILE.html'
+};
 
-test.describe('Map Tile Dynamic Updates Tests', () => {
-  let page;
-  let context;
+const VIEWER = '[data-testid="viewer"]';
+// The middle of the map, clear of the controls (their shadows reach 50px in).
+const SIZE = 360;
+// The middle of the tile under the map centre.
+const CENTRE = 40;
+// MapML-MapLibre's GPU may round a channel one level differently between
+// two renders of the same thing.
+const SAME = 2;
+// The dominant colours of data/tiles/{red,green,blue}-tile.png.
+const COLOURS = {
+  red: [237, 28, 36],
+  green: [34, 177, 76],
+  blue: [0, 162, 232]
+};
 
-  test.beforeAll(async function () {
-    context = await chromium.launchPersistentContext('', { slowMo: 500 });
-    page =
-      context.pages().find((page) => page.url() === 'about:blank') ||
-      (await context.newPage());
-    await page.goto('map-tile-test.html');
+async function open(page, file) {
+  await page.goto(file, { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
+  await page.locator(VIEWER).evaluate((v) => v.whenLayersReady());
+}
+
+// The tile under the map centre, at the map's zoom.
+const centreTile = (page) =>
+  page.locator(VIEWER).evaluate((v) => {
+    const zoom = +v.zoom;
+    const tl = v.extent.topLeft.tilematrix[zoom];
+    const br = v.extent.bottomRight.tilematrix[zoom];
+    return {
+      zoom,
+      col: Math.floor((tl.horizontal + br.horizontal) / 2),
+      row: Math.floor((tl.vertical + br.vertical) / 2)
+    };
   });
 
-  test('removing map-tile from DOM removes it from map rendering', async () => {
-    // Wait for initial rendering
-    await page.waitForTimeout(1000);
+// Append a <map-tile> for `tile` ({zoom, col, row}) drawn from `colour`'s
+// image to the layer.
+const addTile = (page, tile, colour) =>
+  page.locator('map-layer').evaluate(
+    (layer, { tile, src }) => {
+      const t = document.createElement('map-tile');
+      t.setAttribute('zoom', tile.zoom);
+      t.setAttribute('row', tile.row);
+      t.setAttribute('col', tile.col);
+      t.setAttribute('src', src);
+      layer.appendChild(t);
+    },
+    { tile, src: `tiles/${colour}-tile.png` }
+  );
 
-    // Debug: Check initial state
-    const debugInfo = await page.evaluate(() => {
-      const tiles = document.querySelectorAll('map-tile');
-      const mapZoom = document.querySelector('mapml-viewer')._map.getZoom();
+// Which tile colours a settled capture of the middle `size` px of the map
+// shows.
+async function shown(page, size) {
+  const capture = await settledMapPixels(page, VIEWER, size);
+  const out = {};
+  for (const [name, rgb] of Object.entries(COLOURS)) {
+    out[name] = (await countPixelsOfColour(page, capture, rgb, SAME)) > 0;
+  }
+  return out;
+}
 
-      const tileInfo = Array.from(tiles).map((tile) => ({
-        zoom: tile.getAttribute('zoom'),
-        row: tile.getAttribute('row'),
-        col: tile.getAttribute('col'),
-        hasDiv: tile._tileDiv !== undefined,
-        isVisible: tile._tileDiv
-          ? !tile._tileDiv.style.display ||
-            tile._tileDiv.style.display !== 'none'
-          : false
-      }));
+const expectShown = (page, expected, size = SIZE) =>
+  expect
+    .poll(() => shown(page, size))
+    .toEqual({ red: false, green: false, blue: false, ...expected });
 
-      return {
-        mapZoom,
-        totalTiles: tiles.length,
-        renderedTiles: tileInfo.filter((t) => t.hasDiv).length,
-        visibleTiles: tileInfo.filter((t) => t.isVisible).length,
-        tilesByZoom: tileInfo.reduce((acc, t) => {
-          acc[t.zoom] = (acc[t.zoom] || 0) + 1;
-          return acc;
-        }, {}),
-        renderedByZoom: tileInfo
-          .filter((t) => t.hasDiv)
-          .reduce((acc, t) => {
-            acc[t.zoom] = (acc[t.zoom] || 0) + 1;
-            return acc;
-          }, {})
-      };
-    });
-
-    expect(debugInfo.totalTiles).toBeGreaterThan(0);
-
-    // Take screenshot before removal
-    const beforeScreenshot = await page.screenshot({ fullPage: false });
-    expect(beforeScreenshot).toMatchSnapshot(
-      'before-tile-removal.png',
-      SNAPSHOT_OPTIONS
-    );
-
-    // Remove specific tiles that are currently at the map zoom level
-    const removedTiles = await page.evaluate(() => {
-      const mapZoom = document.querySelector('mapml-viewer')._map.getZoom();
-      const tiles = document.querySelectorAll(`map-tile[zoom="${mapZoom}"]`);
-      const removed = [];
-
-      // Remove first 3 tiles at current zoom level
-      for (let i = 0; i < Math.min(3, tiles.length); i++) {
-        removed.push({
-          zoom: tiles[i].getAttribute('zoom'),
-          row: tiles[i].getAttribute('row'),
-          col: tiles[i].getAttribute('col'),
-          hadDiv: tiles[i]._tileDiv !== undefined
-        });
-        tiles[i].remove();
-      }
-
-      return {
-        mapZoom,
-        removedCount: removed.length,
-        removed
-      };
-    });
-
-    // Wait for redraw to complete
-    await page.waitForTimeout(1000);
-
-    // Check final state
-    const finalDebugInfo = await page.evaluate(() => {
-      const tiles = document.querySelectorAll('map-tile');
-      const mapZoom = document.querySelector('mapml-viewer')._map.getZoom();
-
-      const tileInfo = Array.from(tiles).map((tile) => ({
-        zoom: tile.getAttribute('zoom'),
-        hasDiv: tile._tileDiv !== undefined
-      }));
-
-      return {
-        totalTiles: tiles.length,
-        renderedTiles: tileInfo.filter((t) => t.hasDiv).length,
-        renderedAtCurrentZoom: tileInfo.filter(
-          (t) => t.hasDiv && t.zoom === mapZoom
-        ).length
-      };
-    });
-
-    // Take screenshot after removal to show visual difference
-    const afterScreenshot = await page.screenshot({ fullPage: false });
-    expect(afterScreenshot).toMatchSnapshot(
-      'after-tile-removal.png',
-      SNAPSHOT_OPTIONS
-    );
-
-    // The test should pass if we removed tiles successfully
-    expect(removedTiles.removedCount).toBeGreaterThan(0);
-  });
-
-  test('removing the last map-tile in a sequence removes MapTileLayer container', async () => {
-    // Reset by reloading the page
-    await page.reload();
-    await page.waitForTimeout(1000);
-
-    const viewer = page.getByTestId('viewer');
-    let nTiles = await viewer.evaluate(
-      (v) => v.querySelectorAll('map-tile').length
-    );
-    expect(nTiles).toEqual(15);
-    const containerConnected = await viewer.evaluate((v) => {
-      v.querySelector('map-tile')._tileLayer._container.setAttribute(
-        'data-testid',
-        'test-tile-container'
-      );
-      return v.querySelector('map-tile')._tileLayer._container.isConnected;
-    });
-    expect(containerConnected).toBe(true);
-    nTiles = await viewer.evaluate((v) => {
-      v.querySelectorAll('map-tile').forEach((el) => el.remove());
-      return v.querySelectorAll('map-tile').length;
-    });
-    expect(nTiles).toEqual(0);
-    await expect(page.getByTestId('test-tile-container')).toHaveCount(0);
-  });
-
-  test('adding map-tile to DOM renders it on map', async () => {
-    // Reset by reloading the page
-    await page.reload();
-    await page.waitForTimeout(1000);
-
-    // Take baseline screenshot
-    const baselineScreenshot = await page.screenshot({ fullPage: false });
-    expect(baselineScreenshot).toMatchSnapshot(
-      'baseline-before-adding.png',
-      SNAPSHOT_OPTIONS
-    );
-
-    // Add a new map-tile element to DOM at a visible location
-    await page.evaluate(() => {
-      const layer = document.querySelector('map-layer');
-      const newTile = document.createElement('map-tile');
-      newTile.setAttribute('zoom', '2');
-      newTile.setAttribute('row', '13');
-      newTile.setAttribute('col', '12');
-      newTile.setAttribute('src', 'tiles/green-tile.png');
-      layer.appendChild(newTile);
-    });
-
-    // Wait for the tile to be processed and rendered
-    await page.waitForTimeout(1000);
-
-    // Verify the new tile exists in DOM
-    const newTileExists = await page.evaluate(() => {
-      const newTile = document.querySelector('map-tile[row="13"][col="12"]');
-      return newTile !== null;
-    });
-
-    expect(newTileExists).toBe(true);
-
-    // Verify the new tile is part of a tile layer
-    const newTileInLayer = await page.evaluate(() => {
-      const newTile = document.querySelector('map-tile[row="13"][col="12"]');
-      return newTile && newTile._tileLayer !== undefined;
-    });
-
-    expect(newTileInLayer).toBe(true);
-
-    // Take screenshot after adding to show the tile was rendered
-    const afterAddingScreenshot = await page.screenshot({ fullPage: false });
-    expect(afterAddingScreenshot).toMatchSnapshot(
-      'after-adding-tile.png',
-      SNAPSHOT_OPTIONS
-    );
-  });
-
-  test('bidirectional links are properly cleaned up on removal', async () => {
-    // Reload to start fresh
-    await page.reload();
-    await page.waitForTimeout(1000);
-
-    // Get reference to a tile and its rendered div before removal
-    const tileInfo = await page.evaluate(() => {
-      const tile = document.querySelector('map-tile[zoom="2"]');
-      if (!tile) return null;
-
-      return {
-        hasTileDiv: tile._tileDiv !== undefined,
-        tileDivExists: tile._tileDiv ? true : false,
-        row: tile.getAttribute('row'),
-        col: tile.getAttribute('col'),
-        zoom: tile.getAttribute('zoom')
-      };
-    });
-
-    expect(tileInfo).toBeTruthy();
-    expect(tileInfo.hasTileDiv).toBe(true);
-
-    // Remove the tile from DOM
-    await page.evaluate((info) => {
-      const tile = document.querySelector(
-        `map-tile[zoom="${info.zoom}"][row="${info.row}"][col="${info.col}"]`
-      );
-      if (tile) {
-        tile.remove();
-      }
-    }, tileInfo);
-
-    // Wait for cleanup
-    await page.waitForTimeout(500);
-
-    // Verify the tile is no longer in DOM
-    const tileStillExists = await page.evaluate((info) => {
-      const tile = document.querySelector(
-        `map-tile[zoom="${info.zoom}"][row="${info.row}"][col="${info.col}"]`
-      );
-      return tile !== null;
-    }, tileInfo);
-
-    expect(tileStillExists).toBe(false);
-  });
-
-  test('changing src attribute updates tile image', async () => {
-    // Reset by reloading the page
-    await page.reload();
-    await page.waitForTimeout(1000);
-
-    // Find a tile and get initial src
-    const initialState = await page.evaluate(() => {
-      const mapZoom = document.querySelector('mapml-viewer')._map.getZoom();
-      const tile = document.querySelector(`map-tile[zoom="${mapZoom}"]`);
-
-      if (!tile) return null;
-
-      return {
-        row: tile.getAttribute('row'),
-        col: tile.getAttribute('col'),
-        zoom: tile.getAttribute('zoom'),
-        src: tile.getAttribute('src'),
-        hasDiv: tile._tileDiv !== undefined
-      };
-    });
-
-    expect(initialState).toBeTruthy();
-    expect(initialState.hasDiv).toBe(true);
-
-    // Take screenshot before src change
-    const beforeScreenshot = await page.screenshot({ fullPage: false });
-    expect(beforeScreenshot).toMatchSnapshot(
-      'before-src-change.png',
-      SNAPSHOT_OPTIONS
-    );
-
-    // Change the src attribute to a different color tile
-    const newSrc = initialState.src.includes('green')
-      ? 'tiles/red-tile.png'
-      : 'tiles/green-tile.png';
-
-    await page.evaluate(
-      (params) => {
-        const tile = document.querySelector(
-          `map-tile[zoom="${params.zoom}"][row="${params.row}"][col="${params.col}"]`
-        );
-        tile.setAttribute('src', params.newSrc);
-      },
-      { ...initialState, newSrc }
-    );
-
-    // Wait for image to load and update
-    await page.waitForTimeout(1500);
-
-    // Verify the src changed and tile is still rendered
-    const finalState = await page.evaluate((params) => {
-      const tile = document.querySelector(
-        `map-tile[zoom="${params.zoom}"][row="${params.row}"][col="${params.col}"]`
-      );
-
-      return {
-        tileExists: tile !== null,
-        hasDiv: tile ? tile._tileDiv !== undefined : false,
-        src: tile ? tile.getAttribute('src') : null
-      };
-    }, initialState);
-
-    expect(finalState.tileExists).toBe(true);
-    expect(finalState.hasDiv).toBe(true);
-    expect(finalState.src).toBe(newSrc);
-
-    // Take screenshot after src change
-    const afterScreenshot = await page.screenshot({ fullPage: false });
-    expect(afterScreenshot).toMatchSnapshot(
-      'after-src-change.png',
-      SNAPSHOT_OPTIONS
-    );
-  });
-
-  test('coordinate collision - last tile wins', async () => {
-    // Reset by reloading the page
-    await page.reload();
-    await page.waitForTimeout(1000);
-
-    // Create a new tile at a visible position first
-    await page.evaluate(() => {
-      const layer = document.querySelector('map-layer');
-      const newTile = document.createElement('map-tile');
-      newTile.setAttribute('zoom', '2');
-      newTile.setAttribute('row', '10');
-      newTile.setAttribute('col', '11');
-      newTile.setAttribute('src', 'tiles/red-tile.png');
-      newTile.id = 'test-tile-1';
-      layer.appendChild(newTile);
-    });
-
-    await page.waitForTimeout(1000);
-
-    // Verify first tile is rendered
-    const firstTileState = await page.evaluate(() => {
-      const tile = document.getElementById('test-tile-1');
-      return {
-        hasDiv: tile._tileDiv !== undefined,
-        position: `${tile.col}:${tile.row}:${tile.zoom}`
-      };
-    });
-
-    expect(firstTileState.hasDiv).toBe(true);
-
-    // Add a second tile at the same position
-    await page.evaluate(() => {
-      const layer = document.querySelector('map-layer');
-      const newTile = document.createElement('map-tile');
-      newTile.setAttribute('zoom', '2');
-      newTile.setAttribute('row', '10');
-      newTile.setAttribute('col', '11');
-      newTile.setAttribute('src', 'tiles/green-tile.png');
-      newTile.id = 'test-tile-2';
-      layer.appendChild(newTile);
-    });
-
-    await page.waitForTimeout(1000);
-
-    // Check final state - second tile should win, first should lose _tileDiv
-    const finalState = await page.evaluate(() => {
-      const tile1 = document.getElementById('test-tile-1');
-      const tile2 = document.getElementById('test-tile-2');
-
-      return {
-        tile1DivIsConnected: tile1._tileDiv.isConnected,
-        tile2DivIsConnected: tile2._tileDiv.isConnected,
-        tile1Src: tile1.getAttribute('src'),
-        tile2Src: tile2.getAttribute('src')
-      };
-    });
-
-    // Last tile wins - tile2 should be rendered, tile1 should not
-    expect(finalState.tile2DivIsConnected).toBe(true);
-    expect(finalState.tile1DivIsConnected).toBe(false);
-    expect(finalState.tile1Src).toBe('tiles/red-tile.png');
-    expect(finalState.tile2Src).toBe('tiles/green-tile.png');
-  });
-
-  test('tile content replaced while a layer is unchecked is not restored when it is checked again', async () => {
-    // Regression test for a <map-layer> whose <map-tile> children are
-    // generated, as a script rendering tiles for the current view does.
-    // Replacing them while the layer is unchecked used to leave the discarded
-    // tiles attached to the map, so checking the layer again drew them again
-    // alongside the current ones - two generations of content at once, and a
-    // doubled copy of the current generation.
-    await page.reload();
-    await page.waitForTimeout(1000);
-
-    const viewer = page.getByTestId('viewer');
-    const renderedTileSources = () =>
-      viewer.evaluate((v) => {
-        const sources = {};
-        for (const img of v.shadowRoot.querySelectorAll('img')) {
-          // ignore the map's own control imagery, count only tile images
-          if (!img.currentSrc.endsWith('-tile.png')) continue;
-          const name = img.currentSrc.split('/').pop();
-          sources[name] = (sources[name] || 0) + 1;
-        }
-        return sources;
+for (const [projection, file] of Object.entries(PROJECTIONS)) {
+  test.describe(
+    `Map Tile Dynamic Updates Tests (${projection})`,
+    { tag: `@${projection}` },
+    () => {
+      test.beforeEach(async ({ page }) => {
+        requires(test, projection);
+        await open(page, file);
+        // the fixture draws green tiles all over the map
+        await expectShown(page, { green: true });
+        await expectShown(page, { green: true }, CENTRE);
       });
 
-    // the fixture starts out showing green tiles
-    expect((await renderedTileSources())['green-tile.png']).toBeGreaterThan(0);
+      test("extent is the tile's cell at its zoom", async ({ page }) => {
+        const { zoom, col, row } = await centreTile(page);
+        const extent = await page
+          .locator(`map-tile[zoom="${zoom}"][col="${col}"][row="${row}"]`)
+          .evaluate((tile) => {
+            const { projection, zoom, topLeft, bottomRight } = tile.extent;
+            return {
+              projection,
+              zoom,
+              topLeft: topLeft.tilematrix[tile.zoom],
+              bottomRight: bottomRight.tilematrix[tile.zoom]
+            };
+          });
+        expect(extent.projection).toBe(projection);
+        expect(extent.zoom).toEqual({
+          minZoom: zoom,
+          maxZoom: zoom,
+          minNativeZoom: zoom,
+          maxNativeZoom: zoom
+        });
+        expect(extent.topLeft.horizontal).toBeCloseTo(col, 6);
+        expect(extent.topLeft.vertical).toBeCloseTo(row, 6);
+        expect(extent.bottomRight.horizontal).toBeCloseTo(col + 1, 6);
+        expect(extent.bottomRight.vertical).toBeCloseTo(row + 1, 6);
+      });
 
-    await viewer.evaluate((v) =>
-      v.querySelector('map-layer').removeAttribute('checked')
-    );
-    await page.waitForTimeout(500);
-    expect(await renderedTileSources()).toEqual({});
+      test('removing map-tile from DOM removes it from map rendering', async ({
+        page
+      }) => {
+        const { zoom, col, row } = await centreTile(page);
+        await page
+          .locator(`map-tile[zoom="${zoom}"][col="${col}"][row="${row}"]`)
+          .evaluate((tile) => tile.remove());
+        await expect(page.locator('map-tile')).not.toHaveCount(0);
 
-    // While the layer is hidden, replace every tile with a new set drawn from
-    // a different image, the way a generator regenerates content for a view
-    // that changed while the layer was switched off.
-    await viewer.evaluate((v) => {
-      const layer = v.querySelector('map-layer');
-      layer.querySelectorAll('map-tile').forEach((tile) => tile.remove());
-      for (const [col, row] of [
-        [9, 10],
-        [9, 11],
-        [10, 10],
-        [10, 11]
-      ]) {
-        const tile = document.createElement('map-tile');
-        tile.setAttribute('zoom', '2');
-        tile.setAttribute('col', String(col));
-        tile.setAttribute('row', String(row));
-        tile.setAttribute('src', 'tiles/red-tile.png');
-        layer.appendChild(tile);
-      }
-    });
-    await page.waitForTimeout(500);
-    // nothing is drawn while the layer is unchecked
-    expect(await renderedTileSources()).toEqual({});
+        // its place is empty, and the other tiles are still drawn
+        await expectShown(page, {}, CENTRE);
+        await expectShown(page, { green: true });
+      });
 
-    await viewer.evaluate((v) =>
-      v.querySelector('map-layer').setAttribute('checked', '')
-    );
-    await page.waitForTimeout(1000);
+      test('removing every map-tile leaves nothing drawn', async ({ page }) => {
+        await page
+          .locator('map-layer')
+          .evaluate((layer) =>
+            layer.querySelectorAll('map-tile').forEach((t) => t.remove())
+          );
+        await expect(page.locator('map-tile')).toHaveCount(0);
+        await expectShown(page, {});
+      });
 
-    // only the tiles that are still in the DOM may be drawn, each once
-    const afterToggle = await renderedTileSources();
-    expect(afterToggle['green-tile.png']).toBeUndefined();
-    expect(afterToggle['red-tile.png']).toBeGreaterThan(0);
-    expect(afterToggle['red-tile.png']).toBeLessThanOrEqual(
-      await viewer.evaluate((v) => v.querySelectorAll('map-tile').length)
-    );
-  });
+      test('adding map-tile to DOM renders it on map', async ({ page }) => {
+        await addTile(page, await centreTile(page), 'blue');
+        await expectShown(page, { blue: true }, CENTRE);
+      });
 
-  test.afterAll(async () => {
-    await context.close();
-  });
-});
+      test('coordinate collision - last tile wins', async ({ page }) => {
+        const tile = await centreTile(page);
+        await addTile(page, tile, 'red');
+        await expectShown(page, { red: true }, CENTRE);
+
+        // Add a second tile at the same position
+        await addTile(page, tile, 'blue');
+        await expectShown(page, { blue: true }, CENTRE);
+        await expect(page.locator('map-tile[src$="red-tile.png"]')).toHaveCount(
+          1
+        );
+      });
+
+      test('tile content replaced while a layer is unchecked is not restored when it is checked again', async ({
+        page
+      }) => {
+        // Regression test for a <map-layer> whose <map-tile> children are
+        // generated, as a script rendering tiles for the current view does.
+        // Replacing them while the layer is unchecked used to leave the
+        // discarded tiles attached to the map, so checking the layer again
+        // drew them again alongside the current ones.
+        const { zoom, col, row } = await centreTile(page);
+        const layer = page.locator('map-layer');
+        await layer.evaluate((l) => l.removeAttribute('checked'));
+        await expectShown(page, {});
+
+        // While the layer is hidden, replace every tile with a new set drawn
+        // from a different image, the way a generator regenerates content
+        // for a view that changed while the layer was switched off.
+        await layer.evaluate((l) =>
+          l.querySelectorAll('map-tile').forEach((t) => t.remove())
+        );
+        for (const [c, r] of [
+          [col - 1, row - 1],
+          [col - 1, row],
+          [col, row - 1],
+          [col, row]
+        ]) {
+          await addTile(page, { zoom, col: c, row: r }, 'red');
+        }
+        // nothing is drawn while the layer is unchecked
+        await expectShown(page, {});
+
+        await layer.evaluate((l) => l.setAttribute('checked', ''));
+        // only the tiles that are still in the DOM may be drawn
+        await expectShown(page, { red: true });
+      });
+    }
+  );
+}

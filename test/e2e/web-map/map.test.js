@@ -1,268 +1,106 @@
-// MOVED to mapml-test: test/e2e/web-map/map.test.js (see mapml-test docs/PLAN.md)
-import { test, expect, chromium } from '@playwright/test';
+// Converted for all implementations (mapml-test docs/PLAN.md). Upstream:
+// MapML.js test/e2e/web-map/map.test.js, mapml-viewer/mapml-viewer.test.js
+// with <map is="web-map"> and fewer tests. The scenarios, shared with that
+// spec, are in ../mapml-viewer/general/mapml-viewer.js, which says what
+// changed. Here are this spec's fixtures, in CBMTILE upstream's and in
+// OSMTILE mapOSMTILE.html (../core/historyOSMTILE.html with web-map), and
+// what MapML.js does on them, measured there.
+//
+// Upstream's zoomToExtent only checked that the zoom went up and the centre
+// was within half a degree of the box's; here, as for mapml-viewer, the zoom
+// and the centre are MapML.js's, and in CBMTILE upstream's box is clamped to
+// the layer's maximum zoom (4), so a box that fits at zoom 1 is added.
+import mapmlViewer from '../mapml-viewer/general/mapml-viewer.js';
 
-test.describe('Playwright web-map Element Tests', () => {
-  let page;
-  let context;
-  test.beforeAll(async () => {
-    context = await chromium.launchPersistentContext('');
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    page =
-      context.pages().find((page) => page.url() === 'about:blank') ||
-      (await context.newPage());
-    page = await context.newPage();
-    await page.goto('map.html');
-  });
+// gcrs is checked in OSMTILE only: in CBMTILE (Lambert conformal conic),
+// MapML.js's top-left longitude and latitude are those of two other corners
+// (see core/mapElement.test.js).
+const PROJECTIONS = {
+  CBMTILE: {
+    file: 'map.html',
+    zooms: { minZoom: 0, maxZoom: 4 },
+    zero: 38364.660062653464,
+    start: {
+      zoom: 2,
+      pixel: 13229.193125052918,
+      pcrs: { horizontal: -1768025.8911184482, vertical: 3154615.189230375 },
+      tilematrix: {
+        horizontal: 3.3485991379310343,
+        vertical: 3.6813038793103448
+      },
+      tcrs: { horizontal: 857.2413793103448, vertical: 942.4137931034483 }
+    },
+    moved: {
+      to: [81, -63, 1],
+      zoom: 1,
+      pixel: 22489.62831258996,
+      pcrs: { horizontal: -5059449.140631609, vertical: 9263856.57437981 },
+      tilematrix: {
+        horizontal: 3.0134698275862073,
+        vertical: 3.0592672413793105
+      },
+      tcrs: { horizontal: 771.4482758620691, vertical: 783.1724137931035 }
+    },
+    fits: [
+      {
+        bbox: [-130, 20, -30, 60],
+        zoom: 1,
+        pixel: 22489.62831258996,
+        lat: 51.00485832990208,
+        lon: -104.57256898719076
+      },
+      // upstream's: it would fit at zoom 5
+      {
+        bbox: [-80, 43, -70, 48],
+        zoom: 4,
+        pixel: 4630.2175937685215,
+        lat: 45.6237747827807,
+        lon: -75.28001386938136
+      }
+    ]
+  },
+  OSMTILE: {
+    file: 'mapOSMTILE.html',
+    zooms: { minZoom: 2, maxZoom: 3 },
+    zero: 156543.0339,
+    start: {
+      zoom: 2,
+      pixel: 39135.758475,
+      degrees: { horizontal: 0.35, vertical: 0.18 },
+      pcrs: { horizontal: -9783939.620502561, vertical: 8218509.281222152 },
+      gcrs: { horizontal: -87.89062500000001, vertical: 59.17592824927138 },
+      tilematrix: { horizontal: 0.255859375, vertical: 0.294921875 },
+      tcrs: { horizontal: 65.5, vertical: 75.5 }
+    },
+    moved: {
+      to: [60, -63, 3],
+      zoom: 3,
+      pixel: 19567.8792375,
+      degrees: { horizontal: 0.18, vertical: 0.037 },
+      pcrs: { horizontal: -11897270.578531114, vertical: 14264983.966692735 },
+      gcrs: { horizontal: -106.87500000000001, vertical: 77.80477074199557 },
+      tilematrix: { horizontal: 0.203125, vertical: 0.14404296875 },
+      tcrs: { horizontal: 52, vertical: 36.875 }
+    },
+    // the first box fits at zoom 2 but not 3; the second (upstream's) would
+    // fit deeper, but the layer stops at zoom 3
+    fits: [
+      {
+        bbox: [-130, 20, -30, 60],
+        zoom: 2,
+        pixel: 39135.758475,
+        lat: 43.068887774169625,
+        lon: -80.15625000000001
+      },
+      {
+        bbox: [-80, 43, -70, 48],
+        zoom: 3,
+        pixel: 19567.8792375,
+        lat: 45.55557337039955,
+        lon: -75
+      }
+    ]
+  }
+};
 
-  test.afterAll(async function () {
-    await context.close();
-  });
-
-  test('Paste geojson Layer to map using ctrl+v', async () => {
-    await page.click('body > textarea#copyGeoJSON');
-    await page.keyboard.press('Control+a');
-    await page.keyboard.press('Control+c');
-
-    await page.click('body > map');
-    await page.keyboard.press('Control+v');
-    const layerCount = await page.$eval(
-      'body > map',
-      (map) => map.layers.length
-    );
-    expect(layerCount).toEqual(2);
-  });
-
-  test('Paste Link to map using ctrl+v', async () => {
-    await page.click('body > textarea#copyLink');
-    await page.keyboard.press('Control+a');
-    await page.keyboard.press('Control+c');
-
-    await page.click('body > map');
-    await page.keyboard.press('Control+v');
-    await page.waitForTimeout(1000);
-    const layerCount = await page.$eval(
-      'body > map',
-      (map) => map.layers.length
-    );
-    expect(layerCount).toEqual(3);
-  });
-
-  test('Paste Invalid text to map using ctrl+v', async () => {
-    await page.click('body > textarea#invalidText');
-    await page.keyboard.press('Control+a');
-    await page.keyboard.press('Control+c');
-
-    await page.click('body > map');
-    await page.keyboard.press('Control+v');
-    const layerCount = await page.$eval(
-      'body > map',
-      (map) => map.layers.length
-    );
-    expect(layerCount).toEqual(3);
-  });
-
-  test('Paste Invalid link to map using ctrl+v', async () => {
-    await page.click('body > textarea#invalidLink');
-    await page.keyboard.press('Control+a');
-    await page.keyboard.press('Control+c');
-
-    await page.click('body > map');
-    await page.keyboard.press('Control+v');
-    await page.waitForTimeout(1000);
-    const layerCount = await page.$eval(
-      'body > map',
-      (map) => map.layers.length
-    );
-    expect(layerCount).toEqual(3);
-  });
-
-  test('Paste links with GeoJSON content-type to map using ctrl+v', async () => {
-    await page.click('body > textarea#linkGeoJSONContentType');
-    await page.keyboard.press('Control+a');
-    await page.keyboard.press('Control+c');
-
-    await page.click('body > map');
-    await page.keyboard.press('Control+v');
-    await page.waitForTimeout(1000);
-    const layerCount = await page.$eval(
-      'body > map',
-      (map) => map.layers.length
-    );
-    expect(layerCount).toEqual(4);
-  });
-
-  test('Paste links with JSON content-type to map using ctrl+v', async () => {
-    await page.click('body > textarea#linkJSONContentType');
-    await page.keyboard.press('Control+a');
-    await page.keyboard.press('Control+c');
-
-    await page.click('body > map');
-    await page.keyboard.press('Control+v');
-    await page.waitForTimeout(1000);
-    const layerCount = await page.$eval(
-      'body > map',
-      (map) => map.layers.length
-    );
-    expect(layerCount).toEqual(5);
-  });
-
-  test('Paste links with GeoJSON extension to map using ctrl+v', async () => {
-    await page.click('body > textarea#linkGeoJSONExt');
-    await page.keyboard.press('Control+a');
-    await page.keyboard.press('Control+c');
-
-    await page.click('body > map');
-    await page.keyboard.press('Control+v');
-    await page.waitForTimeout(1000);
-    const layerCount = await page.$eval(
-      'body > map',
-      (map) => map.layers.length
-    );
-    expect(layerCount).toEqual(6);
-  });
-
-  test('Paste links with JSON extension to map using ctrl+v', async () => {
-    await page.click('body > textarea#linkJSONExt');
-    await page.keyboard.press('Control+a');
-    await page.keyboard.press('Control+c');
-
-    await page.click('body > map');
-    await page.keyboard.press('Control+v');
-    await page.waitForTimeout(1000);
-    const layerCount = await page.$eval(
-      'body > map',
-      (map) => map.layers.length
-    );
-    expect(layerCount).toEqual(7);
-  });
-
-  test('Press spacebar when focus is on map', async () => {
-    //  scroll to the top
-    await page.mouse.wheel(0, -1000);
-    await page.waitForTimeout(300);
-    await page.click('body > map');
-    await page.keyboard.press('Space');
-    await page.waitForTimeout(300);
-    const currPos = await page.$eval('body > map', () => window.pageYOffset);
-    expect(currPos).toEqual(0);
-  });
-
-  test('zoomToExtent fits the map to the given bounds', async () => {
-    await page.$eval('body > map', (map) => map.zoomToExtent(-80, 43, -70, 48));
-    await page.waitForTimeout(500);
-    const result = await page.$eval('body > map', (map) => ({
-      lat: map.lat,
-      lon: map.lon,
-      zoom: map.zoom
-    }));
-    // center should be approximately (45.5, -75) — the midpoint of the bbox
-    expect(result.lat).toBeCloseTo(45.5, 0);
-    expect(result.lon).toBeCloseTo(-75, 0);
-    // zoom should have increased from the initial zoom level
-    expect(result.zoom).toBeGreaterThan(1);
-  });
-
-  test.describe('Controls List search Attribute Tests', () => {
-    test('controlslist=search shows search control', async () => {
-      await page.$eval('body > map', (map) =>
-        map.setAttribute('controlslist', 'search')
-      );
-      let searchControl = await page.locator('.mapml-search-control');
-      await expect(searchControl).toBeVisible();
-    });
-    test('search control hidden when controlslist does not contain search', async () => {
-      await page.$eval('body > map', (map) =>
-        map.setAttribute('controlslist', 'noreload')
-      );
-      let searchControl = await page.locator('.mapml-search-control');
-      await expect(searchControl).toBeHidden();
-    });
-    test('search control persists after toggling controls', async () => {
-      await page.$eval('body > map', (map) =>
-        map.setAttribute('controlslist', 'search')
-      );
-      // toggle controls off
-      await page.click('body > map', { button: 'right' });
-      await page.click('.mapml-contextmenu > button:nth-of-type(6)');
-      // toggle controls on
-      await page.click('body > map', { button: 'right' });
-      await page.click('.mapml-contextmenu > button:nth-of-type(6)');
-
-      let searchControl = await page.locator('.mapml-search-control');
-      await expect(searchControl).toBeVisible();
-    });
-    test('controlsList property reflects search token', async () => {
-      let contains = await page.$eval('body > map', (map) =>
-        map.controlsList.contains('search')
-      );
-      expect(contains).toEqual(true);
-
-      // clean up
-      await page.$eval('body > map', (map) =>
-        map.removeAttribute('controlslist')
-      );
-    });
-    test('search control inserted between zoom and reload when controlslist="search" is added at runtime', async () => {
-      // Regression test: previously the search button was created
-      // lazily when controlslist="search" was observed, which meant
-      // Leaflet's Control.addTo() appended its container at the END of
-      // the topleft control corner (after fullscreen) instead of in
-      // its correct slot between zoom and reload. The fix creates the
-      // search button up-front in _createControls() and merely toggles
-      // its visibility via controlslist, mirroring the reload control
-      // pattern.
-
-      // Make sure we start without controlslist.
-      await page.$eval('body > map', (map) =>
-        map.removeAttribute('controlslist')
-      );
-      await page.waitForTimeout(200);
-
-      // Add controlslist="search" at runtime.
-      await page.$eval('body > map', (map) =>
-        map.setAttribute('controlslist', 'search')
-      );
-      await page.waitForTimeout(200);
-
-      // Read the DOM order of the topleft control corner and find the
-      // indexes of zoom, search and reload. The search button must
-      // appear AFTER zoom and BEFORE reload.
-      const order = await page.$eval('body > map', (map) => {
-        // The Leaflet control container lives inside web-map's shadow
-        // root; reach it via the live Leaflet map instance.
-        const leafletContainer = map._map.getContainer();
-        const corner = leafletContainer.querySelector(
-          '.leaflet-control-container > .leaflet-top.leaflet-left'
-        );
-        if (!corner) return [];
-        const result = [];
-        for (let i = 0; i < corner.children.length; i++) {
-          result.push(corner.children[i].className);
-        }
-        return result;
-      });
-
-      const zoomIndex = order.findIndex((cn) =>
-        cn.includes('leaflet-control-zoom')
-      );
-      const searchIndex = order.findIndex((cn) =>
-        cn.includes('mapml-search-control')
-      );
-      const reloadIndex = order.findIndex((cn) =>
-        cn.includes('mapml-reload-button')
-      );
-
-      expect(zoomIndex).toBeGreaterThanOrEqual(0);
-      expect(searchIndex).toBeGreaterThanOrEqual(0);
-      expect(reloadIndex).toBeGreaterThanOrEqual(0);
-
-      expect(searchIndex).toBeGreaterThan(zoomIndex);
-      expect(searchIndex).toBeLessThan(reloadIndex);
-
-      // clean up
-      await page.$eval('body > map', (map) =>
-        map.removeAttribute('controlslist')
-      );
-    });
-  });
-});
+mapmlViewer('web-map', PROJECTIONS);

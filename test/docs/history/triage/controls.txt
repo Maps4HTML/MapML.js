@@ -1,0 +1,290 @@
+FILE MapML-OpenLayers test/attribution.test.js
+- L30 "renders the license link in the attribution control"
+  behaviour: a layer's `<map-link rel="license">` appears in the attribution as a link with its title as text, opening in a new tab.
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-link/map-link-security.test.js:98 "legitimate https license still renders as an anchor"
+- L40 "prepends the fixed Maps for HTML Community Group attribution"
+  behaviour: the attribution always shows a "Maps for HTML Community Group" link to w3.org/community/maps4html/, placed before the layers' licenses.
+  verdict: PARTLY
+  evidence: test/e2e/core/popupTabNavigation.test.js:305 "Focus Controls focuses the first <button> child in control div"
+  gap: that spec checks only that the text is visible once the attribution is expanded. Nothing checks the link's href or that it comes before the license links. Add a test after mapml-viewer/general/mapml-viewer.js:268.
+- L56 "includes the permanent OpenLayers link with its logo"
+  behaviour: the attribution credits OpenLayers with a link and a logo.
+  verdict: KEPT
+  evidence: the renderer's own credit. MapML.js credits Leaflet in the same place (AttributionButton.js prefix), and specs may not name the renderer (D2/D5).
+- L70 "collapses to a circular disclosure button"
+  behaviour: the attribution starts collapsed, behind a visible toggle.
+  verdict: UNCOVERED
+  evidence: none (kbdAttribution and popupTabNavigation expand it but never check that it starts collapsed)
+  gap: the toggle is not expanded and the links are hidden on load. Add to mapml-viewer/general/mapml-viewer.js, beside 'Ensure attribution summary has a localized title tooltip' (:268). The "circular" shape is OL styling.
+FILE-VERDICT: split: keep L56; move L40 and L70 into mapml-viewer/general/mapml-viewer.js; delete L30
+
+FILE MapML-OpenLayers test/keyboard.test.js
+- L49 "arrow keys pan 80px; Shift is 3x coarser and Ctrl 5x finer"
+  behaviour: an arrow key pans the map 80px; with Shift it pans 3 times as far, with Ctrl a fifth as far (MapML.js handlers/keyboard.js).
+  verdict: PARTLY
+  evidence: test/e2e/core/history.test.js:158 "History values are correct during vertical motion"
+  gap: only the 80px step is checked. Add the Shift (3x) and Ctrl (0.2x) steps to core/kbdAttribution.test.js, next to 'Shift with + or - zooms three levels' (:107), since both are listed in the shortcuts dialog.
+- L74 "Alt+Arrow does not pan (reserved for history)"
+  behaviour: Alt+Arrow does not pan the map; it is used for history.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/mapContextMenuKeyboard.test.js:171 "Alt+Left Arrow and Alt+Right Arrow go back and forward with the menu closed"
+- L82 "+/- and = zoom by whole levels"
+  behaviour: the + (or =) key zooms in one level and - zooms out one.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/announceMovement.test.js:93 "${file}: Output values are correct during regular movement"; test/e2e/core/history.test.js:173 "History across zoom levels"
+- L99 "the viewport shows a focus ring on keyboard focus"
+  behaviour: a map focused from the keyboard shows a visible focus indicator (MapML.js restores the browser's focus outline, mapml.css).
+  verdict: UNCOVERED
+  evidence: none
+  gap: no spec checks that keyboard focus visibly marks the map. It could be judged by pixels (D5): the map's edge differs focused and unfocused. Suggested new: test/e2e/core/mapFocusRing.test.js. The `#e59700` colour and the `::after` overlay are OL's own styling.
+FILE-VERDICT: split: move the Shift/Ctrl steps of L49 into core/kbdAttribution.test.js and L99 into new: test/e2e/core/mapFocusRing.test.js; delete L74 and L82
+
+FILE MapML-OpenLayers test/layer-control.test.js
+- L30 "renders a collapsed toggle and one fieldset per layer"
+  behaviour: the layer control is shown, starts closed, and lists one group per layer, named by its label.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/layerControl.test.js:99 "Control panel shown when layers are on map"; test/e2e/layers/layerControl.test.js:103 "A hidden layer is listed only while it is not hidden"; test/e2e/core/touchDevice.test.js:135 "A long press on the closed layer control opens it, and no menu"
+- L44 "expands on hover"
+  behaviour: hovering the layer control opens it.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/layerControl.test.js:103 "A hidden layer is listed only while it is not hidden"
+- L51 "settings panel reveals the nested extent sublayer"
+  behaviour: a layer's settings button shows its extents as sub-groups.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/layerControl.test.js:176 "Focus stays on checkbox after checking and unchecking extents in the layer menu"; test/e2e/layers/multipleExtents.test.js:359 "Layer's multiple extents display on map and in layer control"
+- L65 "the attribution control follows the layer control in the tab order"
+  behaviour: Tab reaches the attribution's toggle after the layer control.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/popupTabNavigation.test.js:305 "Focus Controls focuses the first <button> child in control div"
+FILE-VERDICT: delete
+
+FILE MapML-OpenLayers test/smoke.test.js
+- L18 "mapml-viewer custom element is defined"
+  behaviour: `<mapml-viewer>` is defined, and an element created with that name is upgraded to it.
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/general/domApi.js:115 "Create a map viewer with document.createElement(mapml-viewer)" (the call is `test(titles.create, …)`; that title is defined at domApi.js:27)
+- L26 "mapml-viewer renders its shadow-root container"
+  behaviour: the viewer builds the map inside its shadow root (`.mapml-container` is not in the contract).
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/general/domApi.js:129 "Create a layer with document.createElement(map-layer)"
+- L35 "mapml-viewer creates an OpenLayers map"
+  behaviour: the viewer creates a working map (here, OL's `.ol-viewport`).
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/general/domApi.js:129 "Create a layer with document.createElement(map-layer)"
+- L54 "renders a tile layer canvas in ${name}" (one row for the per-projection template: OSMTILE, WGS84, CBMTILE, APSTILE)
+  behaviour: a tile layer is drawn in each built-in projection.
+  verdict: PARTLY
+  evidence: test/e2e/api/general/domApi.js:129 "Create a layer with document.createElement(map-layer)" (OSMTILE, CBMTILE); test/e2e/core/tms.test.js:38 "a tms link draws each tile in its place" (WGS84)
+  gap: nothing draws tiles in APSTILE. Add APSTILE (requires 'APSTILE') to api/general/domApi.js's PROJECTIONS; this needs APSTILE tiles under test/e2e/data (D8). The EPSG-code check reads OL internals.
+FILE-VERDICT: move then delete (APSTILE into api/general/domApi.js)
+
+FILE MapML-MapLibre tests/attribution.spec.ts
+- L29 "installed when the viewer has NO `controls` attribute"
+  behaviour: a viewer loaded without `controls` still shows the attribution, which is a group labelled "Map data attribution".
+  verdict: PARTLY
+  evidence: test/e2e/core/mapElement.test.js:223 "Ensure attribution control has role='group' aria-label='Map data attribution'"; test/e2e/core/mapContextMenu.test.js:441 "Context menu, toggle controls off"
+  gap: only removing controls at runtime is covered. Add `attribution: 'shown'` to api/general/domApi.js:213 'Create map without controls'.
+- L47 "carries the Maps for HTML Community Group prefix"
+  behaviour: the attribution shows a Maps for HTML Community Group link with the W3C Community Group logo, and the logo loads.
+  verdict: PARTLY
+  evidence: test/e2e/core/popupTabNavigation.test.js:305 "Focus Controls focuses the first <button> child in control div"
+  gap: only the visible text is checked. The link's href and the logo (present and decoded) are not. Add to mapml-viewer/general/mapml-viewer.js. The logo's English `alt` is in OPEN-ISSUES 4, so judge it in an English viewer only.
+- L79 "Maps4HTML prefix is left-most in the popover"
+  behaviour: the Community Group link comes before any layer license in the attribution.
+  verdict: UNCOVERED
+  evidence: none
+  gap: the order of the attribution's links. Add to mapml-viewer/general/mapml-viewer.js.
+- L98 "layer attributions render in DOM order after the prefix"
+  behaviour: the layers' licenses follow the prefix, in the order of the layers in the document.
+  verdict: UNCOVERED
+  evidence: none
+  gap: the order of several licenses. Add to mapml-viewer/general/mapml-viewer.js; the fixture needs two licensed layers.
+- L117 "survives removing the `controls` attribute at runtime"
+  behaviour: turning `controls` off hides the other controls but leaves the attribution.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/mapContextMenu.test.js:441 "Context menu, toggle controls off"
+- L136 "is not affected by any controlslist token"
+  behaviour: no `controlslist` token removes the attribution or its prefix.
+  verdict: UNCOVERED
+  evidence: none (the controlslist tests in mapml-viewer/general/mapml-viewer.js and api/general/domApi.js never check the attribution)
+  gap: set every `no*` token and check the attribution is still shown. Add to api/general/domApi.js 'map created with controlslist'.
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/i18n.spec.ts
+- L19 "M.options exposes locale + the English and French bundles, frozen"
+  behaviour: `M.options` has exactly the expected set of keys, and `localeEn` and `localeFr` are frozen.
+  verdict: PORT-ONLY
+  evidence: MapML.js GlobalM.js deep-copies `localeEn` and freezes nothing; the bundles' contents are already checked by localization.test.js:166.
+- L66 "user-location dot is the next tab stop after the map canvas"
+  behaviour: once location tracking is on, Tab from the map goes to the user-location marker before the controls.
+  verdict: UNCOVERED
+  evidence: none (CONTRACT "Tab order" doesn't mention the marker; locateButton.test.js left it out on purpose)
+  gap: add the marker's tab stop to CONTRACT "Tab order" first, then add a test to mapml-viewer/locateButton.test.js. This test fakes the dot through renderer internals.
+- L140 "injected locale replaces M.options.locale before viewers connect"
+  behaviour: a `<map-options>` locale becomes the viewers' locale, and the built-in English bundle is left unchanged.
+  verdict: SUPERSEDED
+  evidence: test/e2e/mapml-viewer/localization.test.js:237 "Messages in context menus match the locale key" (run for the Ukrainian viewer, whose locale comes from `<map-options>`); test/e2e/mapml-viewer/localization.test.js:166 "The English and French locales are mapml-extension's"
+FILE-VERDICT: split: keep L19; move L66 (after a CONTRACT change) into mapml-viewer/locateButton.test.js; delete L140
+
+FILE MapML-MapLibre tests/layer-context-menu.spec.ts
+- L27 "extent menu Z falls back to the owning layer’s <map-meta name="extent"> when the extent’s own <map-input>s are unbounded" (the source spells the apostrophes `\u2019`)
+  behaviour: an extent whose location inputs have no min/max takes its bounds from its layer's `<map-meta name="extent">`, so Z in the extent menu zooms to that box (MapML.js map-link.js getMeta('extent') fallback).
+  verdict: PARTLY
+  evidence: test/e2e/elements/map-extent/map-extent-api.test.js:173 "map-extent.getMeta() works"
+  gap: that test checks only that `getMeta` falls back to the layer's `<map-meta>`. It doesn't check that the extent's bounds, `zoomTo()` or the extent menu's Z use the layer's extent meta. Add to elements/map-extent/map-extent-api.test.js next to 'map-extent.zoomTo() works' (:120).
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/layer-reorder.spec.ts
+- L30 "applyLayerReorder swaps <map-layer> DOM order and MapLibre z-order"
+  behaviour: moving a layer to the top changes its DOM order and its drawing order. `applyLayerReorder` and the stable MapLibre layer ids are internals.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/drag.test.js:233 "Re-order checked bug (#955) test"
+- L106 "dragging a fieldset by its toggle label re-orders the layers"
+  behaviour: dragging a layer down two places in the layer control reorders the `<map-layer>`s.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/drag.test.js:233 "Re-order checked bug (#955) test"
+- L187 "dropping a fieldset outside the layer control leaves DOM order unchanged"
+  behaviour: dropping a layer outside the control changes nothing.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/drag.test.js:190 "Dropping a layer outside the layer control leaves the layers as they were"
+- L233 "single-step drag past the next neighbour swaps just those two"
+  behaviour: a one-step drag swaps two neighbouring layers, in the DOM and in the control.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/drag.test.js:205 "Moving layer down one in control overlay"
+- L302 "cycling `checked` on a `<map-layer>` after drag preserves the new order"
+  behaviour: unchecking and rechecking a moved layer keeps its new place in the control, the DOM and the drawing (#955).
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/drag.test.js:233 "Re-order checked bug (#955) test"
+FILE-VERDICT: delete
+
+FILE MapML-MapLibre tests/smoke.spec.ts
+- L10 "mapml-viewer renders a MapLibre canvas inside its shadow root"
+  behaviour: the viewer draws a map.
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/general/domApi.js:129 "Create a layer with document.createElement(map-layer)"
+- L16 "an OSM raster tile is requested for the configured layer"
+  behaviour: a tile layer fetches its tiles.
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/general/domApi.js:129 "Create a layer with document.createElement(map-layer)"
+- L25 "no MapML console warnings on load"
+  behaviour: a valid page with MapML markup loads without console warnings.
+  verdict: UNCOVERED
+  evidence: none (domApi checks page errors only; viewAttribute collects warnings only for its view tests)
+  gap: collect console warnings in api/general/domApi.js's beforeEach and expect none in 'Create a layer with document.createElement(map-layer)'.
+- L39 "LayerControl is collapsed by default and expands on hover"
+  behaviour: the layer control starts closed and opens on hover, listing the layer by its label.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/touchDevice.test.js:135 "A long press on the closed layer control opens it, and no menu"; test/e2e/layers/layerControl.test.js:103 "A hidden layer is listed only while it is not hidden"
+- L55 "LayerControl renders a MapML.js-shaped fieldset per <map-layer>"
+  behaviour: each layer's group has its checkbox, name, remove button and settings button.
+  verdict: SUPERSEDED
+  evidence: test/e2e/mapml-viewer/localization.test.js:304 "Messages in layer menus match the locale key"
+- L76 "Settings button expands the settings panel and shows opacity slider"
+  behaviour: the settings button opens the layer's settings, whose opacity slider shows 1 by default.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/layerOpacityAttribute.test.js:83 "A layer without an opacity attribute has opacity 1"
+- L100 "Sublayer (map-extent) fieldset is present inside the layer settings"
+  behaviour: the layer's settings list its extent, named "Sub-layer" when it has no label.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/layerControl.test.js:176 "Focus stays on checkbox after checking and unchecking extents in the layer menu"
+- L122 "Layer remove (X) button removes the <map-layer> and its renderer layer"
+  behaviour: the layer's remove button removes the `<map-layer>`, its group in the control, and its drawing.
+  verdict: UNCOVERED
+  evidence: none (localization only checks the button's title; domApi removes the layer through the DOM)
+  gap: click the remove button, then check the element is gone, its group is gone and the map changes (by pixels). Add to layers/layerControl.test.js.
+- L157 "Extent remove (X) button removes the <map-extent> from the settings panel"
+  behaviour: an extent's remove button removes the `<map-extent>`.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/multipleHeterogeneousQueryExtents.test.js:239 "A removed extent is not queried"
+- L182 "AttributionControl starts collapsed (no `open` attribute)"
+  behaviour: the attribution starts collapsed.
+  verdict: UNCOVERED
+  evidence: none
+  gap: same gap as OL attribution L70. Add to mapml-viewer/general/mapml-viewer.js.
+- L190 "All expected control positions are populated when `controls` is set"
+  behaviour: zoom, reload and fullscreen are top left, the layer control top right, the scale bottom left, the attribution bottom right, and geolocation is off by default.
+  verdict: PARTLY
+  evidence: test/e2e/mapml-viewer/general/heightAndWidth.js:118 "Setting New Width and Height Attributes to ${viewerKind}"; test/e2e/api/general/domApi.js:226 "Adding controls to a map which was created without controls"
+  gap: only the layer control (top right) and attribution (bottom right) positions, and locate hidden, are checked. Extend `expectControlsInCorners` in heightAndWidth.js with zoom, reload and fullscreen top left and the scale bottom left.
+- L213 "moveend that does not change the view is not recorded as a new history entry"
+  behaviour: a move that leaves the map where it was (e.g. zooming out at the minimum zoom) adds no history and leaves reload disabled.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/history.test.js:147 "History does not get added to when trying to zoom out at min zoom level"
+- L257 "MapML.js projections (WGS84, CBMTILE, APSTILE) are accepted without warning"
+  behaviour: setting `projection` to WGS84, CBMTILE or APSTILE switches the map without warnings, and the property reads the new value.
+  verdict: PARTLY
+  evidence: test/e2e/core/projectionChange.test.js:313 "The centre and the scale are kept"; test/e2e/core/projectionChange.test.js:332 "A round trip through WGS84 comes back to the same zoom"
+  gap: there is no APSTILE switch and no check for warnings. Add both to core/projectionChange.test.js's setter describe. porting.json (map-link-api notes) says this port test currently fails (it reads OSMTILE where it expects WGS84).
+- L284 "viewer-level <map-meta name="extent"> drives the initial view via fitBounds"
+  behaviour: a `<map-meta name="extent">` directly in the viewer sets its initial view.
+  verdict: PORT-ONLY
+  evidence: MapML.js reads `<map-meta>` only in layers, extents and tiles, never as a child of `<mapml-viewer>` (src/mapml-viewer.js has no map-meta handling).
+- L348 "explicit lat/lon/zoom attributes win over <map-meta name="extent">"
+  behaviour: lat/lon/zoom attributes take precedence over a viewer-level extent meta.
+  verdict: PORT-ONLY
+  evidence: depends on viewer-level `<map-meta>`, which MapML.js lacks (see L284).
+- L401 "a PCRS-flavoured <map-meta name="extent"> is honoured (upstream-parity CS dispatch)"
+  behaviour: a viewer-level extent meta given in pcrs sets the initial view.
+  verdict: PORT-ONLY
+  evidence: viewer-level `<map-meta>` again (see L284).
+- L457 "viewer-level <map-meta name="zoom"> sets the renderer's min/max zoom bounds"
+  behaviour: a viewer-level zoom meta limits the map's zoom range.
+  verdict: PORT-ONLY
+  evidence: viewer-level `<map-meta>` again (see L284). MapML.js takes the map's zoom range from its layers (CONTRACT "Zoom limits").
+- L518 "layer.extent reports envelope shape from <map-meta> (MapML.js parity)"
+  behaviour: a layer whose only content is its extent and zoom `<map-meta>`s reports that box and zoom range as its `extent`; a layer with no content reports the whole projection.
+  verdict: PARTLY
+  evidence: test/e2e/elements/map-extent/map-extent.test.js:358 "An empty layer's extent equals projection extent + it updates once content is added to the layer"; test/e2e/elements/map-layer/layer-extent.test.js:127 "map-layer.extent bounds update with addition of map-meta children"
+  gap: a layer whose only content is its `<map-meta>`s (no `<map-extent>`, no features), in OSMTILE, reporting exactly the meta's gcrs box and its zoom range. Add to elements/map-layer/layer-extent.test.js.
+- L589 "layer-level <map-meta name="zoom"> forwards minzoom/maxzoom to the raster tile source"
+  behaviour: a layer's zoom meta sets the zoom range of its extent's tile link (here read from the MapLibre source config).
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-layer/layer-extent.test.js:127 "map-layer.extent bounds update with addition of map-meta children"
+FILE-VERDICT: split: keep L284, L348, L401, L457; move L25 (api/general/domApi.js), L122 (layers/layerControl.test.js), L182 (mapml-viewer/general/mapml-viewer.js), L190 (mapml-viewer/general/heightAndWidth.js), L257 (core/projectionChange.test.js) and L518 (elements/map-layer/layer-extent.test.js); delete the rest
+
+FILE MapML-MapLibre tests/view-attrs-reflect.spec.ts
+- L79 "initial attributes are preserved on load (no premature reflection)"
+  behaviour: the author's lat/lon/zoom attributes stay exactly as written until the map first moves.
+  verdict: UNCOVERED
+  evidence: none
+  gap: read the attributes right after load. Add to api/general/domApi.js, or to mapml-viewer/general/mapml-viewer.js beside 'Initial map element extent'.
+- L93 "moveend reflects the new centre and zoom back to attributes"
+  behaviour: after a move, the lat, lon and zoom attributes hold the new centre and zoom.
+  verdict: PARTLY
+  evidence: test/e2e/mapml-viewer/general/scale.js:140 "Output values are correct during zoom in"; test/e2e/mapml-viewer/general/mapml-viewer.js:294 "zoomToExtent fits the map to the given bounds (${fit.bbox})"
+  gap: the zoom attribute and the lat/lon properties are checked after moves, but not the lat/lon attributes. Add `getAttribute('lat'/'lon')` to `expectCentre` in mapml-viewer/general/mapml-viewer.js.
+- L111 "a fractional zoom lands on the nearest whole level (Leaflet zoomSnap: 1)"
+  behaviour: a fractional zoom given to MapLibre's `jumpTo` is snapped to a whole level.
+  verdict: KEPT
+  evidence: driven through `renderer.map.jumpTo` (renderer internals). No MapML API asks for a fractional zoom; MapML.js's `zoomTo()` ignores one.
+- L121 "the zoom setter truncates a fractional value to its integer part"
+  behaviour: `viewer.zoom = 4.7` writes `zoom="4"` (MapML.js `parseInt`).
+  verdict: UNCOVERED
+  evidence: none
+  gap: add with the other viewer setters to api/general/domApi.js.
+- L131 "viewer.lat / viewer.lon / viewer.zoom getters return numeric attribute values"
+  behaviour: the lat, lon and zoom properties return numbers.
+  verdict: UNCOVERED
+  evidence: none (specs coerce with `+v.lat`)
+  gap: a trivial accessor. Add only together with L147 in api/general/domApi.js.
+- L147 "setting viewer.lat / viewer.lon / viewer.zoom writes attributes without moving the map"
+  behaviour: setting the lat, lon and zoom properties writes the attributes but does not move the map (MapML.js `attributeChangedCallback` has no case for them).
+  verdict: UNCOVERED
+  evidence: none
+  gap: set the properties and check the attributes changed while `extent` (or the drawn pixels) did not. Add to api/general/domApi.js.
+- L189 "viewer.zoom setter drops out-of-range values (MapML.js parity)"
+  behaviour: `viewer.zoom` ignores values below 0, above 25, or not numbers.
+  verdict: UNCOVERED
+  evidence: none
+  gap: add to api/general/domApi.js, with L121.
+- L212 "setAttribute("lat"/"lon"/"zoom") does not trigger recursive reflection"
+  behaviour: setting the lat/lon/zoom attributes directly keeps what was written and raises no errors.
+  verdict: UNCOVERED
+  evidence: none
+  gap: add to api/general/domApi.js, with L147.
+FILE-VERDICT: split: keep L111; move L79, L93, L121, L131, L147, L189 and L212 into api/general/domApi.js (L93's lat/lon attributes into mapml-viewer/general/mapml-viewer.js `expectCentre`)
+
+SHARED:
+- One new attribution test in mapml-viewer/general/mapml-viewer.js covers both ports: the attribution starts collapsed (OL attribution L70, ML smoke L182), and once opened, the Maps for HTML Community Group link goes to https://www.w3.org/community/maps4html/ with its W3C logo, before the layers' licenses, which follow in document order (OL attribution L40; ML attribution L47, L79, L98).
+- APSTILE coverage: adding APSTILE tile data (D8) and APSTILE to api/general/domApi.js's PROJECTIONS (OL smoke L54) also supplies the fixture for an APSTILE projection switch in core/projectionChange.test.js (ML smoke L257).

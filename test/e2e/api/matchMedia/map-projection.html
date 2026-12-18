@@ -32,7 +32,13 @@
 
 <body>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Wait for the viewer to be defined and ready before using its API:
+            // an implementation may define its elements lazily, after
+            // DOMContentLoaded (gcds-ext-map, a lazily loaded Stencil component).
+            // See mapml-test docs/CONTRACT.md, "Public API that specs may use".
+            await customElements.whenDefined('mapml-viewer');
+            await document.querySelector('mapml-viewer').whenReady();
             const map = document.querySelector('mapml-viewer');
             let projectionMatcher = map.matchMedia('(map-projection: OSMTILE)'),
                 osmtile = map.querySelector('#OSMTILE'),

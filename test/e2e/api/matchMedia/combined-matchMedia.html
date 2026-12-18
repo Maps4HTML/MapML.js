@@ -18,8 +18,15 @@
 <body>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            for (const m of ['mapml-viewer', 'map']) {
+            // Set each viewer up on its own, once it is defined and ready: an
+            // implementation may define its elements lazily, after
+            // DOMContentLoaded (gcds-ext-map, a lazily loaded Stencil
+            // component), and may have no <map is="web-map"> at all. See
+            // mapml-test docs/CONTRACT.md, "Public API that specs may use".
+            for (const [m, name] of [['mapml-viewer', 'mapml-viewer'], ['map', 'web-map']]) (async () => {
+                await customElements.whenDefined(name);
                 const map = document.querySelector(m);
+                await map.whenReady();
 
 
                 // Retrieve the map extent
@@ -73,7 +80,7 @@
                 };
                 map.whenLayersReady().then(() => updateLayerVisibility(matcher.matches));
                 matcher.addEventListener('change', changeHandler);
-            }
+            })();
         });
     </script>
 

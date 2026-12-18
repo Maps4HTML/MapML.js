@@ -1,0 +1,22 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+<map-head>
+  <map-title>Remote WMS image Layer with layer map-meta</map-title>
+  <map-meta data-testid="remote-layer-mm-bounds" name="extent" content="top-left-easting=-8900000, top-left-northing=6400000, bottom-right-easting=-7800000, bottom-right-northing=5000000"></map-meta>
+  <map-meta data-testid="remote-layer-mmz" name="zoom" content="min=4,max=9"></map-meta>
+</map-head>
+<map-body>
+        <map-extent units="OSMTILE" hidden="hidden">
+          <!-- no map-meta in the extent: #remote-link4 should have the bounds
+          and zoom bounds of the layer's map-meta elements, and the native zoom
+          bounds of #remote-layer-z -->
+          <map-input data-testid="remote-layer-z" name="z4" type="zoom" min="2" max="12"></map-input>
+          <map-input name="w4" type="width"></map-input>
+          <map-input name="h4" type="height"></map-input>
+          <map-input name="xmin4" type="location" units="pcrs" axis="easting" position="top-left"></map-input>
+          <map-input name="xmax4" type="location" units="pcrs" axis="easting" position="top-right"></map-input>
+          <map-input name="ymin4" type="location" units="pcrs" axis="northing" position="bottom-left"></map-input>
+          <map-input name="ymax4" type="location" units="pcrs" axis="northing" position="top-left"></map-input>
+          <map-link data-testid="remote-link4" rel="image" tref="images/toporama_en.jpg?service=WMS&amp;version=1.3.0&amp;request=GetMap&amp;bbox={xmin4},{ymin4},{xmax4},{ymax4}&amp;width={w4}&amp;height={h4}&amp;layers=FBP_FuelLayer_wBurnScars&amp;CRS=EPSG:3857&amp;format=image/png&amp;transparent=true&amp;zoom={z4}"></map-link>
+        </map-extent>
+</map-body>
+</mapml->

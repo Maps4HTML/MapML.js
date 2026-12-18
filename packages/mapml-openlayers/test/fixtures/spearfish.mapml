@@ -1,0 +1,62 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-title>Spearfish</map-title>
+    <map-meta charset="utf-8"></map-meta>
+    <map-meta
+      content="text/mapml;projection=OSMTILE"
+      http-equiv="Content-Type"
+    ></map-meta>
+    <map-style>.bbox {display:none}</map-style>
+  </map-head>
+  <map-body>
+    <map-extent units="OSMTILE" label="Spearfish" checked="checked">
+      <map-input name="z" type="zoom" min="0" max="18"></map-input>
+      <map-input
+        name="xmin"
+        type="location"
+        rel="map"
+        position="top-left"
+        axis="easting"
+        units="pcrs"
+        min="-1.1563633841554081E7"
+        max="-1.1535183234733827E7"
+      ></map-input>
+      <map-input
+        name="ymin"
+        type="location"
+        rel="map"
+        position="bottom-left"
+        axis="northing"
+        units="pcrs"
+        min="5522909.350493801"
+        max="5543493.457347733"
+      ></map-input>
+      <map-input
+        name="xmax"
+        type="location"
+        rel="map"
+        position="top-right"
+        axis="easting"
+        units="pcrs"
+        min="-1.1563633841554081E7"
+        max="-1.1535183234733827E7"
+      ></map-input>
+      <map-input
+        name="ymax"
+        type="location"
+        rel="map"
+        position="top-left"
+        axis="northing"
+        units="pcrs"
+        min="5522909.350493801"
+        max="5543493.457347733"
+      ></map-input>
+      <map-input name="w" type="width" min="1" max="4079"></map-input>
+      <map-input name="h" type="height" min="1" max="4079"></map-input>
+      <map-link
+        tref="/test/fixtures/spearfish-features.mapml?{xmin},{ymin},{xmax},{ymax},{w},{h}"
+        rel="features"
+      ></map-link>
+    </map-extent>
+  </map-body>
+</mapml->

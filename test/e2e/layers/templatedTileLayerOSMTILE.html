@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Templated Tile Test (OSMTILE, no zoom input)</title>
+  <meta charset="utf-8" >
+  <script type="module" src="mapml.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    map-layer {display: none}
+  </style>
+</head>
+
+<body>
+<!-- templatedTileLayer.html's "Templated Tile Layer for Zoom" in a map of its
+     own projection: a tile link with no zoom input (MapML.js issue 669), each
+     tile a WMS GetMap of the tile's box, at the TIME its <map-select> gives.
+     The same picture is served for every BBOX and TIME. Without a zoom input
+     or a <map-meta name="zoom">, its zooms are the projection's. -->
+  <mapml-viewer projection="OSMTILE" zoom="3" lat="45" lon="-90" width="640" height="400" controls>
+
+    <map-layer label="Templated Tile Layer for Zoom" checked>
+      <map-extent label="Toporama tiles" units="OSMTILE" checked>
+        <map-input name="txmin" type="location" rel="tile" position="top-left" axis="easting" units="tilematrix" ></map-input>
+        <map-input name="tymin" type="location" rel="tile" position="bottom-left" axis="northing" units="tilematrix" ></map-input>
+        <map-input name="txmax" type="location" rel="tile" position="top-right" axis="easting" units="tilematrix" ></map-input>
+        <map-input name="tymax" type="location" rel="tile" position="top-left" axis="northing" units="tilematrix" ></map-input>
+        <map-select id="time" name="time">
+          <map-option>2000-08-15</map-option>
+          <map-option>2001-08-15</map-option>
+        </map-select>
+        <map-link rel="tile" tref="images/toporama_en.jpg?SERVICE=WMS&amp;REQUEST=GetMap&amp;FORMAT=image/jpeg&amp;VERSION=1.3.0&amp;WIDTH=256&amp;HEIGHT=256&amp;CRS=EPSG:3857&amp;BBOX={txmin},{tymin},{txmax},{tymax}&amp;TIME={time}" ></map-link>
+      </map-extent>
+    </map-layer>
+    <!-- The same inputs on a text/mapml link: each tile's document is
+         asked for with the tile's box (data/tiles/box-tile.mapml for all). -->
+    <map-layer label="Templated MapML tiles by box">
+      <map-extent units="OSMTILE" checked hidden>
+        <map-input name="txmin" type="location" rel="tile" position="top-left" axis="easting" units="tilematrix" ></map-input>
+        <map-input name="tymin" type="location" rel="tile" position="bottom-left" axis="northing" units="tilematrix" ></map-input>
+        <map-input name="txmax" type="location" rel="tile" position="top-right" axis="easting" units="tilematrix" ></map-input>
+        <map-input name="tymax" type="location" rel="tile" position="top-left" axis="northing" units="tilematrix" ></map-input>
+        <map-link rel="tile" type="text/mapml" tref="tiles/box-tile.mapml?SERVICE=WMS&amp;REQUEST=GetMap&amp;FORMAT=text/mapml&amp;VERSION=1.3.0&amp;WIDTH=256&amp;HEIGHT=256&amp;CRS=EPSG:3857&amp;BBOX={txmin},{tymin},{txmax},{tymax}" ></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+</body>
+
+</html>

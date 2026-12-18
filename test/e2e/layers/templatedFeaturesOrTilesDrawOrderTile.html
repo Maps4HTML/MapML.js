@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>templatedFeaturesOrTilesDrawOrderTile.html</title>
+    <meta charset="UTF-8">
+    <script type="module" src="mapml.js"></script>
+    <style>
+      map-layer { display: none; }
+    </style>
+  </head>
+  <body>
+    <mapml-viewer data-testid="map" style="width: 500px;height: 500px;" projection="CBMTILE" zoom="0" lat="10.408465" lon="-96.873351">
+      <!-- data/tiles/cbmt/draw-order/0/3/4.mapml as a text/mapml tile (column
+           3, row 4 at zoom 0, whose box the template's inputs give): a
+           feature, a red <map-tile>, another feature. No other tile has a
+           document. -->
+      <map-layer data-testid="test-layer" label="A text/mapml tile" checked>
+        <map-style>
+          .under, .over { fill: #0000ff; fill-opacity: 1; stroke: none; }
+        </map-style>
+        <map-extent units="CBMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="1" value="0"></map-input>
+          <map-input name="x" type="location" units="tilematrix" axis="column" min="3" max="4"></map-input>
+          <map-input name="y" type="location" units="tilematrix" axis="row" min="4" max="5"></map-input>
+          <map-link data-testid="test-link" rel="tile" type="text/mapml" tref="data/cbmt/draw-order/{z}/{x}/{y}.mapml"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

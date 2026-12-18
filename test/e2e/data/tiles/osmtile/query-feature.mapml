@@ -1,0 +1,18 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+    <map-head>
+        <map-title>A Feature, Returned by a Query</map-title>
+        <map-meta name="projection" content="OSMTILE"></map-meta>
+    </map-head>
+    <map-body>
+        <map-feature data-testid="gcrsgeometry" zoom="1">
+            <map-properties>
+                <h1>Test</h1>
+            </map-properties>
+            <map-geometry cs="gcrs">
+                <map-polygon>
+                    <map-coordinates>-110 30 -70 30 -70 60 -110 60 -110 30</map-coordinates>
+                </map-polygon>
+            </map-geometry>
+        </map-feature>
+    </map-body>
+</mapml->

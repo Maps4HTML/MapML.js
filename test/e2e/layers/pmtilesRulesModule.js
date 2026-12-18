@@ -1,26 +1,62 @@
-const sheet = new protomapsL.Sheet(`
-<html>
-  <body>
-    <svg id="star" width="32px" height="32px" xmlns="http://www.w3.org/2000/svg">
-      <image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAA2UlEQVR4nNWPMWoCYRCFv0ICglYhVgEL3fcrdils0myRTvAKklZIwJ3fiN16hhhyABFEcgbvYKEnkBRJb5kEJTaysMtWyYPXDPO9mQd/Xr5GJTdsTaompvmvO0YmPuOQQr4PxNrEtw/opC7HLS5MTEwsDvaOtwN8DBDb0zxyzId1bhJD+i1KXsxOYIJ3vkGY3j3gPgFejRtcZuo+dNyeB3ixJKtMvPyCm0g8m/gysX9ylFPhOKTgxYc5XgfXFI+VxJ2JdxO91ICBaEeO7vn8oc6VD3jMXOP/6AfKF0wwWyONswAAAABJRU5ErkJggg==" width="16" height="16" />
-    </svg>
-  </body>
-</html>
-`);
+// application/pmtiles+stylesheet rules for MapML.js: the stylesheet of
+// templatedPMTilesMVTLayer.html, templatedPMTilesCBMTILETest.html and
+// templatedPMTilesMVTLayerMissingRuleKey.html (templatedPMTilesMVTLayer.test.js).
+// Its colours are its own (templatedPMTilesDark.json and
+// templatedPMTilesLight.json declare the same ones for the ports), so which
+// tile link was drawn, and with which rules, can be read from the map's pixels.
+// Keyed by import.meta.url, so they match on any origin.
+const tref = (t) => decodeURI(new URL(t, import.meta.url).href);
+// The archive's earth and roads.
+const dark = {
+  rules: {
+    PAINT_RULES: [
+      {
+        dataLayer: 'earth',
+        symbolizer: new protomapsL.PolygonSymbolizer({
+          fill: '#002060',
+          opacity: 1
+        })
+      },
+      {
+        dataLayer: 'roads',
+        symbolizer: new protomapsL.LineSymbolizer({
+          color: '#00ffff',
+          width: 4
+        })
+      }
+    ],
+    LABEL_RULES: []
+  }
+};
+// The world tiles' earth and water.
+const light = {
+  rules: {
+    PAINT_RULES: [
+      {
+        dataLayer: 'earth',
+        symbolizer: new protomapsL.PolygonSymbolizer({
+          fill: '#ffd700',
+          opacity: 1
+        })
+      },
+      {
+        dataLayer: 'water',
+        symbolizer: new protomapsL.PolygonSymbolizer({
+          fill: '#ff00ff',
+          opacity: 1
+        })
+      }
+    ],
+    LABEL_RULES: []
+  }
+};
 const pmtilesRules = new Map();
-const pmtilesRulesReady = sheet.load().then(() => {
-  pmtilesRules.set('http://localhost:30001/spearfish.pmtiles?theme=dark', {
-    theme: { theme: 'dark' }
-  });
-  pmtilesRules.set(
-    'http://localhost:30001/tiles/osmtile/{beans}/{foo}/{bar}.mvt?theme=light',
-    { theme: { theme: 'light' } }
-  );
-  pmtilesRules.set(
-    'http://localhost:30001/tiles/osmtile/{z}/{x}/{y}.mvt?theme=light',
-    { theme: { theme: 'light' } }
-  );
-  return pmtilesRules;
-});
+pmtilesRules.set(tref('spearfish.pmtiles?theme=dark'), dark);
+pmtilesRules.set(
+  tref('tiles/osmtile/{beans}/{foo}/{bar}.mvt?theme=light'),
+  light
+);
+pmtilesRules.set(tref('tiles/osmtile/{z}/{x}/{y}.mvt?theme=light'), light);
+const pmtilesRulesReady = Promise.resolve(pmtilesRules);
 
 export { pmtilesRules, pmtilesRulesReady };

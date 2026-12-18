@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>mapContextMenuOSMTILE.html</title>
+    <script type="module" src="mapml.js"></script>
+  </head>
+  <body>
+    <!-- The OSMTILE counterpart of mapContextMenu.html, for
+         mapContextMenuKeyboard.test.js: a tile layer, a layer with one
+         focusable feature in view, and enough page below the map to scroll.
+         The tile layer is osmtile-z18.mapml (zoom 0-18) rather than
+         osmtile.mapml (0-1), so that the map can sit at zoom 2, as upstream's
+         CBMT layer lets it. -->
+    <mapml-viewer width="640" height="480" projection="OSMTILE" zoom="2" lat="45" lon="-90" controls>
+      <map-caption>A pleasing map of Canada</map-caption>
+      <map-layer label="OSM" src="tiles/osmtile/osmtile-z18.mapml" checked></map-layer>
+      <map-layer label="Hat Guy" checked>
+        <map-meta name="projection" content="OSMTILE"></map-meta>
+        <map-feature id="twohats" zoom="15" class="twohats">
+          <map-featurecaption>The Man With Two Hats</map-featurecaption>
+        <map-properties>
+          <h2><a href="https://www.veterans.gc.ca/eng/remembrance/memorials/national-inventory-canadian-memorials/details/9304">The Man With Two Hats</a></h2>
+        </map-properties>
+        <map-geometry cs="gcrs">
+          <map-point>
+            <map-coordinates>-75.705278 45.397778</map-coordinates>
+          </map-point>
+        </map-geometry>
+      </map-feature>
+      </map-layer>
+   </mapml-viewer>
+  <div style="width: 100%; height:300px"></div>
+  <p>Some text</p>
+  <div style="width: 100%; height:300px"></div>
+  </body>
+</html>

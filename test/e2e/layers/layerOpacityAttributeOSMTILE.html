@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>layerOpacityAttributeOSMTILE.html</title>
+    <!-- OSMTILE counterpart of layerOpacityAttribute.html: a remote tile
+         layer with an opacity attribute, on whole-world local tiles (zoom
+         0-1), so the map is 500x500 to sit at an integer zoom. -->
+    <script type="module" src="./mapml.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      map-layer {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <mapml-viewer projection="OSMTILE" zoom="1" lat="0" lon="0" width="500" height="500" controls>
+      <map-layer opacity="0.8" label="OSMTILE" src="tiles/osmtile/osmtile.mapml" checked></map-layer>
+    </mapml-viewer>
+  </body>
+</html>

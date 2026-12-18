@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MapML-MapLibre — feature index control</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      `controlslist="featureindex"` adds the top-right megaphone toggle
+      button (below the layer / view / static controls). It is the entry
+      point for the feature-index accessibility overlay — the numbered
+      "1..7" list of features overlapping the map-centre reticle.
+
+      The button drives the viewer's public `featureIndex` property, which
+      enables / disables the overlay. Authors can declare the initial state
+      with the `featureindex` attribute; a user / UA preference
+      (`<map-options>{"featureIndexOverlayOption": "on" | "off"}`) overrides
+      both the attribute and the button (which then renders disabled).
+
+      The overlay lists the features overlapping the centre reticle. The
+      inline `<map-feature>` cluster below supplies them: the map opens with
+      several features inside the reticle box — press 1..7 to open a
+      feature's popup (or focus it when it has none). Pan features out of
+      the reticle, or zoom past their range, and the overlay says
+      "No features found".
+
+      A remote features layer works identically — e.g.
+      `<map-layer src="https://maps4html.org/experiments/shared/restaurants/restaurants.mapml" checked></map-layer>`
+      — its `<map-feature>`s feed the same index once fetched.
+    -->
+    <mapml-viewer
+      lat="45.4215"
+      lon="-75.6972"
+      zoom="13"
+      controls
+      controlslist="featureindex"
+    >
+      <map-layer label="OpenStreetMap" checked>
+        <map-link
+          rel="license"
+          href="https://www.openstreetmap.org/copyright"
+          title="© OpenStreetMap contributors"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="19"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            type="image/png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+      <map-layer label="Ottawa landmarks" checked>
+        <map-feature>
+          <map-featurecaption>Parliament Hill</map-featurecaption>
+          <map-properties><p>Seat of Canada's federal government.</p></map-properties>
+          <map-geometry cs="gcrs">
+            <map-point><map-coordinates>-75.7003 45.4236</map-coordinates></map-point>
+          </map-geometry>
+        </map-feature>
+        <map-feature>
+          <map-featurecaption>ByWard Market</map-featurecaption>
+          <map-properties><p>Historic public market district.</p></map-properties>
+          <map-geometry cs="gcrs">
+            <map-point><map-coordinates>-75.6925 45.4275</map-coordinates></map-point>
+          </map-geometry>
+        </map-feature>
+        <map-feature>
+          <map-featurecaption>National Gallery of Canada</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-point><map-coordinates>-75.6980 45.4222</map-coordinates></map-point>
+          </map-geometry>
+        </map-feature>
+        <map-feature>
+          <map-featurecaption>Rideau Canal</map-featurecaption>
+          <map-properties><p>UNESCO World Heritage waterway.</p></map-properties>
+          <map-geometry cs="gcrs">
+            <map-linestring>
+              <map-coordinates>-75.6972 45.4215 -75.6903 45.4111 -75.6850 45.4020</map-coordinates>
+            </map-linestring>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

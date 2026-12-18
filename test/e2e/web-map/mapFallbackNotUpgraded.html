@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>A web-map that never upgrades, with a mapml-viewer fallback</title>
+  <script type="module" src="mapml.js"></script>
+</head>
+
+<body>
+  <!-- An `is` attribute set after the element was created never makes it a
+       customized built-in: this <map> stays a plain HTMLMapElement, as every
+       <map is="web-map"> does in a browser without customized built-ins
+       (WebKit), and the <mapml-viewer> in it, its JavaScript fallback, is the
+       map. The fallback's tiles carry a ?fallback query, and the <map>'s a ?map
+       query, so whose requests they are shows. -->
+  <script>
+    const map = document.createElement('map');
+    map.setAttribute('is', 'web-map');
+    map.dataset.testid = 'map';
+    map.setAttribute('projection', 'OSMTILE');
+    map.setAttribute('zoom', '2');
+    map.setAttribute('lat', '0');
+    map.setAttribute('lon', '0');
+    map.setAttribute('controls', '');
+    map.innerHTML = `
+      <map-caption>The map</map-caption>
+      <map-layer label="The map's layer" checked>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" value="3" min="2" max="3"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix" min="0" max="7"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix" min="0" max="7"></map-input>
+          <map-link rel="tile" tref="/data/osmtile/{z}/{x}/{y}.png?map"></map-link>
+        </map-extent>
+        <map-tile zoom="2" row="1" col="1" src="/data/osmtile/2/1/1.png?map"></map-tile>
+        <map-feature>
+          <map-featurecaption>A feature</map-featurecaption>
+          <map-geometry>
+            <map-point><map-coordinates>0 0</map-coordinates></map-point>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+      <mapml-viewer data-testid="fallback" projection="OSMTILE" zoom="2" lat="0" lon="0" width="500" height="300" controls>
+        <map-caption>The fallback</map-caption>
+        <map-layer label="The fallback's layer" checked>
+          <map-extent units="OSMTILE" checked hidden>
+            <map-input name="z" type="zoom" value="3" min="2" max="3"></map-input>
+            <map-input name="y" type="location" axis="row" units="tilematrix" min="0" max="7"></map-input>
+            <map-input name="x" type="location" axis="column" units="tilematrix" min="0" max="7"></map-input>
+            <map-link rel="tile" tref="/data/osmtile/{z}/{x}/{y}.png?fallback"></map-link>
+          </map-extent>
+        </map-layer>
+      </mapml-viewer>`;
+    document.body.append(map);
+  </script>
+</body>
+
+</html>

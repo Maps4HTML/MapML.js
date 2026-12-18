@@ -1,0 +1,27 @@
+{
+  "name": "mapml-test",
+  "version": "0.0.0",
+  "license": "W3C",
+  "private": true,
+  "description": "MapML.js's cross-port e2e suite, run against MapML-Leaflet, MapML-OpenLayers, MapML-MapLibre and other MapML.js-derived implementations",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node scripts/run.mjs",
+    "test:leaflet": "node scripts/run.mjs MapML-Leaflet",
+    "test:openlayers": "node scripts/run.mjs MapML-OpenLayers",
+    "test:maplibre": "node scripts/run.mjs MapML-MapLibre",
+    "build": "node scripts/run.mjs --build-only",
+    "serve": "node server.js",
+    "postinstall": "npx playwright install"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "express": "^4.21.2",
+    "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension.git#3b838e8809ae77cdfc551f7b7f80ac134a0ddb4f",
+    "playwright": "^1.64.1",
+    "proj4": "^2.23.0"
+  }
+}

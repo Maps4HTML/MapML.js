@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Layer Contextmenu Test (OSMTILE)</title>
+  <meta charset="UTF-8">
+  <script type="module" src="mapml.js"></script>
+  <style>
+    html {
+      height: 100%
+    }
+
+    body {
+      height: inherit
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    map-layer {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- The OSMTILE counterpart of layerContextMenu.html, for
+       layerContextMenu.test.js. Layers 2-4 hold tiles at upstream's tile
+       zooms (one z10 tile each, three z6 tiles), placed near the map's
+       centre. The inline layer's extent is a block of z3 tiles that fits
+       the map at z2, not the whole world: in a map this size not every
+       implementation can show the world at exactly z0. -->
+  <mapml-viewer style="width: 1000px;height: 500px;" projection="OSMTILE" zoom="2" lat="45" lon="-90" controls>
+    <map-layer label="OSMTILE - INLINE" checked>
+      <map-link rel="license" title="Testing Inc."></map-link>
+      <map-extent units="OSMTILE" checked>
+        <map-input name="zoomLevel" type="zoom" value="3" min="0" max="3"></map-input>
+        <map-input name="row" type="location" axis="row" units="tilematrix" min="2" max="5"></map-input>
+        <map-input name="col" type="location" axis="column" units="tilematrix" min="1" max="6"></map-input>
+        <map-link rel="tile" tref="/data/osmtile/{zoomLevel}/{col}/{row}.png"></map-link>
+      </map-extent>
+    </map-layer>
+    <map-layer label="Layer 2" checked>
+      <map-meta name="zoom" content="min=0,max=25"></map-meta>
+      <map-meta name="projection" content="OSMTILE"></map-meta>
+      <map-link rel="license" title="Testing Inc."></map-link>
+      <map-tile zoom="10" row="368" col="256" src="/data/osmtile/2/0/1.png"></map-tile>
+    </map-layer>
+    <map-layer label="Layer 3" checked>
+      <map-meta name="zoom" content="min=0,max=25"></map-meta>
+      <map-meta name="projection" content="OSMTILE"></map-meta>
+      <map-link rel="license" title="Testing Inc."></map-link>
+      <map-tile zoom="10" row="369" col="256" src="/data/osmtile/2/1/1.png"></map-tile>
+    </map-layer>
+    <map-layer label="Layer 4" checked>
+      <map-meta name="zoom" content="min=0,max=25"></map-meta>
+      <map-meta name="projection" content="OSMTILE"></map-meta>
+      <map-link rel="license" title="Testing Inc."></map-link>
+      <map-tile zoom="6" row="23" col="16" src="/data/osmtile/2/0/1.png"></map-tile>
+      <map-tile zoom="6" row="24" col="16" src="/data/osmtile/2/1/1.png"></map-tile>
+      <map-tile zoom="6" row="24" col="17" src="/data/osmtile/2/0/1.png"></map-tile>
+    </map-layer>
+    <map-layer src="tiles/osmtile/osmtile-z18.mapml" label="OpenStreetMap (test tiles, zoom 0-18)"></map-layer>
+  </mapml-viewer>
+</body>
+
+</html>

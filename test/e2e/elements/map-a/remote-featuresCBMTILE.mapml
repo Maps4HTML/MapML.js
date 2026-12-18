@@ -1,0 +1,61 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-title>remote-features.mapml</map-title>
+    <map-meta charset="UTF-8"/>
+    <map-meta content="text/mapml" http-equiv="Content-Type"/>
+    <map-meta name="projection" content="CBMTILE"/>
+    <map-meta name="cs" content="gcrs"/>
+    <map-meta name="extent" content="top-left-longitude=-74.0118315,top-left-latitude=40.7198851,bottom-right-longitude=-74.0015305,bottom-right-latitude=40.7075468"/>
+    <map-style>.poi-r1-s1.poi-r1-s2 {opacity:1.0; fill:red; stroke:red; fill-opacity:0.7}</map-style>
+  </map-head>
+  <map-body>
+    <map-feature id="poi.2" class="poi-r1-s1 poi-r1-s2">
+      <map-geometry>
+        <map-point>
+          <map-coordinates>-74.0108375 40.7075468</map-coordinates>
+        </map-point>
+      </map-geometry>
+      <map-properties>
+        <table xmlns="http://www.w3.org/1999/xhtml">
+          <thead>
+            <tr>
+              <th role="columnheader" scope="col">Property name</th>
+              <th role="columnheader" scope="col">Property value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">MAINPAGE</th>
+              <td itemprop="MAINPAGE">pics/22037829-L.jpg</td>
+            </tr>
+          </tbody>
+        </table>
+      </map-properties>
+    </map-feature>
+    <map-feature id="poi.1" class="poi-r1-s1 poi-r1-s2">
+      <map-geometry>
+        <map-a href="https://example.org/" target="_top">
+          <map-point>
+            <map-coordinates>-74.0104611 40.7075876</map-coordinates>
+          </map-point>
+        </map-a>
+      </map-geometry>
+      <map-properties>
+        <table xmlns="http://www.w3.org/1999/xhtml">
+          <thead>
+            <tr>
+              <th role="columnheader" scope="col">Property name</th>
+              <th role="columnheader" scope="col">Property value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">MAINPAGE</th>
+              <td itemprop="MAINPAGE">pics/22037827-L.jpg</td>
+            </tr>
+          </tbody>
+        </table>
+      </map-properties>
+    </map-feature>
+  </map-body>
+</mapml->

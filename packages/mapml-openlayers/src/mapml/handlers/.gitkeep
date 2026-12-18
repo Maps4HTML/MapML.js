@@ -1,0 +1,2 @@
+# Event/interaction handlers (query, context menu, feature index, keyboard).
+# Ported to ol/interaction where applicable. Mirrors mapml.js/src/mapml/handlers/.

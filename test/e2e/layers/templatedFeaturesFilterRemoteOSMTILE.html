@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Templated Features Test (remote, OSMTILE)</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="module" src="mapml.js"></script>
+</head>
+
+<body>
+  <!-- templatedFeaturesFilterOSMTILE.html with its layer remote: the same
+       <map-extent>, <map-select> and features link, in
+       templatedFeaturesFilterOSMTILE.mapml. -->
+  <mapml-viewer style="width: 500px;height: 500px;" is="web-map" projection="OSMTILE" zoom="15" lat="45.4069740362364" lon="-75.70155300710053" controls>
+    <map-layer label="Restaurants" src="templatedFeaturesFilterOSMTILE.mapml" checked></map-layer>
+  </mapml-viewer>
+
+</body>
+
+</html>

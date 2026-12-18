@@ -1,0 +1,193 @@
+FILE MapML-OpenLayers test/alternate-projection.test.js
+- L38 "the layer swaps its src to the map-projection alternate"
+  behaviour: a remote layer whose document is in another projection loads the document its `<map-link rel="alternate" projection="{map projection}">` names, and its `src` becomes that URL.
+  verdict: PARTLY
+  evidence: test/e2e/core/linkTypes.test.js:189 "HTML _blank target projection negotiation with hash"
+  gap: linkTypes only shows that the alternate was loaded, through its label. It never checks that `src` is rewritten to the alternate's URL. Move to new: test/e2e/elements/map-layer/map-layer-alternate.test.js.
+- L47 "the resolved projection matches the map"
+  behaviour: when a map's only layer has an alternate in the map's projection, the layer follows the alternate. The map does not switch to the layer's projection, and the layer's content ends up in the map's projection.
+  verdict: PARTLY
+  evidence: test/e2e/core/linkTypes.test.js:189 "HTML _blank target projection negotiation with hash"
+  gap: in linkTypes the map has two layers, so MapML.js's rule that a map's only layer switches the map never comes into play. Missing: an only layer with an alternate leaves `viewer.projection` unchanged, and the layer is in the map's projection and not disabled. Move to new: test/e2e/elements/map-layer/map-layer-alternate.test.js.
+- L59 "the label comes from the alternate document map-title"
+  behaviour: after following the alternate, the layer's label is the alternate document's `<map-title>`.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/linkTypes.test.js:189 "HTML _blank target projection negotiation with hash" (expects the label 'US Population Density', the alternate's title, not the source document's 'World Countries - WGS84')
+- L68 "the grafted alternate extent produces a tile layer in the group"
+  behaviour: the alternate document's `<map-extent>` is drawn. The test reads OpenLayers' layer group, but it is about this behaviour.
+  verdict: PARTLY
+  evidence: test/e2e/core/linkTypes.test.js:189 "HTML _blank target projection negotiation with hash"
+  gap: nothing checks that the alternate's tiles are fetched and drawn (with `trackRequests` and pixels, D5). Move to new: test/e2e/elements/map-layer/map-layer-alternate.test.js.
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/inline-alternate.spec.ts
+- L38 "inline projection mismatch follows the alternate and fetches the compatible doc"
+  behaviour: an inline `<map-layer>` whose extents are in another projection follows its `rel="alternate"`. The alternate document is fetched, `src` is set to it, and the layer is enabled.
+  verdict: PARTLY
+  evidence: test/e2e/core/linkTypes.test.js:189 "HTML _blank target projection negotiation with hash"
+  gap: the suite only covers a remote (`src`) layer. Missing: the inline layer path (MapML.js `selectAlternateOrChangeProjection` with `this` as the content root), `src` being set, and the layer not being disabled. Move to new: test/e2e/elements/map-layer/map-layer-alternate.test.js.
+- L78 "inline projection mismatch with no alternate fetches nothing and stays disabled"
+  behaviour: an inline layer in another projection with no alternate, which isn't the map's only layer, is disabled and fetches nothing.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/mismatchedLayerWithMap.test.js:130 "The layer in the map's projection is enabled, the other is disabled"; test/e2e/core/mismatchedLayerWithMap.test.js:182 "Only content in the map's projection is fetched"
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/remote-alternate.spec.ts
+- L61 "Rm.10 projection mismatch triggers alternate re-fetch to a compatible doc"
+  behaviour: when `src` is set at runtime to a document in another projection that has an alternate, the layer fetches the alternate, rewrites `src` to it, and shows the alternate's content. The original document is fetched only once.
+  verdict: PARTLY
+  evidence: test/e2e/core/linkTypes.test.js:189 "HTML _blank target projection negotiation with hash"
+  gap: missing are the runtime `src` change, the rewritten `src`, the original fetched once, and the alternate's content shown. Move to new: test/e2e/elements/map-layer/map-layer-alternate.test.js.
+- L124 "Rm.10 alternate loop aborts after MAX_ALT_REDIRECTS with a console.warn"
+  behaviour: a chain of alternates that loops is cut off with a warning.
+  verdict: PORT-ONLY
+  evidence: MapML.js `src/layer.js` `selectAlternateOrChangeProjection` has no redirect limit and no warning.
+- L151 "Rm.11 shadow-hosted query <map-link> resolves relative tref against the remote doc URL"
+  behaviour: a relative `tref` on a query link in a remote document resolves against the document's URL, not the page's.
+  verdict: UNCOVERED
+  evidence: none. In every remote document with a query link, the document is served from the same folder as the page, so the two bases give the same URL.
+  gap: move to test/e2e/layers/templatedFeaturesOrTilesLayer.test.js, next to its `<map-tile src>` base tests: a query link in a document served from another folder.
+- L224 "Rm.12 shadow-hosted tile <map-link> resolves relative tref against the remote doc URL"
+  behaviour: a relative tile `tref` in a remote document resolves against the document's URL.
+  verdict: PARTLY
+  evidence: test/e2e/core/projectionChange.test.js:162 "_self Linked Feature Change To OSMTILE" (only indirectly: it needs .png requests under /data/osmtile/ from osmtile-nw.mapml's relative tref `{z}/{x}/{y}.png`)
+  gap: nothing checks this on purpose, and no test asserts that no request goes to the page's base. Move to test/e2e/layers/templatedFeaturesOrTilesLayer.test.js.
+FILE-VERDICT: split: keep L124 (PORT-ONLY loop guard); move L61 to new elements/map-layer/map-layer-alternate.test.js, and L151 and L224 to layers/templatedFeaturesOrTilesLayer.test.js
+
+FILE MapML-MapLibre tests/projection-alternate.spec.ts
+- L81 "${name}: a layer in another projection follows its rel=alternate and draws its tiles" (one test per projection, WGS84 and APSTILE)
+  behaviour: on a WGS84 or APSTILE map, an OSMTILE remote layer follows the alternate for the map's projection, resolved against its own document. It draws the view's tiles at the map zoom from the alternate. The alternate is fetched once, its back-link isn't followed, the original's tiles are never requested, and neither the layer nor its extent is disabled.
+  verdict: PARTLY
+  evidence: test/e2e/core/linkTypes.test.js:189 "HTML _blank target projection negotiation with hash"
+  gap: linkTypes runs only on CBMTILE and OSMTILE maps and only checks the label. Missing: WGS84 and APSTILE maps, the rewritten `src`, the alternate's tiles at the view's tiles and map zoom, no back-and-forth through the back-link, no tiles from the original, and nothing disabled. Move to new: test/e2e/elements/map-layer/map-layer-alternate.test.js, run per projection.
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/projection-layers.spec.ts
+(The tests at L229–L355 are generated for WGS84, APSTILE and CBMTILE: one row each.)
+- L229 "z/x/y tiles are MapML tiles of the view, at the MapML zoom"
+  behaviour: a z/x/y tile link requests exactly the view's tiles of the MapML tile matrix, at the map's MapML zoom.
+  verdict: PARTLY
+  evidence: test/e2e/layers/step/tileStep.test.js:221 "At zoom level ${from}, zooming in to ${to} ${what}" (WGS84 and OSMTILE only; checks that every tile in view is requested, not that no others are)
+  gap: CBMTILE and APSTILE, and that nothing outside the view is requested. Move to test/e2e/layers/templatedTileLayer.test.js (a z/x/y link per projection).
+- L240 "per-tile bbox requests are the boxes of the view tiles"
+  behaviour: a per-tile BBOX tile link asks for each view tile's own box.
+  verdict: PARTLY
+  evidence: test/e2e/layers/templatedTileLayer.test.js:230 "Fetches each tile in view, the tile's box in its BBOX, and draws them" (CBMTILE and OSMTILE)
+  gap: WGS84 and APSTILE. Add them to that spec's PROJECTIONS.
+- L258 "rel=image asks for the view bounds and is placed on them"
+  behaviour: a `rel=image` link asks for the view's pcrs bounds at the map's size, and the image covers the viewport.
+  verdict: PARTLY
+  evidence: test/e2e/layers/templatedImageLayer.test.js:199 "Fetches the image of the view, with the tref's other parameters"; test/e2e/layers/templatedImageLayer.test.js:208 "Templated image layer position when turn it off then on" (CBMTILE and OSMTILE)
+  gap: WGS84 and APSTILE. Add them to test/e2e/layers/templatedImageLayer.test.js PROJECTIONS.
+- L287 "rel=features asks for the view bounds and draws its features there"
+  behaviour: a `rel=features` link asks for the view's bounds, and the features it gets back are drawn where their coordinates are.
+  verdict: PARTLY
+  evidence: test/e2e/layers/step/featureStep.test.js:91 "On add fetches for zoom ${steppedZoom(ON_ADD)}" (CBMTILE and OSMTILE, a box derived from the view); test/e2e/layers/templatedFeatures.test.js:325 "Loading in pcrs feature" (CBMTILE placement)
+  gap: the box being exactly the view's, and WGS84 and APSTILE. Move to new: test/e2e/layers/templatedLayerProjections.test.js.
+- L307 "rel=tile type=text/mapml documents are MapML tiles; their features land in them"
+  behaviour: `text/mapml` tile documents are requested for the view's tiles at the map zoom, and each document's features are drawn inside its tile.
+  verdict: PARTLY
+  evidence: test/e2e/layers/templatedTileLayer.test.js:96 "Tiles load in on default map zoom level" (WGS84); test/e2e/layers/templatedMapMLTileLayer.test.js:138 "Test that ONLY tiles spanning the layer extent are loaded and rendered" (OSMTILE)
+  gap: CBMTILE and APSTILE. Move to test/e2e/layers/templatedMapMLTileLayer.test.js as per-projection fixtures.
+- L336 "rel=query sends the click pixel and the view bounds"
+  behaviour: a click query sends the clicked pixel's i/j and the view's pcrs bounds.
+  verdict: PARTLY
+  evidence: test/e2e/core/reticle.test.js:164 "${key} queries the map at the crosshair" (CBMTILE and OSMTILE, i/j at the centre only)
+  gap: an off-centre click's i/j, the bbox being the view's, and WGS84 and APSTILE. Move to new: test/e2e/layers/templatedLayerProjections.test.js.
+- L355 "a feature zoomTo() fits its PCRS box at the deepest whole level"
+  behaviour: `map-feature.zoomTo()` zooms to the deepest whole level at which the feature's box fits.
+  verdict: PARTLY
+  evidence: test/e2e/layers/templatedFeatures.test.js:301 "Templated features zoomTo method test" (CBMTILE)
+  gap: WGS84 and APSTILE. Move to new: test/e2e/layers/templatedLayerProjections.test.js.
+- L380 "CBMTILE: zooming between two levels drawn at one quad zoom redraws from the new level"
+  behaviour: in CBMTILE, zooming from level 2 to 3 fetches level 3's z/x/y tiles, per-tile WMS boxes and `text/mapml` tiles.
+  verdict: PARTLY
+  evidence: test/e2e/layers/templatedTileLayer.test.js:240 "Fetches the tiles of the zoom it is zoomed to" (CBMTILE per-tile BBOX, zoom 3→4)
+  gap: the 2→3 step (the case MapLibre caches) and the z/x/y and `text/mapml` link kinds. Extend that test in test/e2e/layers/templatedTileLayer.test.js.
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/projection-sibling-extent.spec.ts
+- L41 "the viewer keeps its CBMTILE projection"
+  behaviour: a CBMTILE viewer whose only layer has a CBMTILE and an OSMTILE extent stays in CBMTILE.
+  verdict: PARTLY
+  evidence: test/e2e/core/mismatchedLayerWithMap.test.js:147 "A layer with an extent in each projection stays enabled"
+  gap: that spec's map has three layers. Missing: when such a layer is the map's only layer, the "only layer switches the map" rule doesn't fire and `viewer.projection` stays the same. Move to test/e2e/core/projectionChange.test.js, beside "A map's only layer, in another projection, switches the map to it".
+- L49 "the CBMTILE extent, matching the viewer, is enabled"
+  behaviour: the extent in the map's projection is enabled.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/mismatchedLayerWithMap.test.js:147 "A layer with an extent in each projection stays enabled"
+- L54 "the OSMTILE extent, not matching the viewer, is disabled"
+  behaviour: the sibling extent in another projection is disabled.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/mismatchedLayerWithMap.test.js:147 "A layer with an extent in each projection stays enabled"
+- L59 "the layer stays enabled because an extent in its projection remains"
+  behaviour: a layer with at least one extent in the map's projection stays enabled.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/mismatchedLayerWithMap.test.js:147 "A layer with an extent in each projection stays enabled"
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/projection-viewer.spec.ts
+- L96 "projection="${projection}" is drawn as ${EPSG[projection]}" (generated for WGS84, CBMTILE and APSTILE)
+  behaviour: a viewer with that projection attribute reports it, sits at its authored zoom, draws in that CRS, and logs no projection warning.
+  verdict: PARTLY
+  evidence: test/e2e/mapml-viewer/general/mapml-viewer.js:280 "Initial map element extent" (CBMTILE); test/e2e/layers/clientTemplatedTileLayer.test.js:223 "Each custom tile covers its tile on the map" (WGS84)
+  gap: no spec draws an APSTILE map, and none checks for the absence of warnings. Add WGS84 and APSTILE entries to test/e2e/mapml-viewer/mapml-viewer.test.js PROJECTIONS.
+- L108 "WGS84 extent is the viewport in degrees, pixel-aligned as MapML.js"
+  behaviour: a WGS84 viewer's `extent` gcrs corners are the viewport in degrees, as MapML.js computes them.
+  verdict: UNCOVERED
+  evidence: none (the viewer-extent tests cover only CBMTILE and OSMTILE)
+  gap: add WGS84 to test/e2e/mapml-viewer/mapml-viewer.test.js ("Initial map element extent"), checking gcrs. OPEN-ISSUES 2 (the definition of WGS84's pcrs axes) affects pcrs and axis names, not these gcrs values.
+- L118 "an unknown projection still warns and falls back to OSMTILE"
+  behaviour: an unknown initial projection attribute logs a warning and the viewer falls back to OSMTILE.
+  verdict: PORT-ONLY
+  evidence: MapML.js `mapml-viewer.js` `connectedCallback` rejects through `whenProjectionDefined` and throws, without creating a map or falling back.
+- L129 "the deprecated alias resolves the view to globe, drawn in OSMTILE"
+  behaviour: `projection="GLOBE"` is a deprecated alias for `view="globe"`.
+  verdict: PORT-ONLY
+  evidence: MapML.js has no GLOBE projection. porting.json (mapml-viewer/viewAttribute) says the alias stays in this file.
+- L140 "MapLibre snaps by whole levels where they are whole MapLibre zooms"
+  behaviour: MapLibre's zoomSnap setting per projection.
+  verdict: KEPT
+  evidence: it reads `renderer.map.getZoomSnap()`, a MapLibre internal.
+- L153 "CBMTILE zoom buttons step one MapML level"
+  behaviour: in CBMTILE, the zoom in and zoom out buttons move exactly one MapML level.
+  verdict: SUPERSEDED
+  evidence: test/e2e/mapml-viewer/general/scale.js:140 "Output values are correct during zoom in"; test/e2e/mapml-viewer/general/scale.js:164 "Output values are correct during zoom out" (CBMTILE: the zoom attribute goes up or down by 1, with the exact per-level scale text MapML.js gives)
+- L168 "CBMTILE keyboard zoom steps one MapML level"
+  behaviour: in CBMTILE, the `=` key zooms exactly one MapML level.
+  verdict: PARTLY
+  evidence: test/e2e/core/history.test.js:186 "Back function" (CBMTILE: waits for zoom start+1 after Equal)
+  gap: missing that the map's scale after a key zoom is exactly that level's. Move to test/e2e/mapml-viewer/general/scale.js (a `=` key step next to the button steps).
+- L179 "${projection}: a wheel zoom settles on a whole level, recorded once" (generated for CBMTILE and OSMTILE)
+  behaviour: on a flat map, one wheel notch ends on a whole level in one move and adds one history entry.
+  verdict: UNCOVERED
+  evidence: none. test/e2e/core/scroll.test.js:99 deliberately doesn't check how far the wheel zooms, and the viewAttribute wheel tests are globe-only or about the minimum zoom.
+  gap: add to the "zoom levels" describe in test/e2e/mapml-viewer/viewAttribute.test.js (flat map, OSMTILE and CBMTILE), per CONTRACT "View modes". MapML-OpenLayers zooms a third of a level per notch (porting.json, core/scroll), so it would fail there.
+- L209 "WGS84 at the equator: degrees per pixel times 111 km"
+  behaviour: a WGS84 map's scale bar measures ground distance.
+  verdict: UNCOVERED
+  evidence: none (the scale spec covers CBMTILE and OSMTILE only)
+  gap: add a WGS84 entry, with a fixture, to test/e2e/mapml-viewer/mapml-viewerScale.test.js.
+- L218 "CBMTILE on a standard parallel: the zoom resolution in metres"
+  behaviour: a CBMTILE map's scale bar measures ground distance.
+  verdict: SUPERSEDED
+  evidence: test/e2e/mapml-viewer/general/scale.js:140 "Output values are correct during zoom in" (CBMTILE: exact text, matching MapML.js, at each zoom)
+FILE-VERDICT: split: keep L118 and L129 (PORT-ONLY) and L140 (KEPT); move L96, L108, L168, L179 and L209; L153 and L218 are superseded
+
+FILE MapML-MapLibre tests/maplibre-projection.spec.ts
+- L9 "CBMTILE registers as a MapLibre projection; workers project GeoJSON at MapML.js scale"
+  behaviour: registering a MapLibre projection (`maplibreProjection.ts`), and its workers projecting GeoJSON.
+  verdict: KEPT
+  evidence: it imports `src/renderer/maplibreProjection.ts`, `zoomScale.ts` and `projections.ts` and builds a bare MapLibre map. It tests the renderer's own setup.
+FILE-VERDICT: keep (MapLibre projection registration and worker internals)
+
+SHARED:
+- new: test/e2e/elements/map-layer/map-layer-alternate.test.js, alternate negotiation run per projection (OSMTILE, CBMTILE, WGS84, APSTILE), for remote and inline layers:
+  - the `src` is rewritten to the alternate, which is fetched once;
+  - its back-link isn't followed;
+  - the label comes from the alternate's title;
+  - the alternate's tiles are fetched and drawn, the original's are not;
+  - nothing is disabled;
+  - a map's only layer follows its alternate instead of switching the map.
+
+  This one spec covers OpenLayers alternate-projection L38, L47 and L68, and MapLibre inline-alternate L38, remote-alternate L61 and projection-alternate L81.

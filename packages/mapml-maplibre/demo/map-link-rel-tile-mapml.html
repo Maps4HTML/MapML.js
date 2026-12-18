@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>map-link-rel-tile-mapml.html</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+      map-layer {
+        display: none;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      `<map-link rel="tile" type="text/mapml">` — GeoServer's templated
+      MapML-tile output (format_options=mapmlusetiles:true;mapmlusefeatures:true).
+      Each fetched tile carries a raster `<map-tile>` (the sfdem DEM) AND
+      `<map-feature>`s (streams / roads / restricted / archsites / bugsites).
+      The raster runs render via the `mapmlmetatile://` protocol; the
+      features are harvested into a link-owned GeoJSON source styled by the
+      map-layer-level `<map-style>` below.
+    -->
+    <mapml-viewer
+      projection="OSMTILE"
+      lat="44.439932"
+      lon="-103.755913"
+      zoom="12"
+      controls
+    >
+      <map-layer data-testid="rel-tile-mapml" label="Spearfish LayerGroup (tiled MapML)" checked>
+        <map-style>.bbox {display:none}  .simple_streams-r1-s1{stroke-opacity:1.0; stroke-dashoffset:0; stroke-width:2.0; stroke:#003EBA; stroke-linecap:butt} .simple_roads-r1-s1{stroke-opacity:1.0; stroke-dashoffset:0; stroke-width:2.0; stroke:#AA3333; stroke-linecap:butt} .restricted-r1-s1{stroke-opacity:1.0; stroke-dashoffset:0; stroke-width:1.0; fill:#FF0000; fill-opacity:0.7; stroke:#AA0000; stroke-linecap:butt} .point-r1-s1{r:48.0; well-known-name:square; opacity:1.0; fill:#FF0000; fill-opacity:1.0} .capitals-r1-s1{r:48.0; stroke-opacity:1.0; stroke-dashoffset:0; well-known-name:circle; stroke-width:2.0; opacity:1.0; fill:#000000; fill-opacity:1.0; stroke:#000000; stroke-linecap:butt}</map-style>
+        <map-extent units="OSMTILE" label="Spearfish" checked>
+          <map-input name="z" type="zoom" value="18" min="0" max="18"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix" min="55430" max="55616"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix" min="94810" max="94944"></map-input>
+          <map-link
+            rel="tile"
+            type="text/mapml"
+            tref="http://localhost:8080/geoserver/gwc/service/wmts?format_options=mapmlfeatures:true;mapmlskipattributes:true;mapmlskipheadstyles:true&amp;request=GetTile&amp;tilematrixset=OSMTILE&amp;tilematrix={z}&amp;TileRow={y}&amp;service=WMTS&amp;format=text/mapml&amp;style=&amp;TileCol={x}&amp;version=1.0.0&amp;layer=spearfish"
+          ></map-link>
+          <map-input name="i" type="location" axis="i" units="tile"></map-input>
+          <map-input name="j" type="location" axis="j" units="tile"></map-input>
+          <map-link
+            rel="query"
+            tref="http://localhost:8080/geoserver/gwc/service/wmts?request=GetFeatureInfo&amp;format=image/png&amp;i={i}&amp;j={j}&amp;TileCol={x}&amp;version=1.0.0&amp;layer=spearfish&amp;tilematrixset=OSMTILE&amp;tilematrix={z}&amp;TileRow={y}&amp;service=WMTS&amp;infoformat=text/mapml&amp;feature_count=50&amp;style="
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

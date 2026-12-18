@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>map-input-api.html</title>
+    <meta charset="UTF-8">
+    <script type="module" src="mapml.js"></script>
+    <style>
+      map-layer { display: none; }
+    </style>
+  </head>
+  <body>
+    <mapml-viewer data-testid="viewer" style="height: 300px; width: 300px" projection="OSMTILE" zoom="4" lat="45" lon="-75" controls>
+      <!-- Query links, so nothing is fetched. -->
+      <map-layer label="Own min and max" checked>
+        <map-extent units="OSMTILE" checked>
+          <map-input data-testid="own" name="z" type="zoom" value="9" min="2" max="9"></map-input>
+          <map-link rel="query" tref="dummy?z={z}"></map-link>
+        </map-extent>
+      </map-layer>
+      <map-layer label="Extent zoom meta" checked>
+        <map-extent units="OSMTILE" checked>
+          <map-meta name="zoom" content="min=1,max=5"></map-meta>
+          <map-input data-testid="extent-meta" name="z" type="zoom" value="5"></map-input>
+          <map-link rel="query" tref="dummy?z={z}"></map-link>
+        </map-extent>
+      </map-layer>
+      <map-layer label="Layer zoom meta" checked>
+        <map-meta name="zoom" content="min=3,max=7"></map-meta>
+        <map-extent units="OSMTILE" checked>
+          <map-input data-testid="layer-meta" name="z" type="zoom" value="7"></map-input>
+          <map-link rel="query" tref="dummy?z={z}"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

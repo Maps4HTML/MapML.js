@@ -8,12 +8,18 @@
 // The Ukrainian locale is injected by localization.test.js via
 // page.addInitScript (window.__browserLocale), sourced from mapml-extension's
 // uk/messages.json so it can never drift from the extension. The map-options
-// element must be in <head> before mapml-viewer connects. When opened
-// standalone (no test) it falls back to an empty locale, so the viewer still
-// loads but its strings won't be localized.
-    let options = document.createElement('map-options');
-    options.textContent = JSON.stringify({ locale: window.__browserLocale || {} });
-    document.head.appendChild(options);
+// element must be in <head> before mapml-viewer connects. Without it (opened
+// standalone, or by a test that doesn't inject one) there is no <map-options>,
+// and M.options.locale is the implementation's default, English. A test can
+// add other options (window.__mapOptions).
+    if (window.__browserLocale) {
+      let options = document.createElement('map-options');
+      options.textContent = JSON.stringify({
+        ...window.__mapOptions,
+        locale: window.__browserLocale
+      });
+      document.head.appendChild(options);
+    }
 
     let f1 = {
       "type": "Feature",
@@ -30,13 +36,16 @@
       },
       "properties": {"creation": "via map.geojson2mapml"}
     };
-    customElements.whenDefined('mapml-viewer').then(()=>{
+    customElements.whenDefined('mapml-viewer').then(async ()=>{
       let mapEn = document.body.querySelector('[data-testid=english]'),
           mapFr = document.body.querySelector('[data-testid=french]'),
           mapBrowser = document.body.querySelector('[data-testid=ukrainian]');
       mapEn.appendChild(M.geojson2mapml(f1, {projection: 'CBMTILE'}));
       mapFr.appendChild(M.geojson2mapml(f1, {projection: 'CBMTILE'}));
       mapBrowser.appendChild(M.geojson2mapml(f1, {projection: 'CBMTILE'}));
+      // A viewer's API can be relied on once it is defined and its whenReady()
+      // has resolved (docs/CONTRACT.md, "Public API that specs may use").
+      await Promise.all([mapEn, mapFr, mapBrowser].map((m) => m.whenReady()));
       mapEn.geojson2mapml(f2);
       mapFr.geojson2mapml(f2);
       mapBrowser.geojson2mapml(f2);
@@ -47,7 +56,7 @@
   </head>
   <body >
     <mapml-viewer data-testid="french" lang="fr" projection="CBMTILE" zoom="2" lat="56.8" lon="-90" controls controlslist="geolocation search" width="500" height="275">
-      <layer- checked>
+      <map-layer checked>
         <map-meta name="projection" content="CBMTILE"></map-meta>
         <map-link rel="search" tref="localization.mapml?q={searchTerms}"></map-link>
         <map-extent units="CBMTILE" checked>
@@ -59,12 +68,12 @@
             <map-point><map-coordinates>-90 45</map-coordinates></map-point>
           </map-geometry>
         </map-feature>
-      </layer->
-      <layer- src="localization.red.mapml"></layer->
+      </map-layer>
+      <map-layer src="localization.red.mapml"></map-layer>
       
     </mapml-viewer>
     <mapml-viewer data-testid="ukrainian" lang="browser-language" projection="CBMTILE" zoom="2" lat="56.8" lon="-90"  controls controlslist="geolocation search" width="500" height="275">
-      <layer- checked>
+      <map-layer checked>
         <map-meta name="projection" content="CBMTILE"></map-meta>
         <map-link rel="search" tref="localization.mapml?q={searchTerms}"></map-link>
         <map-extent units="CBMTILE" checked>
@@ -76,11 +85,11 @@
             <map-point><map-coordinates>-90 45</map-coordinates></map-point>
           </map-geometry>
         </map-feature>
-      </layer->
-      <layer- src="localization.red.mapml"></layer->
+      </map-layer>
+      <map-layer src="localization.red.mapml"></map-layer>
     </mapml-viewer>
     <mapml-viewer data-testid="english" lang="en" projection="CBMTILE" zoom="2" lat="56.8" lon="-90"  controls controlslist="geolocation search" width="500" height="275">
-      <layer- checked>
+      <map-layer checked>
         <map-meta name="projection" content="CBMTILE"></map-meta>
         <map-link rel="search" tref="localization.mapml?q={searchTerms}"></map-link>
         <map-extent units="CBMTILE" checked>
@@ -93,8 +102,8 @@
           </map-geometry>
           <a href="mapml-viewer.html"></a>
         </map-feature>
-      </layer->
-      <layer- src="localization.red.mapml"></layer->
+      </map-layer>
+      <map-layer src="localization.red.mapml"></map-layer>
     </mapml-viewer> 
   </body>
 </html>

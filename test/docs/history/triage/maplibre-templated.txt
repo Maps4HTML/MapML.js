@@ -1,0 +1,177 @@
+FILE MapML-MapLibre tests/link-tile-mapml.spec.ts
+- L197 "harvests PCRS features into a link-owned source, converting them to lng/lat"
+  behaviour: features in a text/mapml tile whose document says `cs` is pcrs are drawn at their real place.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/templatedMapMLTileLayer.test.js:138 "Test that ONLY tiles spanning the layer extent are loaded and rendered" (the tile documents are `<map-meta name="cs" content="pcrs">`; the spec checks by pixels that their features are drawn inside their own tile boxes and nowhere else)
+- L248 "renders raster runs beneath the harvested feature layers (painter order)"
+  behaviour: inside a text/mapml tile, the `<map-tile>` image is drawn under the `<map-feature>`s that follow it (MapML.js draws them in DOM order).
+  verdict: UNCOVERED
+  evidence: none
+  gap: no spec draws a text/mapml tile that has both a `<map-tile>` and features over it, and checks that the features show on top (by pixels). Should go in layers/templatedMapMLTileLayer.test.js.
+- L268 "tears down both the raster runs and the feature source when the layer is removed"
+  behaviour: removing a layer with a text/mapml tile link takes its tile images and features off the map.
+  verdict: PARTLY
+  evidence: test/e2e/elements/map-extent/map-extent.test.js:302 "An extent stops drawing when removed, and draws when added"; test/e2e/layers/templatedImageLayer.test.js:258 "Removing the layer takes its image off the map"
+  gap: these cover removing image-tile and image links only. Missing: removing a layer whose link is a text/mapml tile link (tile images plus features) leaves the map as it was without it. Should go in layers/templatedMapMLTileLayer.test.js.
+- L297 "sibling rel=\"query\" (WMTS GetFeatureInfo, text/mapml) sends tile-local i/j + tile col/row/zoom and opens a popup"
+  behaviour: a click on a query link with tile-local `units="tile"` i/j inputs and tilematrix column/row/zoom inputs sends the clicked tile's values, and the result opens a popup.
+  verdict: PARTLY
+  evidence: test/e2e/layers/queryLink.test.js:275 "Query link shows when within bounds"
+  gap: the spec only covers the popup (its query inputs are `units="map"` i/j and pcrs). Missing: the request values of tile-local i/j (`units="tile"`) and of column/row/zoom inputs. MapML.js QueryHandler supports these (tilei/tilej, column/row). Should go in layers/queryLink.test.js, as a new tile-input fixture.
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/link-features.spec.ts
+- L172 "inline mode: light-DOM <map-feature> children of the link render into the layer's aggregated source"
+  behaviour: a `<map-link rel="features">` with no tref draws the `<map-feature>` children in its light DOM.
+  verdict: PORT-ONLY
+  evidence: MapML.js map-link.js `_createTemplatedLink` returns early when there is no tref, so `_templatedLayer` is never set. `whenReady()` waits for `_templatedLayer`, so map-feature.js `_createOrGetFeatureLayer` never renders those children.
+- L239 "remote mode: initial fetch fires with viewport bbox + width/height/zoom substituted from <map-input>"
+  behaviour: the first features request carries the view's box (`units="gcrs"` inputs, checked as degrees around the centre), the map's width and height, and its zoom.
+  verdict: BLOCKED
+  evidence: OPEN-ISSUES.md issue 1 (the bbox inputs are `units="gcrs"`, which MapML.js fills with pcrs). Zoom plus a pcrs box is already covered by test/e2e/layers/step/featureStep.test.js:91. Width/height on a features link isn't covered (it is for images in layers/templatedImageLayer.test.js:199). Add both to the issue-1 spec.
+- L277 "remote mode: moveend triggers a fresh fetch with the new viewport bbox"
+  behaviour: after a pan, the features link fetches again for the new view.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/step/featureStep.test.js:118 "Panning fetches for the new centre"
+- L310 "remote mode: the fetched fragment lives in the link's shadow root"
+  behaviour: the features a response brings are in the link's shadow root. In inline mode there is no shadow root and the features stay in the light DOM.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/templatedFeatures.test.js:274 "Templated features attaches to MapExtent's shadow root"; test/e2e/layers/templatedFeaturesOrTilesLayer.test.js:82 "Contents of features-tiles-extents.mapml SELECTIVELY copied to map-link shadow root". Its inline-mode assertions are PORT-ONLY and go with L172.
+- L341 "remote mode: HTTP error suppresses the graft but keeps the layer alive"
+  behaviour: when a features response fails (HTTP 500), nothing breaks: the other layers still draw and the map keeps working.
+  verdict: UNCOVERED
+  evidence: none (no spec serves an error response to a features link)
+  gap: a features link whose response fails leaves the layer and the other layers working, and fetches again after a move. Should go in layers/templatedFeatures.test.js. The "HTTP 500" console warning is the port's own and should not be asserted.
+- L376 "remote mode: unchecking the parent layer hides both fill and circle sub-layers"
+  behaviour: unchecking a layer hides all the features its link fetched (points, lines and polygons).
+  verdict: PARTLY
+  evidence: test/e2e/layers/templatedFeatures.test.js:282 "Templated features are drawn"; test/e2e/layers/multipleExtents.test.js:467 "Extents retain their state when turning layer off and on"
+  gap: the specs only check that the map changes. Missing: nothing of the layer stays drawn (the unchecked capture equals the map without the layer), for responses with lines and polygons as well as points. Should go in layers/templatedFeatures.test.js.
+- L439 "remote mode inside a <map-layer src=\"…\"> shadow graft: initial features render without needing a moveend (upgrade-race regression)"
+  behaviour: a `<map-layer src>` whose document has a features link fetches and draws the features as soon as it is added, without a pan.
+  verdict: PARTLY
+  evidence: test/e2e/layers/templatedFeaturesOrTilesLayer.test.js:95 "features-tiles-extents.mapml is fetched for the layer and for its link, and no more"
+  gap: the spec's layer is in the page markup, and it checks the link's shadow root, not the drawing. Missing: a remote layer added by script after the map is ready fetches its features with no move and draws them (pixels). Should go in layers/templatedFeaturesOrTilesLayer.test.js.
+FILE-VERDICT: split: keep L172 (and L310's inline-mode assertions; port-only inline mode); keep L239 until issue 1 is decided, then move it to the issue-1 spec; move L341, L376, L439; delete L277, L310
+
+FILE MapML-MapLibre tests/link-features-tiles.spec.ts
+- L198 "grafts a <map-tile> run and installs a mapmltile:// raster mosaic"
+  behaviour: the `<map-tile>`s in a features response go into the link's shadow root and their images are fetched.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/templatedFeaturesOrTilesLayer.test.js:115 "A <map-tile src> in a features response is relative to the response"; test/e2e/layers/templatedFeaturesOrTilesLayer.test.js:82 "Contents of features-tiles-extents.mapml SELECTIVELY copied to map-link shadow root". The mapmltile:// raster source the port test asserts is internals.
+- L235 "refetches and re-registers the run on pan without uncaught errors"
+  behaviour: after a pan, a features link whose response has `<map-tile>`s fetches again and shows only the new response's tiles, with no errors.
+  verdict: PARTLY
+  evidence: test/e2e/layers/templatedFeaturesCleanup.test.js:125 "Templated <map-link rel=\"features\"> draws only its latest response after panning and Reload"
+  gap: the spec's response has features only. Missing: `<map-tile>`s in a features response are replaced after a pan, not added to the old ones (the shadow root holds one response's tiles, the map draws one set), and no page errors. Should go in layers/templatedFeaturesOrTilesLayer.test.js.
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/spearfish-wms-mapml-tile.spec.ts
+- L127 "renders raster runs + harvested features and answers a query, all offline"
+  behaviour: a GeoServer text/mapml layer with a box per tile (replayed from a HAR) draws its tile images and features, with the images under the features, and a click opens a query popup.
+  verdict: PARTLY
+  evidence: test/e2e/layers/templatedMapMLTileLayer.test.js:138 "Test that ONLY tiles spanning the layer extent are loaded and rendered"; test/e2e/layers/queryLink.test.js:275 "Query link shows when within bounds"
+  gap: missing are text/mapml tiles requested with a box per tile, documents that mix `<map-tile>` images with features (images drawn under the features), and a query using the clicked tile's inputs. Should go in layers/templatedMapMLTileLayer.test.js (box per tile, draw order) and layers/queryLink.test.js (tile-scoped query). The live-GeoServer replay itself is not needed.
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/wms-image.spec.ts
+- L79 "GCRS variant sends BBOX in longitude/latitude degrees"
+  behaviour: an image link with `units="gcrs"` location inputs sends its BBOX in degrees.
+  verdict: BLOCKED
+  evidence: OPEN-ISSUES.md issue 1 (MapML.js fills gcrs inputs with pcrs; porting.json records this test as waiting on it)
+- L113 "installs a MapLibre `type: \"image\"` source, not raster/geojson"
+  behaviour: the image link becomes a MapLibre image source.
+  verdict: KEPT
+  evidence: about the port's MapLibre source type (renderer internals)
+- L127 "license link surfaces in the attribution popover"
+  behaviour: a layer's `<map-link rel="license">` shows as a link in the map's attribution.
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-link/map-link-security.test.js:98 "legitimate https license still renders as an anchor" (an inline license in a `<map-layer>`; checks the attribution link's href, target, title and rel)
+- L164 "unsupported <map-input> shape (tilematrix column on rel=\"image\") warns and installs no layer"
+  behaviour: an image link with a tilematrix column input logs a warning and fetches nothing.
+  verdict: PORT-ONLY
+  evidence: MapML.js TemplatedImageLayer doesn't check input axes or warn; it fetches with the unknown input left empty.
+- L205 "missing `tref` warns and installs no image layer"
+  behaviour: an image link without a tref logs a warning and draws nothing.
+  verdict: PORT-ONLY
+  evidence: MapML.js map-link.js `_createTemplatedLink` returns without a warning when there is no tref; only the port warns.
+FILE-VERDICT: split: keep L113 (internals), L164, L205 (port-only warnings); keep L79 until issue 1 is decided, then move it to the issue-1 spec; delete L127
+
+FILE MapML-MapLibre tests/wms-tile.spec.ts
+- L75 "GCRS variant sends per-tile BBOX in longitude/latitude degrees"
+  behaviour: a tile link with gcrs corner inputs sends each tile's BBOX in degrees.
+  verdict: BLOCKED
+  evidence: OPEN-ISSUES.md issue 1 (porting.json records it as waiting on it)
+- L108 "installs a raster tile layer (not image / geojson)"
+  behaviour: the tile link becomes a MapLibre raster source.
+  verdict: KEPT
+  evidence: about the port's MapLibre source type (renderer internals)
+- L123 "unsupported input axis/units warn and skip"
+  behaviour: a pcrs northing input with no position or value on a tile link logs a warning.
+  verdict: PORT-ONLY
+  evidence: MapML.js TemplatedTileLayer `_setUpTileTemplateVars` doesn't warn about such inputs.
+FILE-VERDICT: keep (L108 internals, L123 port-only warning); move L75 to the issue-1 spec once that is decided
+
+FILE MapML-MapLibre tests/wms-tile-mapml.spec.ts
+- L230 "fetches each tile with a tile-scoped square bbox that reverses to the requested cell"
+  behaviour: a text/mapml tile link whose tref has per-tile tilematrix corner inputs asks for each tile with that tile's box.
+  verdict: PARTLY
+  evidence: test/e2e/layers/templatedTileLayer.test.js:230 "Fetches each tile in view, the tile's box in its BBOX, and draws them"
+  gap: the spec uses the same per-tile corner inputs, but on an image tile link. Missing: the same on a `type="text/mapml"` tile link. Should go in layers/templatedMapMLTileLayer.test.js.
+- L270 "harvests PCRS features (raster + vector doc) into a link-owned source as lng/lat"
+  behaviour: features in pcrs tile documents are drawn at their real place.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/templatedMapMLTileLayer.test.js:138 "Test that ONLY tiles spanning the layer extent are loaded and rendered"
+- L298 "renders raster runs beneath the harvested feature layers (painter order)"
+  behaviour: in a text/mapml tile, the `<map-tile>` image is drawn under the features.
+  verdict: UNCOVERED
+  evidence: none
+  gap: same as link-tile-mapml L248. Should go in layers/templatedMapMLTileLayer.test.js.
+- L317 "click resolves the query to the clicked tile bbox and opens a popup"
+  behaviour: a query link's tilematrix corner inputs give the clicked tile's box, its `units="tile"` i/j give the position inside that tile, and the result opens a popup.
+  verdict: PARTLY
+  evidence: test/e2e/layers/queryLink.test.js:275 "Query link shows when within bounds"
+  gap: only the popup is covered. Missing: query requests whose box is the clicked tile (tilematrix corner inputs) and whose i/j are tile-local. Should go in layers/queryLink.test.js.
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/wms-tile-query.spec.ts
+- L76 "click resolves the bbox to the clicked tile (single square tile), with tile-local i/j"
+  behaviour: a query link with tilematrix corner inputs sends the clicked tile's box, plus i/j within that tile.
+  verdict: UNCOVERED
+  evidence: none (every spec query fixture uses `units="map"` i/j and pcrs boxes of the view)
+  gap: a query request with a tile-scoped box (one tile at the map's zoom, the one clicked) and `units="tile"` i/j from 0 to 255. Should go in layers/queryLink.test.js.
+- L141 "the returned feature opens a popup"
+  behaviour: the query response's feature (no geometry) opens a popup showing its properties.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/queryLink.test.js:275 "Query link shows when within bounds" (the popup opens with the results, including a result without geometry)
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/disabled-out-of-view.spec.ts
+- L67 "all three layers start enabled at the initial world view"
+  behaviour: layers whose bounds come from the layer's `<map-meta name="extent">` and that overlap the view start enabled.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/templatedFeatures.test.js:333 "templated features disabled when panned out of bounds" (it checks the layer, bounded by its `<map-meta name="extent">`, is enabled at load first)
+- L78 "panning + zooming into the British Isles disables the far-away layers"
+  behaviour: after a move, layers out of view become disabled and the one in view stays enabled.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/templatedFeatures.test.js:333 "templated features disabled when panned out of bounds"; test/e2e/layers/multipleExtents.test.js:624 "Extent is individually disabled in layer control when out of bounds"
+- L101 "the layer-control fieldset for a disabled layer picks up the disabled class + inert controls"
+  behaviour: a disabled layer's layer-control checkbox is disabled and the layer is shown as disabled.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/multipleExtents.test.js:596 "Layer is disabled in layer control when all extents are out of bounds" (disabled checkbox and italic name, by role; the port test's class name is renderer DOM)
+- L119 "panning back out re-enables the far-away layers"
+  behaviour: moving back into a layer's bounds enables it again.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/multipleExtents.test.js:666 "Moving back into bounds enables the layer and its extents again"; test/e2e/layers/templatedFeatures.test.js:344 "templated features enabled and fetched again when panned back in bounds"
+- L134 "zooming outside the declared zoom range disables every layer"
+  behaviour: zooming below a layer's `<map-meta name="zoom">` minimum disables it.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/general/isVisible.js:61 "isVisible property false when zoomed out of bounds (zooming out)" (run by templatedFeatures.test.js on the Alabama layer, whose `<map-meta name="zoom">` is min=3)
+- L178 "the child <map-extent> flips disabled in lockstep with its parent layer"
+  behaviour: when a layer is disabled for being out of view, its `<map-extent>` is disabled too and shown so in the layer control.
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/multipleExtents.test.js:624 "Extent is individually disabled in layer control when out of bounds"; test/e2e/layers/multipleExtents.test.js:596 "Layer is disabled in layer control when all extents are out of bounds"
+FILE-VERDICT: delete
+
+SHARED:
+- layers/templatedMapMLTileLayer.test.js: a new draw-order test, a text/mapml tile with a `<map-tile>` and features over it, where the features must show on top (by pixels). It would serve MapML-MapLibre link-tile-mapml L248, wms-tile-mapml L298 and spearfish L127, and MapML-OpenLayers test/text-mapml-tiles.test.js "every raster tile run renders beneath every feature run (painter order)" and test/spearfish.test.js "the group holds a tile run then a feature run in DOM z-order".

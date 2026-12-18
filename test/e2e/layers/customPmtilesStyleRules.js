@@ -1,3 +1,7 @@
+// application/pmtiles+stylesheet rules for MapML.js: the stylesheet of
+// templatedPMTilesMVTLayerCustomStyles.html (templatedPMTilesMVTLayer.test.js).
+// customPmtilesStyleRules.json paints the same layers in the same colours for
+// the ports, without the labels.
 class SpearfishSymbolizer {
   constructor(options) {
     this.color = options.color;
@@ -28,8 +32,14 @@ const sheet = new protomapsL.Sheet(`
 `);
 const pmtilesRules = new Map();
 const pmtilesRulesReady = sheet.load().then(() => {
+  // Keyed by import.meta.url, so they match on any origin.
   pmtilesRules.set(
-    'http://localhost:30001/tiles/osmtile/{z}/{y}/{x}.mvt?format=application/vnd.mapbox-vector-tile',
+    decodeURI(
+      new URL(
+        'tiles/osmtile/{z}/{y}/{x}.mvt?format=application/vnd.mapbox-vector-tile',
+        import.meta.url
+      ).href
+    ),
     {
       rules: {
         PAINT_RULES: [

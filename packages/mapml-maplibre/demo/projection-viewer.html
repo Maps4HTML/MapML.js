@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Viewer projections</title>
+    <script type="module" src="../src/index.ts"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      A layer-less viewer in any MapML projection, for
+      tests/projection-viewer.spec.ts. Query parameters, applied below
+      before the viewer upgrades:
+        ?projection=WGS84|CBMTILE|APSTILE|OSMTILE   (default CBMTILE)
+        &view=map|globe|perspective                 (default: none)
+        &lat=…&lon=…&zoom=…
+    -->
+    <mapml-viewer
+      data-testid="viewer"
+      projection="CBMTILE"
+      lat="60"
+      lon="-95"
+      zoom="3"
+      width="640"
+      height="480"
+      controls
+      controlslist="view"
+    ></mapml-viewer>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const viewer = document.querySelector('mapml-viewer');
+      for (const name of ['projection', 'view', 'lat', 'lon', 'zoom']) {
+        if (params.has(name)) viewer.setAttribute(name, params.get(name));
+      }
+    </script>
+  </body>
+</html>

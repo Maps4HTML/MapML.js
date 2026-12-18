@@ -69,6 +69,19 @@
           and the zoom bounds of the projection -->
           <map-link data-testid="remote-link3" rel="image" tref="images/toporama_en.jpg?service=WMS&amp;version=1.3.0&amp;request=GetMap&amp;bbox={xmin3},{ymin3},{xmax3},{ymax3}&amp;width={w3}&amp;height={h3}&amp;layers=FBP_FuelLayer_wBurnScars&amp;CRS=EPSG:3857&amp;format=image/png&amp;transparent=true"></map-link>
         </map-extent>
+        <map-extent units="OSMTILE" hidden="hidden">
+          <!-- no map-meta in scope: this map-input establishes both the
+          zoom bounds and the native zoom bounds of #remote-link5, whose bounds
+          are those of the projection -->
+          <map-input data-testid="remote-image-z5" name="z5" type="zoom" min="3" max="7"></map-input>
+          <map-input name="w5" type="width"></map-input>
+          <map-input name="h5" type="height"></map-input>
+          <map-input name="xmin5" type="location" units="pcrs" axis="easting" position="top-left"></map-input>
+          <map-input name="xmax5" type="location" units="pcrs" axis="easting" position="top-right"></map-input>
+          <map-input name="ymin5" type="location" units="pcrs" axis="northing" position="bottom-left"></map-input>
+          <map-input name="ymax5" type="location" units="pcrs" axis="northing" position="top-left"></map-input>
+          <map-link data-testid="remote-link5" rel="image" tref="images/toporama_en.jpg?service=WMS&amp;version=1.3.0&amp;request=GetMap&amp;bbox={xmin5},{ymin5},{xmax5},{ymax5}&amp;width={w5}&amp;height={h5}&amp;layers=FBP_FuelLayer_wBurnScars&amp;CRS=EPSG:3857&amp;format=image/png&amp;transparent=true&amp;zoom={z5}"></map-link>
+        </map-extent>
 
 </map-body>
 

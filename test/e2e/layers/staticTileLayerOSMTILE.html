@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Static Tile Test (OSMTILE)</title>
+  <meta charset="UTF-8">
+  <!-- OSMTILE counterpart of staticTileLayer.html, its tiles chosen the same
+       way: at the initial view (zoom 2, centred on the corner of tilematrix
+       columns and rows 1 and 2) the first layer's three zoom 2 tiles are in
+       view, two in column 0 and one in column 2, as is its zoom 3 tile at
+       zoom 3. The second layer's tile is at zoom 1, not upstream's 0: on a
+       400px-tall map MapML-MapLibre can't zoom out to 0 in OSMTILE, where the
+       world is 256px tall. -->
+  <script type="module" src="mapml.js"></script>
+  <style>
+    html {
+      height: 100%
+    }
+
+    body,
+    map:defined {
+        
+      max-width: 100%;
+      height: inherit;
+      width: 100%
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <map is="web-map" projection="OSMTILE" zoom="2" lat="40.97989807" lon="-45" width="900" height="400"
+    controls>
+
+    <map-layer label="Static MapML with tiles" checked>
+      <map-meta name="zoom" content="min=1,max=4"></map-meta>
+      <map-meta name="projection" content="OSMTILE"></map-meta>
+      <map-link rel="license" href="https://www.openstreetmap.org/copyright"
+        title="© OpenStreetMap contributors CC BY-SA"></map-link>
+      <map-tile zoom="3" row="3" col="2" src="data/osmtile/3/2/3.png"></map-tile>
+      <map-tile zoom="2" row="1" col="2" src="data/osmtile/2/2/1.png"></map-tile>
+      <map-tile zoom="2" row="1" col="0" src="data/osmtile/2/0/1.png"></map-tile>
+      <map-tile zoom="2" row="2" col="0" src="data/osmtile/2/0/2.png"></map-tile>
+    </map-layer>
+    <map-layer label="Static MapML with tiles" checked>
+      <map-meta name="zoom" content="min=0,max=10"></map-meta>
+      <map-meta name="projection" content="OSMTILE"></map-meta>
+      <map-link rel="license" href="https://www.openstreetmap.org/copyright"
+        title="© OpenStreetMap contributors CC BY-SA"></map-link>
+      <map-tile zoom="1" row="0" col="0" src="data/osmtile/1/0/0.png"></map-tile>
+    </map-layer>
+  </map>
+</body>
+
+</html>

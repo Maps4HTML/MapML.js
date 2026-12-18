@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>pmtiles fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      PMTiles vector-tile pipeline fixture.
+
+      Renders the vendored `spearfish.pmtiles` archive (a small
+      Protomaps-schema basemap covering Spearfish, SD) via MapLibre's
+      first-party pmtiles integration.
+
+      Two-link contract:
+
+        1. `<map-link rel="stylesheet"
+             type="application/vnd.maplibre-style+json">`
+           supplies a MapLibre style-spec `{ layers: [...] }` object.
+           The linked JSON is fetched once per link; every `<map-link
+           rel="tile" type="application/pmtiles">` in scope waits for
+           the stylesheet to load before creating its vector source.
+
+        2. `<map-link rel="tile" type="application/pmtiles"
+             tref="…archive.pmtiles">` points at the pmtiles archive.
+           The URL may include query parameters (e.g. `?theme=…`) and
+           may but need not include `<map-input>`-driven variables —
+           `tref` is passed through as-is when no `{name}` tokens are
+           present, matching the MapML.js pmtiles behaviour.
+    -->
+    <mapml-viewer
+      data-testid="viewer"
+      projection="OSMTILE"
+      lat="44.5"
+      lon="-103.8"
+      zoom="10"
+      controls
+    >
+      <map-layer data-testid="lyr-light" label="Spearfish light" checked>
+        <map-link
+          rel="stylesheet"
+          type="application/vnd.maplibre-style+json"
+          href="./data/pmtiles-style.json"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-link
+            rel="tile"
+            type="application/pmtiles"
+            tref="./data/spearfish.pmtiles"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+
+    <!--
+      Templates cloned into the viewer at runtime by tests / demos
+      wanting to exercise variants without keeping them on-screen
+      by default.
+    -->
+    <template data-testid="tpl-dark">
+      <map-layer data-testid="lyr-dark" label="Spearfish dark" checked>
+        <map-link
+          rel="stylesheet"
+          type="application/vnd.maplibre-style+json"
+          href="./data/pmtiles-style-dark.json"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-link
+            rel="tile"
+            type="application/pmtiles"
+            tref="./data/spearfish.pmtiles"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </template>
+
+    <template data-testid="tpl-missing-stylesheet">
+      <!-- No sibling stylesheet in scope — should warn-and-skip. -->
+      <map-layer data-testid="lyr-nostyle" label="Spearfish no style" checked>
+        <map-extent units="OSMTILE" checked>
+          <map-link
+            rel="tile"
+            type="application/pmtiles"
+            tref="./data/spearfish.pmtiles"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </template>
+
+    <template data-testid="tpl-two-stylesheets">
+      <!--
+        Two sibling stylesheets in the same scope. The first
+        (light, 8 layers) wins by document order per MapML.js's
+        "first stylesheet within scope, :not([disabled])"
+        contract; flipping `disabled` on either link switches
+        which one the tile link paints with, via the runtime
+        cascade wired in `<map-link>`'s `attributeChangedCallback`.
+      -->
+      <map-layer data-testid="lyr-switch" label="Spearfish switch" checked>
+        <map-link
+          data-testid="ss-light"
+          rel="stylesheet"
+          type="application/vnd.maplibre-style+json"
+          href="./data/pmtiles-style.json"
+        ></map-link>
+        <map-link
+          data-testid="ss-dark"
+          rel="stylesheet"
+          type="application/vnd.maplibre-style+json"
+          href="./data/pmtiles-style-dark.json"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-link
+            rel="tile"
+            type="application/pmtiles"
+            tref="./data/spearfish.pmtiles"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </template>
+  </body>
+</html>

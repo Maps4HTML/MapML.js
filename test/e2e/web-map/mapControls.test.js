@@ -1,26 +1,11 @@
-// MOVED to mapml-test: test/e2e/web-map/mapControls.test.js (see mapml-test docs/PLAN.md)
-import { test, expect, chromium } from '@playwright/test';
+// Converted for all implementations (mapml-test docs/PLAN.md). Upstream:
+// MapML.js test/e2e/web-map/mapControls.test.js: mapml-viewer/
+// mapml-viewerControls.test.js with <map is="web-map">. The scenarios, shared
+// with that spec, are in ../mapml-viewer/general/controls.js, which says what
+// changed.
+import controls from '../mapml-viewer/general/controls.js';
 
-test.describe('Playwright web-map Element Controls Test', () => {
-  let page;
-  let context;
-  test.beforeAll(async () => {
-    context = await chromium.launchPersistentContext('');
-    page =
-      context.pages().find((page) => page.url() === 'about:blank') ||
-      (await context.newPage());
-    page = await context.newPage();
-    await page.goto('mapControls.html');
-  });
-
-  test.afterAll(async function () {
-    await context.close();
-  });
-
-  test('Toggle controls context menu disabled when map created with no controls', async () => {
-    const disabled = await page.$eval('body > map', (map) =>
-      map._map.contextMenu._items[8].el.el.hasAttribute('disabled')
-    );
-    expect(disabled).toEqual(true);
-  });
+controls('web-map', {
+  CBMTILE: 'mapControls.html',
+  OSMTILE: 'mapControlsOSMTILE.html'
 });

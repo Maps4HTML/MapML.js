@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Fullscreen Control Test (OSMTILE) mapml.js</title>
+  <meta charset="UTF-8">
+  <!-- For core/fullscreenControl.test.js: the OSMTILE counterpart of
+       fullscreenControlMapmlViewer.html, drawn from the local data/tiles/osmtile tiles. -->
+  <script type="module" src="mapml.js"></script>
+  <style>
+    html {
+      height: 100%
+    }
+
+    body {
+      height: inherit
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <mapml-viewer id="map1" style="height: 600px;width:500px;" projection="OSMTILE" zoom="1" lat="45" lon="-75" controls>
+    <map-layer label="OSMTILE - INLINE" checked>
+      <map-extent units="OSMTILE" checked hidden>
+        <map-input name="zoomLevel" type="zoom" value="1" min="0" max="1" ></map-input>
+        <map-input name="row" type="location" axis="row" units="tilematrix" min="0" max="1" ></map-input>
+        <map-input name="col" type="location" axis="column" units="tilematrix" min="0" max="1" ></map-input>
+        <map-link rel='tile' tref='/data/osmtile/{zoomLevel}/{col}/{row}.png' ></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+
+  <mapml-viewer id="map2" style="height: 600px;width:500px;" projection="OSMTILE" zoom="1" lat="45" lon="-75" controls>
+    <map-layer label="OSMTILE - INLINE" checked>
+      <map-extent units="OSMTILE" checked hidden>
+        <map-input name="zoomLevel" type="zoom" value="1" min="0" max="1" ></map-input>
+        <map-input name="row" type="location" axis="row" units="tilematrix" min="0" max="1" ></map-input>
+        <map-input name="col" type="location" axis="column" units="tilematrix" min="0" max="1" ></map-input>
+        <map-link rel='tile' tref='/data/osmtile/{zoomLevel}/{col}/{row}.png' ></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+  
+</body>
+
+</html>

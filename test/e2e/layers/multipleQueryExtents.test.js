@@ -1,179 +1,216 @@
-// MOVED to mapml-test: test/e2e/layers/multipleQueryExtents.test.js (see mapml-test docs/PLAN.md)
-import { test, expect, chromium } from '@playwright/test';
+// Converted for all implementations (mapml-test docs/PLAN.md). Upstream:
+// MapML.js test/e2e/layers/multipleQueryExtents.test.js.
+//
+// A <map-layer> with a tile extent and three query extents, each answered
+// with the same six features: two identical ones, and a third beside them
+// that doesn't overlap them. A click queries only the query links whose
+// extent contains it (CONTRACT.md, "Queries"): where the two overlap, both,
+// giving twelve results, in their DOM order; inside the third, only it;
+// outside all three, none, and no popup opens, wherever the extents are in
+// view.
+//
+// Upstream opened one page in a persistent context (slowMo 250) where each
+// test went on from the previous one's state, and read Leaflet's DOM: the
+// SVG path of the result drawn, and the popup pane's children (three tests
+// were quarantined as Leaflet-only). Here each test loads its own page (D4),
+// in CBMTILE on upstream's fixture, at upstream's places, and again in
+// OSMTILE (D3) on a counterpart, multipleQueryExtentsOSMTILE.html, at places
+// chosen the same way. The results are read from the popup's iframe
+// (CONTRACT.md, "Feature popups"); which links were queried is told by the
+// requests made, each query link's tref carrying an extent=... marker, and
+// that nothing was queried also by the popup not opening. How a result's
+// geometry is drawn (including the point drawn at the click for a result
+// without one) is layers/queryLink's subject.
+import { test, expect } from '@playwright/test';
+import { requires } from '../../helpers/capabilities.js';
+import { clickWhenStill } from '../../helpers/viewer.js';
+import { trackRequests } from '../../helpers/render.js';
 
-test.describe('Multiple Extent Query Tests', () => {
-  let page;
-  let context;
+const LAYER = 'Multiple Query Extents';
+const QUERIES = /us_map_query/;
+// Each query link's marker, as its tref has it.
+const LINKS = ['col3row3-1', 'col3row3-2', 'col4row3'];
 
-  test.beforeAll(async function () {
-    // sloMo setting seems to make all the difference here
-    context = await chromium.launchPersistentContext('', {
-      headless: true,
-      slowMo: 250
-    });
-    page = await context.newPage();
-    await page.goto('multipleQueryExtents.html');
-  });
+// The results of each query link, as the popup shows them.
+const RESULTS = [
+  'Alabama',
+  'Arizona',
+  'PCRS Test',
+  'TCRS Test',
+  'TILEMATRIX Test',
+  'No Geometry'
+];
 
-  test.afterAll(async function () {
-    await context.close();
-  });
+// Where each test clicks: `zoomTo` the map there first unless it's the
+// fixture's own view, then click `at` (the map's centre by default).
+// `overlap` is inside both col3row3 extents, `inside` (off centre) and
+// `centred` inside col4row3 only, and `outside` beyond every extent, on
+// each side.
+const PROJECTIONS = {
+  CBMTILE: {
+    file: 'multipleQueryExtents.html',
+    overlap: { lat: 85, lon: 147, zoom: 0 },
+    inside: { at: { x: 450, y: 150 } },
+    centred: { lat: 10, lon: 5, zoom: 0 },
+    outside: {
+      right: { lat: -18, lon: 5, zoom: 0, at: { x: 400, y: 250 } },
+      below: { lat: -16, lon: -40, zoom: 0, at: { x: 250, y: 400 } },
+      left: { lat: 33, lon: -170, zoom: 0, at: { x: 50, y: 250 } },
+      // upstream clicked at (250, 50), which is off the Earth (CBMTILE's
+      // cone leaves a wedge above the pole unmapped), so where a click
+      // there is depends on the implementation; the centre is a place,
+      // above the extents
+      above: { lat: 30, lon: 98, zoom: 0 }
+    }
+  },
+  OSMTILE: {
+    file: 'multipleQueryExtentsOSMTILE.html',
+    overlap: { lat: 35, lon: -100, zoom: 2 },
+    inside: { at: { x: 400, y: 200 } },
+    centred: { lat: 35, lon: -10, zoom: 2 },
+    outside: {
+      right: { lat: 35, lon: 60, zoom: 2, at: { x: 400, y: 250 } },
+      below: { lat: 0, lon: -100, zoom: 2, at: { x: 250, y: 400 } },
+      left: { lat: 35, lon: -150, zoom: 3, at: { x: 100, y: 250 } },
+      above: { lat: 55, lon: -100, zoom: 3, at: { x: 250, y: 50 } }
+    }
+  }
+};
 
-  test('Query on overlapping extents returns features from both extents', async () => {
-    await page.evaluateHandle(() =>
-      document.querySelector('mapml-viewer').zoomTo(85, 147, 0)
+const viewer = (page) => page.locator('mapml-viewer');
+const popups = (page) =>
+  viewer(page).locator('.mapml-popup-content').filter({ visible: true });
+const dialog = (page) => viewer(page).getByRole('dialog');
+
+async function open(page, file) {
+  await page.goto(file, { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
+  await viewer(page).evaluate((v) => v.whenLayersReady());
+}
+
+// Go to `place` (unless it is the current view) and click there.
+async function query(page, { lat, lon, zoom, at }) {
+  if (lat !== undefined) {
+    await viewer(page).evaluate(
+      (v, { lat, lon, zoom }) =>
+        new Promise((resolve) => {
+          v.addEventListener('map-moveend', () => resolve(), { once: true });
+          v.zoomTo(lat, lon, zoom);
+        }),
+      { lat, lon, zoom }
     );
-    await page.waitForTimeout(1000);
-    await page.click('mapml-viewer');
-    const popupFeatureCount = page.locator('.mapml-feature-count');
-    await expect(popupFeatureCount).toHaveText('1/12', { useInnerText: true });
-  });
+  }
+  await viewer(page).click(at ? { position: at } : {});
+}
 
-  test('Turning layer off then on restores query links', async () => {
-    await page.hover('.leaflet-top.leaflet-right');
-    // remove the layer by clearing its checkbox
-    await page.click("text='Multiple Query Extents'");
+// Wait for the popup to show result `n` of `total`, reading `text`.
+async function expectResult(page, n, total, text) {
+  const count = dialog(page).locator('.mapml-feature-count');
+  const body = popups(page).locator('iframe').contentFrame().locator('body');
+  await expect(count).toHaveText(`${n}/${total}`, { useInnerText: true });
+  await expect(body).toHaveText(text, { useInnerText: true });
+}
 
-    // a query now should return nothing.
+// Wait for the popup to show `expected`, one result per page, paging through
+// them with Next Feature.
+async function expectResults(page, expected) {
+  for (let i = 0; i < expected.length; i++) {
+    if (i > 0) await clickWhenStill(dialog(page).getByTitle('Next Feature'));
+    await expectResult(page, i + 1, expected.length, expected[i]);
+  }
+}
 
-    // turn layer back on
-    await page.click("text='Multiple Query Extents'");
+// The query links fetched, by their markers.
+const fetched = (requests) =>
+  LINKS.filter((link) => requests.count(new RegExp(`extent=${link}&`)) > 0);
 
-    await page.click('mapml-viewer');
-    const popupFeatureCount = page.locator('.mapml-feature-count');
-    await expect(popupFeatureCount).toHaveText('1/12', { useInnerText: true });
-  });
+for (const [projection, places] of Object.entries(PROJECTIONS)) {
+  test.describe(
+    `Multiple Extent Query Tests (${projection})`,
+    { tag: `@${projection}` },
+    () => {
+      requires(test, projection);
 
-  test('Querying overlapping extents, user is able to navigate into second set of query results using popup controls', async () => {
-    let feature;
-    await page.getByTitle('Next feature', { exact: true }).click();
-    await page.getByTitle('Next feature', { exact: true }).click();
-    await page.getByTitle('Next feature', { exact: true }).click();
-    await page.getByTitle('Next feature', { exact: true }).click();
-    await page.getByTitle('Next feature', { exact: true }).click();
-    await page.getByTitle('Next feature', { exact: true }).click();
+      test.beforeEach(async ({ page }) => {
+        await open(page, places.file);
+      });
 
-    const name = await page
-      .frameLocator('iframe')
-      .locator('h1')
-      .evaluate((node) => node.innerText);
-    expect(name).toEqual('Alabama');
-    const popupFeatureCount = page.locator('.mapml-feature-count');
-    await expect(popupFeatureCount).toHaveText('7/12', { useInnerText: true });
+      test('Query on overlapping extents returns features from both extents', async ({
+        page
+      }) => {
+        const requests = trackRequests(page, QUERIES);
+        await query(page, places.overlap);
+        await expectResults(page, [...RESULTS, ...RESULTS]);
+        expect(fetched(requests)).toEqual(['col3row3-1', 'col3row3-2']);
+      });
 
-    feature = await page.$eval(
-      '.mapml-vector-container > svg > g > g > path',
-      (tile) => tile.getAttribute('d')
-    );
-    expect(feature).toEqual(
-      'M264 285L268 285L269 287L270 291L271 292L271 293L271 293L272 293L271 294L271 294L271 294L271 295L271 296L272 297L271 297L265 298L265 299L265 299L265 300L266 300L265 300L265 300L264 300L264 299L264 299L264 300L264 300L263 300L262 295L262 289L262 286L262 286L264 285z'
-    );
-  });
+      test('Querying overlapping extents, user is able to navigate into second set of query results and back using popup controls', async ({
+        page
+      }) => {
+        await query(page, places.overlap);
+        await expectResult(page, 1, 12, RESULTS[0]);
+        for (let i = 0; i < 6; i++) {
+          await clickWhenStill(dialog(page).getByTitle('Next Feature'));
+        }
+        await expectResult(page, 7, 12, 'Alabama');
+        await clickWhenStill(dialog(page).getByTitle('Previous Feature'));
+        await expectResult(page, 6, 12, 'No Geometry');
+      });
 
-  test("Navigate back from second query result set to end of first query result set by clicking '< / Previous'", async () => {
-    await page.getByTitle('Previous feature', { exact: true }).click();
-    const feature = await page.$eval(
-      'div > div.leaflet-pane.leaflet-map-pane > div.leaflet-pane.leaflet-overlay-pane > div > div.mapml-vector-container > svg > g',
-      (g) => (g.firstElementChild ? g.firstElementChild : false)
-    );
-    // a query that returns no geometry now generates a point at the click loc
-    expect(feature).toBeTruthy();
+      test('Turning layer off then on restores query links', async ({
+        page
+      }) => {
+        const requests = trackRequests(page, QUERIES);
+        const layerBox = viewer(page)
+          .getByTestId('layer-control')
+          .getByRole('checkbox', { name: LAYER, exact: true });
+        await viewer(page).getByTestId('layer-control').hover();
+        await layerBox.click();
+        await expect(layerBox).not.toBeChecked();
 
-    const popup = await page.$eval(
-      'div > div.leaflet-pane.leaflet-map-pane > div.leaflet-pane.leaflet-popup-pane > div > div.leaflet-popup-content-wrapper > div > div > iframe',
-      (iframe) => iframe.contentWindow.document.querySelector('h1').innerText
-    );
-    expect(popup).toEqual('No Geometry');
+        await query(page, places.overlap);
+        // a query would have been fetched by now
+        await page.waitForTimeout(1000);
+        expect(requests.urls).toEqual([]);
+        await expect(popups(page)).toHaveCount(0);
 
-    const popupFeatureCount = page.locator('.mapml-feature-count');
-    await expect(popupFeatureCount).toHaveText('6/12', { useInnerText: true });
-  });
+        await viewer(page).getByTestId('layer-control').hover();
+        await layerBox.click();
+        await expect(layerBox).toBeChecked();
+        await query(page, {});
+        await expectResults(page, [...RESULTS, ...RESULTS]);
+      });
 
-  test('Popup comes up when non overlapping bounds clicked', async () => {
-    await page.evaluateHandle(() =>
-      document.querySelector('mapml-viewer').zoomTo(10, 5, 0)
-    );
-    await page.waitForTimeout(1000);
-    await page.locator('mapml-viewer').click({ position: { x: 250, y: 250 } });
-    const popups = await page
-      .locator('.leaflet-popup-pane')
-      .evaluate((popup) => popup.childElementCount);
-    expect(popups).toEqual(1);
-  });
+      test('Only features from one extent are returned for queries inside its (non overlapping) bounds', async ({
+        page
+      }) => {
+        const requests = trackRequests(page, QUERIES);
+        await query(page, places.inside);
+        await expectResults(page, RESULTS);
+        expect(fetched(requests)).toEqual(['col4row3']);
+      });
 
-  test('Only features from one extent are returned for queries inside its (non overlapping) bounds', async () => {
-    await page.getByRole('button', { name: 'Close popup' }).click();
-    const viewer = await page.locator('mapml-viewer');
-    await viewer.evaluate((viewer) => {
-      viewer.reload();
-    });
-    // panning / zooming takes time...
-    await page.waitForTimeout(1000);
-    await page.locator('mapml-viewer').click({ position: { x: 450, y: 150 } });
-    await page.getByTitle('Next feature').click();
-    await page.getByTitle('Next feature').click();
-    await page.getByTitle('Next feature').click();
-    await page.getByTitle('Next feature').click();
-    await page.getByTitle('Next feature').click();
-    let feature = page.locator('.mapml-vector-container > svg > g');
-    await expect(feature).toBeEmpty();
+      test('Popup comes up when non overlapping bounds clicked', async ({
+        page
+      }) => {
+        const requests = trackRequests(page, QUERIES);
+        await query(page, places.centred);
+        await expectResults(page, RESULTS);
+        expect(fetched(requests)).toEqual(['col4row3']);
+      });
 
-    const frame = page.locator('iframe');
-    const popup = await frame.evaluate(
-      (iframe) => iframe.contentWindow.document.querySelector('h1').innerText
-    );
-    expect(popup).toEqual('No Geometry');
-
-    const popupFeatureCount = page.locator('.mapml-feature-count');
-    await expect(popupFeatureCount).toHaveText('6/6', { useInnerText: true });
-  });
-
-  test('No features returned when queried outside of bounds of all extents', async () => {
-    await page.keyboard.press('Escape');
-    await page.evaluateHandle(() =>
-      document.querySelector('mapml-viewer').zoomTo(-18, 5, 0)
-    );
-    // panning / zooming takes time...
-    await page.waitForTimeout(300);
-    await page.locator('mapml-viewer').click({ position: { x: 400, y: 250 } });
-    const popupNumRight = await page.$eval(
-      'div > div.leaflet-pane.leaflet-map-pane > div.leaflet-pane.leaflet-popup-pane',
-      (div) => div.childElementCount
-    );
-
-    await page.evaluateHandle(() =>
-      document.querySelector('mapml-viewer').zoomTo(-16, -40, 0)
-    );
-    await page.waitForTimeout(300);
-    await page.locator('mapml-viewer').click({ position: { x: 250, y: 400 } });
-    const popupNumBottom = await page.$eval(
-      'div > div.leaflet-pane.leaflet-map-pane > div.leaflet-pane.leaflet-popup-pane',
-      (div) => div.childElementCount
-    );
-
-    await page.evaluateHandle(() =>
-      document.querySelector('mapml-viewer').zoomTo(33, -170, 0)
-    );
-    await page.waitForTimeout(300);
-    await page.locator('mapml-viewer').click({ position: { x: 50, y: 250 } });
-    const popupNumLeft = await page.$eval(
-      'div > div.leaflet-pane.leaflet-map-pane > div.leaflet-pane.leaflet-popup-pane',
-      (div) => div.childElementCount
-    );
-
-    await page.evaluateHandle(() =>
-      document.querySelector('mapml-viewer').zoomTo(30, 98, 0)
-    );
-    await page.waitForTimeout(300);
-    await page.locator('mapml-viewer').click({ position: { x: 250, y: 50 } });
-    const popupNumTop = await page.$eval(
-      'div > div.leaflet-pane.leaflet-map-pane > div.leaflet-pane.leaflet-popup-pane',
-      (div) => div.childElementCount
-    );
-
-    expect(popupNumRight).toEqual(0);
-    expect(popupNumBottom).toEqual(0);
-    expect(popupNumLeft).toEqual(0);
-    expect(popupNumTop).toEqual(0);
-  });
-});
+      for (const [side, place] of Object.entries(places.outside)) {
+        test(`No features returned when queried outside of bounds of all extents (${side})`, async ({
+          page
+        }) => {
+          const requests = trackRequests(page, QUERIES);
+          await query(page, place);
+          // a query would have been fetched by now
+          await page.waitForTimeout(1000);
+          expect(requests.urls).toEqual([]);
+          await expect(popups(page)).toHaveCount(0);
+        });
+      }
+    }
+  );
+}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>view attribute</title>
+  <meta charset="UTF-8">
+  <script type="module" src="mapml.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    map-layer {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- For viewAttribute.test.js: a pitched and rotated camera, with the
+       opt-in view and compass controls. The layer's tiles cover zooms 0-3. -->
+  <mapml-viewer data-testid="viewer" style="width: 500px; height: 500px;" projection="OSMTILE" view="perspective"
+    pitch="55" bearing="20" lat="45.4" lon="-75.7" zoom="2" controls controlslist="view compass">
+    <map-layer label="OSMTILE tiles" checked>
+      <map-extent units="OSMTILE" checked hidden>
+        <map-input name="z" type="zoom" min="0" max="3"></map-input>
+        <map-input name="y" type="location" axis="row" units="tilematrix" min="0" max="7"></map-input>
+        <map-input name="x" type="location" axis="column" units="tilematrix" min="0" max="7"></map-input>
+        <map-link rel="tile" tref="/data/osmtile/{z}/{x}/{y}.png"></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+</body>
+
+</html>

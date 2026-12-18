@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Test Map Tile Immutable Attributes (CBMTILE)</title>
+    <meta charset="UTF-8">
+    <script type="module" src="mapml.js"></script>
+    <style>
+      map-layer {
+        display: none;
+      }
+    </style>
+</head>
+<body>
+    <mapml-viewer data-testid="viewer" controls projection="CBMTILE" zoom="2" lat="45.5052040" lon="-75.2202344" width="500" height="500">
+        <map-layer label="Test Layer" checked>
+          <map-meta name="projection" content="CBMTILE"></map-meta>
+            <map-tile id="test-tile" row="11" col="10" zoom="2" src="tiles/red-tile.png"></map-tile>
+        </map-layer>
+    </mapml-viewer>
+
+</body>
+</html>

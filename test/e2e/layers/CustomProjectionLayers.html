@@ -27,11 +27,14 @@
 	<mapml-viewer width="500" height="500" zoom="0" lat="51.437097" lon="0" controls="" role="application" projection="BNG">
 		<map-layer label="OS Roads tile map in BNG custom projection" checked="">
 		  <map-meta name="projection" content="BNG"></map-meta>
+		  <map-link rel="license" href="https://www.ordnancesurvey.co.uk/documents/licensing/os-opendata-licence.pdf" title="Contains OS data © Crown copyright and database right"></map-link>
 		  <map-extent units="BNG" hidden="" checked="">
 			<map-input name="z" type="zoom" min="0" max="9" value="0"></map-input>
 			<map-input name="y" type="location" units="tilematrix" axis="row" min="0" max="6"></map-input>
 			<map-input name="x" type="location" units="tilematrix" axis="column" min="0" max="4.962921142578125"></map-input>
-			<map-link rel="tile" tref="https://api.os.uk/maps/raster/v1/wmts?key=TtPU7xWvj7AmV6uePZRYWFXuKVHzRTq7&amp;tileMatrixSet=EPSG:27700&amp;version=1.0.0&amp;style=default&amp;layer=Road_27700&amp;service=WMTS&amp;request=GetTile&amp;tileCol={x}&amp;tileRow={y}&amp;tileMatrix={z}">
+			<!-- The OS Maps API's Road_27700 tiles (upstream requested them from
+			     api.os.uk) for the views the tests use, under data/tiles/bng. -->
+			<map-link rel="tile" tref="tiles/bng/{z}/c{x}_r{y}.png">
 			</map-link>
 		  </map-extent>
 		</map-layer>

@@ -1,67 +1,46 @@
-// MOVED to mapml-test: test/e2e/web-map/mapScale.test.js (see mapml-test docs/PLAN.md)
-import { test, expect, chromium } from '@playwright/test';
+// Converted for all implementations (mapml-test docs/PLAN.md). Upstream:
+// MapML.js test/e2e/web-map/mapScale.test.js: mapml-viewer/mapml-viewerScale
+// with <map is="web-map">, on its own fixture. The scenarios, shared with
+// that spec, are in ../mapml-viewer/general/scale.js, which says what
+// changed. The values are upstream's where it had them, else measured on
+// MapML.js.
+import scale from '../mapml-viewer/general/scale.js';
 
-test.describe('Announce movement test', () => {
-  let page;
-  let context;
-  test.beforeAll(async () => {
-    context = await chromium.launchPersistentContext('');
-    page =
-      context.pages().find((page) => page.url() === 'about:blank') ||
-      (await context.newPage());
-    await page.goto('map.html');
-  });
-
-  test.afterAll(async function () {
-    await context.close();
-  });
-
-  test('Output values are correct during zoom in', async () => {
-    // focus the map
-    await page.keyboard.press('Tab');
-    // focus the zoom in control
-    await page.keyboard.press('Tab');
-    // activate zoom in -> zoom = 3
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(1000);
-    // activate zoom in -> zoom = 4
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(1000);
-
-    // screen reader output is slow...
-    const output = page.locator('.mapml-screen-reader-output-scale');
-    const movedUp = await output.evaluate((output) => output.innerHTML);
-    // zoom = 4 here (different start conditions that mapml-viewer.html)
-    expect(movedUp).toEqual('1.7 centimeters to 300 kilometers');
-
-    // nothing happens here because the zoom in is disabled...
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(1000);
-
-    const movedUpAgain = await output.evaluate((output) => output.innerHTML);
-    // zoom = 4 still
-    expect(movedUpAgain).toEqual('1.7 centimeters to 300 kilometers');
-  });
-
-  test('Output values are correct during zoom out', async () => {
-    await page.pause();
-    // focus the zoom out control
-    await page.keyboard.press('Tab');
-    // go back to zoom = 3
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(1000);
-
-    // screen reader output is slow...
-    const output = page.locator('.mapml-screen-reader-output-scale');
-    const movedUp = await output.evaluate((output) => output.innerHTML);
-    expect(movedUp).toEqual('1.7 centimeters to 500 kilometers');
-
-    // go to zoom = 2
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(1000);
-
-    const movedUpAgain = await output.evaluate((output) => output.innerHTML);
-    // zoom is now = 2
-    expect(movedUpAgain).toEqual('2 centimeters to 1000 kilometers');
-  });
+scale('web-map', {
+  CBMTILE: {
+    file: 'map.html',
+    lat: 45.505204,
+    lon: -75.2202344,
+    // zooms 2 to 4, the layer's maximum
+    metric: [
+      '2 centimeters to 1000 kilometers',
+      '1.7 centimeters to 500 kilometers',
+      '1.7 centimeters to 300 kilometers'
+    ],
+    imperial: [
+      '0.6 inches to 500 miles',
+      '0.6 inches to 300 miles',
+      '0.7 inches to 200 miles'
+    ],
+    atMax: true,
+    moved: { lat: 50, lon: -120, text: '2.1 centimeters to 1000 kilometers' }
+  },
+  OSMTILE: {
+    file: 'mapScaleOSMTILE.html',
+    lat: 45,
+    lon: 10,
+    // zooms 2 to 4, the layer's maximum
+    metric: [
+      '1.9 centimeters to 2000 kilometers',
+      '1.9 centimeters to 1000 kilometers',
+      '1.9 centimeters to 500 kilometers'
+    ],
+    imperial: [
+      '0.6 inches to 1000 miles',
+      '0.6 inches to 500 miles',
+      '0.7 inches to 300 miles'
+    ],
+    atMax: true,
+    moved: { lat: 60, lon: 10, text: '1.4 centimeters to 1000 kilometers' }
+  }
 });

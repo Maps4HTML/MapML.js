@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>mvt-tiles fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      XYZ MVT vector-tile pipeline fixture.
+
+      Reads static `.mvt` tiles extracted from `spearfish.pmtiles`
+      served straight from the Vite dev server. No `pmtiles://`
+      protocol handler is involved on this path — MapLibre uses its
+      built-in HTTP tile loader.
+
+      Same two-link contract as the pmtiles fixture:
+
+        1. `<map-link rel="stylesheet"
+             type="application/vnd.maplibre-style+json">`
+           supplies a MapLibre style-spec `layers[]` object.
+
+        2. `<map-link rel="tile"
+             type="application/vnd.mapbox-vector-tile"
+             tref="…/{z}/{x}/{y}.mvt">` points at the XYZ tile
+           template. **Every template variable MUST be declared as a
+           `<map-input>` sibling** — that's the MapML markup contract
+           (see the map-extent-markup skill). The URL-template engine
+           rewrites author-chosen variable names (`{level}` / `{col}`
+           / `{row}`, or whatever the author picks) to MapLibre-native
+           `{z}` / `{x}` / `{y}` before the source is added.
+    -->
+    <mapml-viewer
+      data-testid="viewer"
+      projection="OSMTILE"
+      lat="44.5"
+      lon="-103.8"
+      zoom="10"
+      controls
+    >
+      <map-layer data-testid="lyr-mvt-inputbounds" label="Spearfish MVT (input-bounded)" checked>
+        <map-link
+          rel="stylesheet"
+          type="application/vnd.maplibre-style+json"
+          href="./data/pmtiles-style.json"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="zed" type="zoom" min="8" max="12" value="10"></map-input>
+          <map-input
+            name="ex"
+            type="location"
+            axis="column"
+            units="tilematrix"
+            min="215"
+            max="218"
+          ></map-input>
+          <map-input
+            name="why"
+            type="location"
+            axis="row"
+            units="tilematrix"
+            min="369"
+            max="372"
+          ></map-input>
+          <map-link
+            rel="tile"
+            type="application/vnd.mapbox-vector-tile"
+            tref="./data/mvt/{zed}/{ex}/{why}.mvt"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+
+    </mapml-viewer>
+
+    <!--
+      Templates cloned into the viewer at runtime by tests / demos
+      wanting to exercise variants without keeping them on-screen
+      by default.
+    -->
+    <template data-testid="tpl-authored-vars">
+      <!--
+        Author-named `<map-input>`s prove the URL-template engine
+        rewrites arbitrary names to MapLibre-native `{z}`/`{x}`/`{y}`
+        for the MVT source. Same underlying tiles as the default
+        fixture.
+      -->
+      <map-layer data-testid="lyr-mvt-authored" label="Spearfish MVT (authored vars)" checked>
+        <map-link
+          rel="stylesheet"
+          type="application/vnd.maplibre-style+json"
+          href="./data/pmtiles-style.json"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="level" type="zoom" min="8" max="12"></map-input>
+          <map-input name="col" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="row" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            type="application/vnd.mapbox-vector-tile"
+            tref="./data/mvt/{level}/{col}/{row}.mvt"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </template>
+
+    <template data-testid="tpl-bad-varless">
+      <!--
+        A variable-free MVT tref is an authoring error \u2014 every
+        viewport would fetch the same tile URL. The element warns
+        and skips.
+      -->
+      <map-layer data-testid="lyr-mvt-varless" label="Spearfish MVT (no vars)" checked>
+        <map-link
+          rel="stylesheet"
+          type="application/vnd.maplibre-style+json"
+          href="./data/pmtiles-style.json"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-link
+            rel="tile"
+            type="application/vnd.mapbox-vector-tile"
+            tref="./data/mvt/10/210/380.mvt"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </template>
+
+    <template data-testid="tpl-bad-nomapinputs">
+      <!--
+        Tokens in the tref but no `<map-input>` siblings to back them
+        \u2014 the MapML markup contract requires every token to be
+        declared. Not enforced by the browser's HTML parser; caught
+        by `evaluateTileTemplate` at layer-install time.
+      -->
+      <map-layer data-testid="lyr-mvt-noinputs" label="Spearfish MVT (no inputs)" checked>
+        <map-link
+          rel="stylesheet"
+          type="application/vnd.maplibre-style+json"
+          href="./data/pmtiles-style.json"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-link
+            rel="tile"
+            type="application/vnd.mapbox-vector-tile"
+            tref="./data/mvt/{z}/{x}/{y}.mvt"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </template>
+
+    <template data-testid="tpl-input-bounds">
+      <!--
+        Author-declared spatial bounds via `<map-input>` min/max.
+        The `<map-input type="zoom" value="10">` binds the row/column
+        inputs' min/max to zoom 10 \u2014 exactly the "bind {x}, {y} to
+        a specific {z}" contract that lets a MapML server describe
+        where tiles are available without hard-coding degrees or
+        meters. The URL-template engine and `<map-link>.extent`
+        together turn these tile-index min/max at z=10 into a
+        `bounds` GCRS bbox on the MapLibre source spec, and MapLibre
+        then culls tile requests to that bbox.
+
+        Column range 215..218 and row range 369..372 at z=10 cover
+        roughly the Spearfish, SD area \u2014 the same neighbourhood the
+        `.mvt` fixture files were extracted for.
+      -->
+      <map-layer data-testid="lyr-mvt-inputbounds" label="Spearfish MVT (input-bounded)" checked>
+        <map-link
+          rel="stylesheet"
+          type="application/vnd.maplibre-style+json"
+          href="./data/pmtiles-style.json"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="zed" type="zoom" min="8" max="12" value="10"></map-input>
+          <map-input
+            name="ex"
+            type="location"
+            axis="column"
+            units="tilematrix"
+            min="215"
+            max="218"
+          ></map-input>
+          <map-input
+            name="why"
+            type="location"
+            axis="row"
+            units="tilematrix"
+            min="369"
+            max="372"
+          ></map-input>
+          <map-link
+            rel="tile"
+            type="application/vnd.mapbox-vector-tile"
+            tref="./data/mvt/{zed}/{ex}/{why}.mvt"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </template>
+  </body>
+</html>

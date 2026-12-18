@@ -1,0 +1,18 @@
+{
+  "version": 8,
+  "name": "light",
+  "layers": [
+    {
+      "id": "earth",
+      "type": "fill",
+      "source-layer": "earth",
+      "paint": { "fill-color": "#ffd700" }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source-layer": "water",
+      "paint": { "fill-color": "#ff00ff" }
+    }
+  ]
+}

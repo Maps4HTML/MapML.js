@@ -1,0 +1,11 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-title>Non-OSMTILE native (should trigger alternate re-fetch)</map-title>
+    <map-meta name="projection" content="CBMTILE"></map-meta>
+    <map-link rel="alternate" projection="OSMTILE" href="./remote-osmtile.mapml"></map-link>
+  </map-head>
+  <map-body>
+    <!-- Deliberately empty extents: this doc should never actually
+         render. If it does, the alternate re-fetch didn't fire. -->
+  </map-body>
+</mapml->

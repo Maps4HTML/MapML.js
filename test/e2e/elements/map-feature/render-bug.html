@@ -6,9 +6,14 @@
     <meta charset="UTF-8">
     <script type="module" src="../mapml.js"></script>
     <style>
+      body {
+        display: flex;
+        gap: 10px;
+      }
       mapml-viewer {
         width: 500px;
         height: 500px;
+        flex: none;
       }
 
     </style>
@@ -38,6 +43,34 @@
         <map-properties>
           <h2>normal</h2>
         </map-properties>
+      </map-feature>
+    </map-layer>
+  </mapml-viewer>
+  <!-- #reference draws what the first viewer's polygon should look like:
+       filled whole, and stroked only along its coordinates outside the
+       hidden <map-span>, as a fill-only polygon plus a line along the rest
+       of the ring. #closed has no span, so it is stroked all the way round. -->
+  <mapml-viewer data-testid="reference" zoom="7" lon="16.53066406" lat="45.21669922" controls>
+    <map-layer label="Polygon as fill and outline" checked>
+      <map-meta name="cs" content="gcrs"></map-meta>
+      <map-meta name="projection" content="OSMTILE"></map-meta>
+      <map-style>.fill{fill:yellow; stroke:none}
+        .edge{fill:none; stroke: orange}</map-style>
+      <map-feature class="countries">
+        <map-geometry cs="gcrs"><map-polygon class="fill"><map-coordinates>15.76035238 45 16.875 45 16.875 45.24935065 16.875 45.24935065 16.79082031 45.196875 16.53066406 45.21669922 16.45351563 45.16201172 16.36503906 45.05834961 16.29335938 45.00883789 16.23105469 45.02661133 16.15732422 45.0722168 16.02832031 45.18959961 15.96318359 45.21079102 15.88828125 45.21572266 15.82285156 45.2027832 15.78808594 45.17895508 15.76152344 45.00751953 15.76035238 45</map-coordinates></map-polygon></map-geometry>
+      </map-feature>
+      <map-feature class="countries">
+        <map-geometry cs="gcrs"><map-linestring class="edge"><map-coordinates>16.875 45.24935065 16.79082031 45.196875 16.53066406 45.21669922 16.45351563 45.16201172 16.36503906 45.05834961 16.29335938 45.00883789 16.23105469 45.02661133 16.15732422 45.0722168 16.02832031 45.18959961 15.96318359 45.21079102 15.88828125 45.21572266 15.82285156 45.2027832 15.78808594 45.17895508 15.76152344 45.00751953 15.76035238 45</map-coordinates></map-linestring></map-geometry>
+      </map-feature>
+    </map-layer>
+  </mapml-viewer>
+  <mapml-viewer data-testid="closed" zoom="7" lon="16.53066406" lat="45.21669922" controls>
+    <map-layer label="Same polygon, no map-span" checked>
+      <map-meta name="cs" content="gcrs"></map-meta>
+      <map-meta name="projection" content="OSMTILE"></map-meta>
+      <map-style>.polygon{fill:yellow; stroke: orange}</map-style>
+      <map-feature class="countries">
+        <map-geometry cs="gcrs"><map-polygon class="polygon"><map-coordinates>15.76035238 45 16.875 45 16.875 45.24935065 16.875 45.24935065 16.79082031 45.196875 16.53066406 45.21669922 16.45351563 45.16201172 16.36503906 45.05834961 16.29335938 45.00883789 16.23105469 45.02661133 16.15732422 45.0722168 16.02832031 45.18959961 15.96318359 45.21079102 15.88828125 45.21572266 15.82285156 45.2027832 15.78808594 45.17895508 15.76152344 45.00751953 15.76035238 45</map-coordinates></map-polygon></map-geometry>
       </map-feature>
     </map-layer>
   </mapml-viewer>

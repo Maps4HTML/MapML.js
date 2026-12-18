@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<!-- queryFeatureCSFallbackOSMTILE.html: OSMTILE counterpart of
+     queryFeatureCSFallback.html, whose layer document,
+     queryFeatureCSFallbackOSMTILE.mapml, differs only in projection. -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Remote queryable map extents in mapml document (OSMTILE)</title>
+  <script type="module" src="mapml.js"></script>
+</head>
+
+<body>
+  <mapml-viewer style="width: 500px;height: 500px;" projection="OSMTILE" zoom="2" lat="35" lon="-90" controls>
+
+    <map-layer label="remote queryable mapml document with multiple queryable extents" src="queryFeatureCSFallbackOSMTILE.mapml" checked></map-layer>
+  </mapml-viewer>
+</body>
+
+</html>

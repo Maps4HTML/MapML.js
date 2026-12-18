@@ -1,151 +1,142 @@
-// MOVED to mapml-test: test/e2e/core/searchMultiLayer.test.js (see mapml-test docs/PLAN.md)
-import { test, expect, chromium } from '@playwright/test';
+// Converted for all implementations (mapml-test docs/PLAN.md). Upstream:
+// MapML.js test/e2e/core/searchMultiLayer.test.js. Upstream ran in one
+// persistent context where each test went on from the panel state the
+// previous one left (closing it by editing the panel's classes), slept for
+// the debounce and panel transitions, and its fixture's handlers rendered
+// into Leaflet's container and moved the map with Leaflet (viewer._map).
+// Here each test loads its own page (D4) and waits for what it needs; the
+// fixture's handlers render into the control's results list in the viewer's
+// shadow root and move the map with the viewer's zoomTo() (CONTRACT.md,
+// "Search control"). In CBMTILE on upstream's fixture and again in OSMTILE
+// (D3) on searchMultiLayerOSMTILE.html.
+import { test, expect } from '@playwright/test';
+import { requires } from '../../helpers/capabilities.js';
+import {
+  openSearchPage,
+  openSearchPanel,
+  searchInput,
+  searchResults
+} from '../../helpers/search.js';
 
-test.describe('Search multi-layer tests', () => {
-  let page;
-  let context;
-  test.beforeAll(async () => {
-    context = await chromium.launchPersistentContext('');
-    page =
-      context.pages().find((page) => page.url() === 'about:blank') ||
-      (await context.newPage());
-    await page.goto('searchMultiLayer.html', { waitUntil: 'networkidle' });
-    await page.waitForTimeout(1000);
-  });
-  test.afterAll(async () => {
-    await context.close();
-  });
+const PROJECTIONS = {
+  CBMTILE: 'searchMultiLayer.html',
+  OSMTILE: 'searchMultiLayerOSMTILE.html'
+};
 
-  test('Suggestions aggregate results from both layers', async () => {
-    // Open the panel
-    await page.click('.mapml-search-button');
-    await page.waitForTimeout(400);
-    // Type a query
-    await page.fill('.mapml-search-input', 'test');
-    // Wait for results from both layers (5 total)
-    // Use waitForSelector (pierces shadow DOM) then poll count via $$eval
-    await page.waitForSelector('.mapml-search-result', { timeout: 5000 });
-    await page.waitForTimeout(500);
-    let texts = await page.$$eval('.mapml-search-result', (btns) =>
-      btns.map((b) => b.textContent)
-    );
-    // Layer 1 returns 3 items (Ottawa, Arctic Ocean, Atlantic Ocean)
-    // Layer 2 returns 2 items (Toronto, Montreal)
-    expect(texts).toEqual([
-      'Ottawa',
-      'Arctic Ocean',
-      'Atlantic Ocean',
-      'Toronto',
-      'Montreal'
-    ]);
-  });
+const layersOf = (page) =>
+  searchResults(page).evaluateAll((btns) => btns.map((b) => b.dataset.layer));
 
-  test('Suggestion results carry correct layer attribution', async () => {
-    let layers = await page.$$eval('.mapml-search-result', (btns) =>
-      btns.map((b) => b.dataset.layer)
-    );
-    // First 3 from layer 1, last 2 from layer 2
-    expect(layers[0]).toBe('Geonames Layer 1');
-    expect(layers[1]).toBe('Geonames Layer 1');
-    expect(layers[2]).toBe('Geonames Layer 1');
-    expect(layers[3]).toBe('Geonames Layer 2');
-    expect(layers[4]).toBe('Geonames Layer 2');
-  });
+for (const [projection, file] of Object.entries(PROJECTIONS)) {
+  test.describe(
+    `Search multi-layer tests (${projection})`,
+    { tag: `@${projection}` },
+    () => {
+      requires(test, projection);
 
-  test('Event detail responses array has entries from each layer', async () => {
-    // Close panel from previous test
-    await page.evaluate(() => {
-      const viewer = document.querySelector('[data-testid=viewer]');
-      const panel = viewer.shadowRoot.querySelector('.mapml-search-panel');
-      if (panel) {
-        panel.classList.remove('mapml-search-panel-open');
-        panel.setAttribute('hidden', '');
+      test.beforeEach(async ({ page }) => {
+        await openSearchPage(page, file);
+        await openSearchPanel(page);
+      });
+
+      async function suggest(page) {
+        await searchInput(page).fill('test');
+        // Layer 1 returns 3 items (Ottawa, Arctic Ocean, Atlantic Ocean)
+        // Layer 2 returns 2 items (Toronto, Montreal)
+        await expect(searchResults(page)).toHaveText([
+          'Ottawa',
+          'Arctic Ocean',
+          'Atlantic Ocean',
+          'Toronto',
+          'Montreal'
+        ]);
       }
-    });
-    await page.waitForTimeout(400);
 
-    await page.evaluate(() => {
-      const viewer = document.querySelector('[data-testid=viewer]');
-      viewer.addEventListener(
-        'mapsuggestions',
-        (e) => {
-          viewer._testResponseCount = e.detail.responses.length;
-          viewer._testLayerLabels = e.detail.responses.map((r) =>
-            r.layer.getAttribute('label')
+      async function search(page) {
+        await searchInput(page).fill('search-multi');
+        await searchInput(page).press('Enter');
+        await expect(searchResults(page)).toHaveText(['Ottawa', 'Toronto']);
+      }
+
+      test('Suggestions aggregate results from both layers', async ({
+        page
+      }) => {
+        await suggest(page);
+      });
+
+      test('Suggestion results carry correct layer attribution', async ({
+        page
+      }) => {
+        await suggest(page);
+        // First 3 from layer 1, last 2 from layer 2
+        expect(await layersOf(page)).toEqual([
+          'Geonames Layer 1',
+          'Geonames Layer 1',
+          'Geonames Layer 1',
+          'Geonames Layer 2',
+          'Geonames Layer 2'
+        ]);
+      });
+
+      test('Event detail responses array has entries from each layer', async ({
+        page
+      }) => {
+        await page.evaluate(() => {
+          const viewer = document.querySelector('[data-testid=viewer]');
+          viewer.addEventListener(
+            'mapsuggestions',
+            (e) => {
+              window.responseLayers = e.detail.responses.map((r) =>
+                r.layer.getAttribute('label')
+              );
+            },
+            { once: true }
           );
-        },
-        { once: true }
-      );
-    });
+        });
+        await searchInput(page).fill('multi');
+        await expect
+          .poll(() => page.evaluate(() => window.responseLayers))
+          .toEqual(['Geonames Layer 1', 'Geonames Layer 2']);
+      });
 
-    await page.click('.mapml-search-button');
-    await page.waitForTimeout(400);
-    await page.fill('.mapml-search-input', 'multi');
-    await page.waitForFunction(
-      () =>
-        document.querySelector('[data-testid=viewer]')._testResponseCount !==
-        undefined,
-      { timeout: 5000 }
-    );
+      test('Search (Enter) aggregates results from both layers', async ({
+        page
+      }) => {
+        await search(page);
+      });
 
-    let responseCount = await page.$eval(
-      '[data-testid=viewer]',
-      (v) => v._testResponseCount
-    );
-    let layerLabels = await page.$eval(
-      '[data-testid=viewer]',
-      (v) => v._testLayerLabels
-    );
+      test('Search results carry correct layer attribution', async ({
+        page
+      }) => {
+        await search(page);
+        expect(await layersOf(page)).toEqual([
+          'Geonames Layer 1',
+          'Geonames Layer 2'
+        ]);
+      });
 
-    expect(responseCount).toBe(2);
-    expect(layerLabels).toEqual(['Geonames Layer 1', 'Geonames Layer 2']);
-  });
-
-  test('Search (Enter) aggregates results from both layers', async () => {
-    // Clear input and search
-    await page.fill('.mapml-search-input', 'search-multi');
-    await page.press('.mapml-search-input', 'Enter');
-    // Wait for search results
-    await page.waitForSelector('.mapml-search-result', { timeout: 5000 });
-    await page.waitForTimeout(500);
-    let texts = await page.$$eval('.mapml-search-result', (btns) =>
-      btns.map((b) => b.textContent)
-    );
-    expect(texts).toEqual(['Ottawa', 'Toronto']);
-  });
-
-  test('Search results carry correct layer attribution', async () => {
-    let layers = await page.$$eval('.mapml-search-result', (btns) =>
-      btns.map((b) => b.dataset.layer)
-    );
-    expect(layers[0]).toBe('Geonames Layer 1');
-    expect(layers[1]).toBe('Geonames Layer 2');
-  });
-
-  test('Unchecking a layer excludes it from results', async () => {
-    // Uncheck layer 2
-    await page.evaluate(() => {
-      document.querySelector('[data-testid=layer2]').removeAttribute('checked');
-    });
-    await page.waitForTimeout(500);
-
-    // Clear and re-type to trigger new suggestions
-    await page.fill('.mapml-search-input', '');
-    await page.fill('.mapml-search-input', 'filtered');
-    await page.waitForSelector('.mapml-search-result', { timeout: 5000 });
-    await page.waitForTimeout(500);
-
-    let texts = await page.$$eval('.mapml-search-result', (btns) =>
-      btns.map((b) => b.textContent)
-    );
-    // Only layer 1 results (Ottawa, Arctic Ocean, Atlantic Ocean)
-    expect(texts).toEqual(['Ottawa', 'Arctic Ocean', 'Atlantic Ocean']);
-
-    let layers = await page.$$eval('.mapml-search-result', (btns) =>
-      btns.map((b) => b.dataset.layer)
-    );
-    for (let label of layers) {
-      expect(label).toBe('Geonames Layer 1');
+      test('Unchecking a layer excludes it from results', async ({ page }) => {
+        await suggest(page);
+        // Uncheck layer 2
+        await page.evaluate(() =>
+          document
+            .querySelector('[data-testid=layer2]')
+            .removeAttribute('checked')
+        );
+        // Clear and re-type to trigger new suggestions
+        await searchInput(page).fill('');
+        await searchInput(page).fill('filtered');
+        // Only layer 1 results (Ottawa, Arctic Ocean, Atlantic Ocean)
+        await expect(searchResults(page)).toHaveText([
+          'Ottawa',
+          'Arctic Ocean',
+          'Atlantic Ocean'
+        ]);
+        expect(await layersOf(page)).toEqual([
+          'Geonames Layer 1',
+          'Geonames Layer 1',
+          'Geonames Layer 1'
+        ]);
+      });
     }
-  });
-});
+  );
+}

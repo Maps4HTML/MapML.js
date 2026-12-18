@@ -34,7 +34,16 @@ echo "Removing old destination files"
 # Ensure the (possibly nested) destination folder exists so a first-time
 # sync into a new subtree doesn't fail on the copy below.
 mkdir -p "$CLONE_DIR/$INPUT_DESTINATION_FOLDER"
-rm -rf $CLONE_DIR/$INPUT_DESTINATION_FOLDER/*
+# Entries named in INPUT_PRESERVE (space-separated) are kept: content of the
+# destination folder that another source maintains, such as experiments'
+# dist/gcds-ext-map/, published from the gcds-ext-map repository.
+for entry in "$CLONE_DIR/$INPUT_DESTINATION_FOLDER"/*
+do
+  case " $INPUT_PRESERVE " in
+    *" $(basename "$entry") "*) echo "Keeping $entry" ;;
+    *) rm -rf "$entry" ;;
+  esac
+done
 
 echo "Copying contents to git repo"
 cp -rf $INPUT_SOURCE_FOLDER/. $CLONE_DIR/$INPUT_DESTINATION_FOLDER/

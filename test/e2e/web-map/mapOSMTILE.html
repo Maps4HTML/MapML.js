@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Basic web-map (OSMTILE)</title>
+  <meta charset="UTF-8">
+  <script>
+    let options = document.createElement("map-options");
+    options.innerHTML = '{"announceMovement":true}';
+    document.head.appendChild(options);
+  </script>
+  <script type="module" src="mapml.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- The OSMTILE counterpart of map.html, for map.test.js: the web-map twin
+       of ../core/historyOSMTILE.html, at its size and place, so the map
+       starts at its layer's minimum zoom (2) and the layer covers the
+       world. -->
+  <map is="web-map" style="height: 600px;width:500px;" projection="OSMTILE" zoom="2" lat="-30" lon="0" controls>
+    <map-layer label="OSMTILE - INLINE" checked>
+      <map-extent units="OSMTILE" checked hidden>
+        <map-input name="z" type="zoom" value="3" min="2" max="3"></map-input>
+        <map-input name="y" type="location" axis="row" units="tilematrix" min="0" max="7"></map-input>
+        <map-input name="x" type="location" axis="column" units="tilematrix" min="0" max="7"></map-input>
+        <map-link rel="tile" tref="/data/osmtile/{z}/{x}/{y}.png"></map-link>
+      </map-extent>
+    </map-layer>
+  </map>
+</body>
+
+</html>

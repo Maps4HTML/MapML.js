@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Feature links: pointer and link colours</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="module" src="mapml.js"></script>
+  <style>map-layer { display: none; }</style>
+</head>
+<body>
+<!-- CBMTILE counterpart of featureLinksPointerOSMTILE.html.
+     Coordinates are pcrs, centred on the map (pcrs 0 0), in whole pixels at
+     zoom 3. #parts: a line 100px above the centre, from 150px west to 150px
+     east of it, linked as a whole, whose eastern part (from 50px east) is a
+     <map-a> run of its own. #link: a square, 100px a side, linked as a whole
+     to an HTML page; #link-colour and #visited-colour draw it unlinked, styled
+     as the contract says a link and a visited link are drawn. -->
+
+<mapml-viewer id="parts" projection="CBMTILE" zoom="3" lat="49" lon="-95" width="400" height="300">
+  <map-layer label="Linked line" checked>
+    <map-meta name="projection" content="CBMTILE"></map-meta>
+    <map-meta name="cs" content="pcrs"></map-meta>
+    <map-feature>
+      <map-featurecaption>Linked line</map-featurecaption>
+      <map-geometry>
+        <map-a href="cbmtgeom.mapml" target="_blank">
+          <map-linestring>
+            <map-coordinates>-1190630 793752 0 793752 <map-a href="fdi.mapml" target="_blank" aria-label="Line end">396876 793752 1190630 793752</map-a></map-coordinates>
+          </map-linestring>
+        </map-a>
+      </map-geometry>
+    </map-feature>
+  </map-layer>
+</mapml-viewer>
+
+<mapml-viewer id="link" projection="CBMTILE" zoom="3" lat="49" lon="-95" width="200" height="200">
+  <map-layer label="Linked square" checked>
+    <map-meta name="projection" content="CBMTILE"></map-meta>
+    <map-meta name="cs" content="pcrs"></map-meta>
+    <map-feature>
+      <map-featurecaption>Square</map-featurecaption>
+      <map-geometry>
+        <map-a href="https://example.org/visited" target="_blank" type="text/html">
+          <map-polygon><map-coordinates>-396876 -396876 396876 -396876 396876 396876 -396876 396876 -396876 -396876</map-coordinates></map-polygon>
+        </map-a>
+      </map-geometry>
+    </map-feature>
+  </map-layer>
+</mapml-viewer>
+
+<mapml-viewer id="link-colour" projection="CBMTILE" zoom="3" lat="49" lon="-95" width="200" height="200">
+  <map-layer label="Link colour" checked>
+    <map-meta name="projection" content="CBMTILE"></map-meta>
+    <map-meta name="cs" content="pcrs"></map-meta>
+    <map-style>.square { stroke: #0000EE; stroke-width: 1px; stroke-opacity: 1; }</map-style>
+    <map-feature class="square">
+      <map-featurecaption>Square</map-featurecaption>
+      <map-geometry>
+        <map-polygon><map-coordinates>-396876 -396876 396876 -396876 396876 396876 -396876 396876 -396876 -396876</map-coordinates></map-polygon>
+      </map-geometry>
+    </map-feature>
+  </map-layer>
+</mapml-viewer>
+
+<mapml-viewer id="visited-colour" projection="CBMTILE" zoom="3" lat="49" lon="-95" width="200" height="200">
+  <map-layer label="Visited colour" checked>
+    <map-meta name="projection" content="CBMTILE"></map-meta>
+    <map-meta name="cs" content="pcrs"></map-meta>
+    <map-style>.square { stroke: #6c00a2; stroke-width: 1px; stroke-opacity: 1; }</map-style>
+    <map-feature class="square">
+      <map-featurecaption>Square</map-featurecaption>
+      <map-geometry>
+        <map-polygon><map-coordinates>-396876 -396876 396876 -396876 396876 396876 -396876 396876 -396876 -396876</map-coordinates></map-polygon>
+      </map-geometry>
+    </map-feature>
+  </map-layer>
+</mapml-viewer>
+
+</body>
+</html>
