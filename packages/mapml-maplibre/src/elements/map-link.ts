@@ -58,6 +58,7 @@ import { tiledCrs } from '../core/projections';
 import { quadZoomForLevel } from '../renderer/regrid';
 import { isWebMercatorProjection } from '../core/projection';
 import { compileMapStyle, type CompiledRule } from '../core/mapStyleCompiler';
+import { languageTag, normalizeRel, operatingLanguage, selectHreflang } from '../core/hreflang';
 import { compilePaintOverrides } from '../core/paintExpressions';
 
 let nextLinkId = 0;
@@ -274,7 +275,7 @@ const MAPLIBRE_STYLE_SELECTOR =
  * needed for it.
  */
 export class MapLink extends HTMLElement implements MapTileRunOwner {
-  static readonly observedAttributes = ['rel', 'tref', 'type', 'tms', 'disabled', 'href', 'media'] as const;
+  static readonly observedAttributes = ['rel', 'tref', 'type', 'tms', 'disabled', 'href', 'media', 'hreflang'] as const;
 
   /**
    * Renderer-side layer id we registered under. Retained for logging
@@ -541,6 +542,12 @@ export class MapLink extends HTMLElement implements MapTileRunOwner {
    * clobbering a fresher `media` value or a disconnect.
    */
   #mqlRegisterToken = 0;
+  /**
+   * The parent this link joined an hreflang group in when it
+   * connected, so it can refresh that group once it leaves; `null`
+   * while disconnected. See {@link #isHreflangSelected}.
+   */
+  #hreflangParent: ParentNode | null = null;
 
   get rel(): string {
     return (this.getAttribute('rel') ?? '').toLowerCase();
@@ -901,6 +908,14 @@ export class MapLink extends HTMLElement implements MapTileRunOwner {
       this,
       'map-extent'
     ) as MapExtent | null;
+    // Choose between hreflang alternatives before the link applies
+    // anything, while `#connected` is false so the `disabled` write
+    // has no teardown side effect (MapML.js map-link.js).
+    if (this.hasAttribute('hreflang')) {
+      this.#applyEnabledState();
+      this.#refreshHreflangGroup(this.parentNode);
+    }
+    this.#hreflangParent = this.parentNode;
     this.#connected = true;
     void this.#apply();
     // Register the media-query gate after the initial apply, matching
@@ -920,6 +935,13 @@ export class MapLink extends HTMLElement implements MapTileRunOwner {
     // being re-parented as part of a drag-to-reorder DOM shuffle.
     if (this.closest('[data-moving]')) return;
     this.#connected = false;
+    // The alternatives left may include a better one for the viewer's
+    // language; not so if the whole layer is being removed.
+    const formerParent = this.#hreflangParent;
+    this.#hreflangParent = null;
+    if (this.hasAttribute('hreflang') && formerParent?.isConnected) {
+      this.#refreshHreflangGroup(formerParent);
+    }
     this.#teardownMediaQuery();
     this.#teardown();
     this.#owningViewer = null;
@@ -940,6 +962,15 @@ export class MapLink extends HTMLElement implements MapTileRunOwner {
       // avoids a redundant round-trip on the (common) mismatch case.
       if (oldValue !== newValue) {
         void this.#registerMediaQuery(newValue ?? '');
+      }
+      return;
+    }
+    if (name === 'hreflang') {
+      // Like `media`, hreflang only drives `disabled`, whose own
+      // observer tears down / re-applies — here and in the group.
+      if (oldValue !== newValue) {
+        this.#applyEnabledState();
+        this.#refreshHreflangGroup(this.parentNode);
       }
       return;
     }
@@ -3120,7 +3151,7 @@ export class MapLink extends HTMLElement implements MapTileRunOwner {
     if (this.#mqlChangeHandler === null) {
       this.#mqlChangeHandler = (): void => {
         if (this.#mql === null) return;
-        this.disabled = !this.#mql.matches;
+        this.#applyEnabledState();
       };
     }
     // Drop any prior subscription first, in every branch — a media
@@ -3129,9 +3160,9 @@ export class MapLink extends HTMLElement implements MapTileRunOwner {
 
     if (mq === '') {
       // Empty / removed media attribute: matches unconditionally.
-      // Force `disabled = false`; the attribute observer will fire
-      // `#apply` if we were previously disabled.
-      this.disabled = false;
+      // Enable the link (unless hreflang chose another); the attribute
+      // observer will fire `#apply` if we were previously disabled.
+      this.#applyEnabledState();
       return;
     }
 
@@ -3168,6 +3199,63 @@ export class MapLink extends HTMLElement implements MapTileRunOwner {
       this.#mql.removeEventListener('change', this.#mqlChangeHandler);
     }
     this.#mql = null;
+  }
+
+  /**
+   * The `media` and `hreflang` attributes decide together whether the
+   * link is enabled, overriding the `disabled` attribute (MapML.js
+   * map-link.js `_applyEnabledState`). Writes `disabled` only when it
+   * changes: writing it again would tear the link down again.
+   */
+  #applyEnabledState(): void {
+    const disabled =
+      (this.#mql !== null && !this.#mql.matches) || !this.#isHreflangSelected();
+    if (this.disabled !== disabled) this.disabled = disabled;
+  }
+
+  /**
+   * A link with `hreflang` is one of the alternatives its siblings of
+   * the same `rel` with `hreflang` offer in different languages: only
+   * those in the language that best suits the viewer's are enabled.
+   * `rel="alternate"` links are left to their layer, which loads the
+   * document of the one it chooses.
+   */
+  #hreflangGroup(parent: ParentNode | null): Element[] {
+    const rel = normalizeRel(this.getAttribute('rel'));
+    if (parent === null || rel === 'alternate') return [];
+    // by tag name: siblings later in the document may not be upgraded yet
+    return Array.from(parent.children).filter(
+      (link) =>
+        link.localName === 'map-link' &&
+        link.hasAttribute('hreflang') &&
+        normalizeRel(link.getAttribute('rel')) === rel
+    );
+  }
+
+  #isHreflangSelected(): boolean {
+    if (!this.hasAttribute('hreflang')) return true;
+    const group = this.#hreflangGroup(this.parentNode);
+    const viewer = this.viewer;
+    if (group.length === 0 || viewer === null) return true;
+    const selected = selectHreflang(
+      group.map((link) => link.getAttribute('hreflang')),
+      operatingLanguage(viewer)
+    );
+    return languageTag(this.getAttribute('hreflang')) === selected;
+  }
+
+  /** A link with `hreflang` joined or left the group, or changed language. */
+  #refreshHreflangGroup(parent: ParentNode | null): void {
+    for (const link of this.#hreflangGroup(parent)) {
+      // only links that have connected, and not this one
+      if (
+        link !== this &&
+        link instanceof MapLink &&
+        link.#hreflangParent === parent
+      ) {
+        link.#applyEnabledState();
+      }
+    }
   }
 
   #teardown(): void {
@@ -3431,6 +3519,9 @@ export function layerAttribution(layer: MapLayer): string | undefined {
     if (child.tagName.toLowerCase() !== 'map-link') continue;
     const rel = (child.getAttribute('rel') ?? '').toLowerCase();
     if (rel !== 'license') continue;
+    // a disabled one, e.g. in another language than the map's
+    // (hreflang), isn't the layer's licence
+    if (child.hasAttribute('disabled')) continue;
     const title = child.getAttribute('title') ?? '';
     const href = child.getAttribute('href') ?? '';
     if (!title && !href) continue;

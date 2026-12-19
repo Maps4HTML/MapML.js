@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>map-link-hreflang-alternate.html</title>
+    <script>
+      // ?locale=xx: the browser's language, given as mapml-extension gives
+      // it, in the locale of a <map-options>, before the viewer connects.
+      const locale = new URLSearchParams(location.search).get('locale');
+      if (locale) {
+        const options = document.createElement('map-options');
+        options.textContent = JSON.stringify({ locale: { lang: locale } });
+        document.head.appendChild(options);
+      }
+    </script>
+    <script type="module" src="mapml.js"></script>
+    <style>
+      map-layer {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- For map-link-hreflang.test.js: a layer whose content links
+         rel=alternate documents in English and French (under hreflang/).
+         The remote layer's document is ?src's, the inline layer's content
+         is in English (its lang), and the documents' tiles are answered by
+         the spec. The page keeps only the viewer its query names (?remote
+         or ?inline), so the requests are that viewer's. -->
+    <mapml-viewer data-testid="remote" projection="OSMTILE" lat="45" lon="-75" zoom="3" width="400" height="300" controls>
+      <map-layer src="hreflang/en.mapml" checked></map-layer>
+    </mapml-viewer>
+    <mapml-viewer data-testid="inline" projection="OSMTILE" lat="45" lon="-75" zoom="3" width="400" height="300" controls>
+      <map-layer lang="en" checked>
+        <map-title>Inline English</map-title>
+        <map-link rel="alternate" hreflang="fr" href="hreflang/fr.mapml"></map-link>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" min="0" max="10"></map-input>
+          <map-input name="x" type="location" units="tilematrix" axis="column"></map-input>
+          <map-input name="y" type="location" units="tilematrix" axis="row"></map-input>
+          <map-link rel="tile" tref="hreflang/tiles/{z}/{x}/{y}.png"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+    <script>
+      const params = new URLSearchParams(location.search);
+      for (const v of document.querySelectorAll('mapml-viewer')) {
+        if (!params.has(v.dataset.testid)) v.remove();
+        // ?lang=xx: the viewer's lang
+        else if (params.get('lang')) v.setAttribute('lang', params.get('lang'));
+      }
+      // ?src=: the remote layer's document, under hreflang/
+      if (params.get('src')) {
+        document
+          .querySelector('[data-testid=remote] map-layer')
+          ?.setAttribute('src', 'hreflang/' + params.get('src'));
+      }
+    </script>
+  </body>
+</html>

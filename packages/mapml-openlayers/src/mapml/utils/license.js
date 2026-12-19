@@ -7,7 +7,12 @@ import { contentChildren } from './contentRoot.js';
 // the `<map-link>` spec) rather than an `attribution=` attribute.
 export function layerAttribution(layer) {
   const parts = [];
-  for (const child of contentChildren(layer, 'map-link[rel=license i]')) {
+  // a disabled one, e.g. in another language than the map's (hreflang),
+  // isn't the layer's licence
+  for (const child of contentChildren(
+    layer,
+    'map-link[rel=license i]:not([disabled])'
+  )) {
     const title = child.getAttribute('title') || '';
     const href = child.getAttribute('href') || '';
     if (!title && !href) {

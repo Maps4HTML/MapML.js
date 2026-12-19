@@ -47,6 +47,14 @@ type RawLocale = Record<string, { message: string; description?: string }>;
 
 /** Subset of locale keys consumed by MapML-MapLibre. Extend as porting progresses. */
 export interface Locale {
+  /**
+   * The locale's language (a BCP 47 tag), which `<map-link hreflang>`
+   * alternatives are chosen by: `en` and `fr` for the built-in
+   * locales, a `<map-options>` locale's own, and none for the default
+   * `M.options.locale`, whose language is unknown. Mirrors MapML.js's
+   * `locale.lang`.
+   */
+  lang?: string;
   // Context-menu items
   cmBack: string;
   cmForward: string;
@@ -373,9 +381,17 @@ function flatten(raw: RawLocale, fallback?: Locale): Locale {
  * for keys the generated JSON lacks. Frozen
  * so authors can't accidentally mutate a shared object — mirrors
  * MapML.js's `M.options.localeEn` (a deep-copy taken at init time).
+ * Each knows its language, which an extension catalogue may not say
+ * (yet), as in MapML.js's load-locales.js.
  */
-export const localeEn: Locale = Object.freeze(flatten(enRaw as RawLocale));
-export const localeFr: Locale = Object.freeze(flatten(frRaw as RawLocale, localeEn));
+export const localeEn: Locale = Object.freeze({
+  ...flatten(enRaw as RawLocale),
+  lang: 'en'
+});
+export const localeFr: Locale = Object.freeze({
+  ...flatten(frRaw as RawLocale, localeEn),
+  lang: 'fr'
+});
 
 /**
  * Map of built-in locale tags → `Locale`, in MapML.js `_setLocale`'s
@@ -471,9 +487,13 @@ export interface MOptions {
   featureIndexOverlayOption?: 'on' | 'off' | undefined;
 }
 
-/** Deep-copy so `M.options.locale` is mutable independent of the frozen bundles. */
+/**
+ * Deep-copy so `M.options.locale` is mutable independent of the frozen
+ * bundles; without their language, which the default locale doesn't know.
+ */
 function cloneLocale(src: Locale): Locale {
-  return { ...src };
+  const { lang: _lang, ...strings } = src;
+  return strings;
 }
 
 /**
@@ -579,7 +599,9 @@ export function applyMapOptionsOverride(): void {
   // consumed today, but future MapML.js-parity fields (e.g. defaultCS)
   // will land the same way.
   const options = parsed as Partial<MOptions>;
-  if (options.locale) options.locale = { ...localeEn, ...options.locale };
+  // A message the page's locale lacks keeps its English one, but not its
+  // language: the locale's is its own `lang`, if it has one.
+  if (options.locale) options.locale = { ...cloneLocale(localeEn), ...options.locale };
   Object.assign(M.options, options);
   // Migrate the legacy boolean `featureIndexOverlayOption` (MapML.js) to
   // the tri-state model: `true` → 'on', `false` → undefined (no

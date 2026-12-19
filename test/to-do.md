@@ -4,7 +4,7 @@
 - Make a list of / review all the changes to MapML.js in cross-port-tests (merged as Maps4HTML/MapML.js#1070)
 - [x] Fix outstanding issues recorded in mapml-test docs
 - [x] Integrate Aliyan's Legend work:
-- [ ] Integrate hreflang support
+- [x] Integrate hreflang support
 - [ ] Upgrade MapML.js, <gcds-ext-map>  to Leaflet 2.0
 - [x] Finish remaking Experiments into use cases and experiments, 3 implementations in framed maps
 - Set up Apple-specific tests on mapml-test

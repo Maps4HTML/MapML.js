@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>map-link-hreflang.html</title>
+    <script>
+      // ?locale=xx: the browser's language, given as mapml-extension gives
+      // it, in the locale of a <map-options>, before the viewer connects;
+      // ?locale= (empty): a <map-options> locale that doesn't give it.
+      const params = new URLSearchParams(location.search);
+      if (params.has('locale')) {
+        const locale = params.get('locale');
+        const options = document.createElement('map-options');
+        options.textContent = JSON.stringify({
+          locale: locale ? { lang: locale } : { cmBack: 'Retour' }
+        });
+        document.head.appendChild(options);
+      }
+    </script>
+    <script type="module" src="mapml.js"></script>
+    <style>
+      map-layer {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- For map-link-hreflang.test.js: a license, a stylesheet and a tile
+         link in English and in French. The English stylesheet colours the
+         area cyan, the French magenta; the spec answers the tile links'
+         requests. -->
+    <mapml-viewer data-testid="viewer" projection="OSMTILE" zoom="7" lat="45" lon="-75" controls style="height: 500px; width: 500px;">
+      <map-layer data-testid="tiles" label="Tiles" checked>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" min="0" max="18"></map-input>
+          <map-input name="x" type="location" units="tilematrix" axis="column"></map-input>
+          <map-input name="y" type="location" units="tilematrix" axis="row"></map-input>
+          <map-link rel="tile" hreflang="en" tref="hreflang/tiles/en/{z}/{x}/{y}.png"></map-link>
+          <map-link rel="tile" hreflang="fr" tref="hreflang/tiles/fr/{z}/{x}/{y}.png"></map-link>
+        </map-extent>
+      </map-layer>
+      <map-layer data-testid="areas" label="Areas" checked>
+        <map-meta name="cs" content="gcrs"></map-meta>
+        <map-link rel="license" hreflang="en" href="https://example.com/licence/en" title="English licence"></map-link>
+        <map-link rel="license" hreflang="fr" href="https://example.com/licence/fr" title="Licence française"></map-link>
+        <map-link rel="stylesheet" hreflang="en" href="stylesheet-cyan.css"></map-link>
+        <map-link rel="stylesheet" hreflang="fr" href="stylesheet-magenta.css"></map-link>
+        <map-feature class="a">
+          <map-featurecaption>Area</map-featurecaption>
+          <map-geometry>
+            <map-polygon>
+              <map-coordinates>-85 40 -65 40 -65 50 -85 50 -85 40</map-coordinates>
+            </map-polygon>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+    </mapml-viewer>
+    <script>
+      // ?lang=xx: the viewer's lang
+      const lang = new URLSearchParams(location.search).get('lang');
+      if (lang) document.querySelector('mapml-viewer').setAttribute('lang', lang);
+    </script>
+  </body>
+</html>

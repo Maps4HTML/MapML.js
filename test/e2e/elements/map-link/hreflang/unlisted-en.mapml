@@ -1,0 +1,16 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-title>English, not listed</map-title>
+    <map-meta name="projection" content="OSMTILE"></map-meta>
+    <!-- lists its French alternate, but not itself -->
+    <map-link rel="alternate" hreflang="fr" href="unlisted-fr.mapml"></map-link>
+  </map-head>
+  <map-body>
+    <map-extent units="OSMTILE" checked="checked" hidden="hidden">
+      <map-input name="z" type="zoom" min="0" max="10"></map-input>
+      <map-input name="x" type="location" units="tilematrix" axis="column"></map-input>
+      <map-input name="y" type="location" units="tilematrix" axis="row"></map-input>
+      <map-link rel="tile" tref="tiles/{z}/{x}/{y}.png"></map-link>
+    </map-extent>
+  </map-body>
+</mapml->

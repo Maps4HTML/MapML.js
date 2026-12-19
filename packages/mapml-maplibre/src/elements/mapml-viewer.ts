@@ -1511,7 +1511,7 @@ ${debugOverlayCss}`;
   /**
    * MapML-flavoured `matchMedia`. Returns a live `MediaQueryList`-shaped
    * matcher augmented with map-specific features (`map-projection`,
-   * `map-zoom`, `map-*-easting` / `map-*-northing`) plus `prefers-lang`
+   * `map-zoom`, `map-*-easting` / `map-*-northing`) plus `prefers-lang` (deprecated)
    * / `prefers-color-scheme` / `prefers-map-content`. See
    * [src/elements/matchMedia.ts](./matchMedia.ts) for the full feature
    * list and change-detection cadence. Mirrors MapML.js's

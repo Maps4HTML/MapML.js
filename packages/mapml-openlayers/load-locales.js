@@ -44,8 +44,11 @@ export default function loadLocalePlugin() {
           }, {});
         };
 
+        // The default locale's language is unknown (GlobalM.js gives
+        // localeEn, its copy, 'en'); French knows its own, which an
+        // extension catalogue may not say (yet).
         const locale = transformMessages(enMessages);
-        const localeFr = transformMessages(frMessages);
+        const localeFr = { lang: 'fr', ...transformMessages(frMessages) };
 
         return `export const locale = ${JSON.stringify(locale)};
                 export const localeFr = ${JSON.stringify(localeFr)};`;

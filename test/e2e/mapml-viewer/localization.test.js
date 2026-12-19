@@ -48,17 +48,20 @@ import { createRequire } from 'node:module';
 import { requires } from '../../helpers/capabilities.js';
 
 // A mapml-extension catalogue, flattened as the implementations flatten
-// theirs (MapML.js load-locales.js).
+// theirs (MapML.js load-locales.js), knowing its language.
 function loadLocale(lang) {
   const file = createRequire(import.meta.url).resolve(
     `mapml-extension/src/_locales/${lang}/messages.json`
   );
   const messages = JSON.parse(fs.readFileSync(file, 'utf-8'));
-  return Object.fromEntries(
-    Object.entries(messages)
-      .filter(([key]) => key !== 'extName' && key !== 'extDescription')
-      .map(([key, { message }]) => [key, message])
-  );
+  return {
+    lang,
+    ...Object.fromEntries(
+      Object.entries(messages)
+        .filter(([key]) => key !== 'extName' && key !== 'extDescription')
+        .map(([key, { message }]) => [key, message])
+    )
+  };
 }
 
 const browserLocale = loadLocale('uk');
@@ -246,9 +249,9 @@ test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
         expect(await page.evaluate(() => navigator.language)).toBe(
           browserLanguage
         );
-        expect(await page.evaluate(() => M.options.locale)).toEqual(
-          loadLocale('en')
-        );
+        // English messages, in a language that isn't known
+        const { lang, ...english } = loadLocale('en');
+        expect(await page.evaluate(() => M.options.locale)).toEqual(english);
         const viewer = page.getByTestId('ukrainian');
         await viewer.evaluate((v) => v.whenLayersReady());
         await expectLocalized(page, viewer, loadLocale('en'));
@@ -680,6 +683,8 @@ test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
             return Object.fromEntries(found);
           });
           const leaks = Object.keys(en)
+            // the locale's language, not a message
+            .filter((key) => key !== 'lang')
             .filter((key) => en[key] !== locale[key] && en[key] in strings)
             .map((key) => `${key} "${en[key]}" in ${strings[en[key]]}`);
           expect(leaks).toEqual([]);

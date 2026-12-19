@@ -1772,6 +1772,38 @@ export const Util = {
     style.textContent = 'map-caption { display: none; }';
     (inShadow ? root : document.head).prepend(style);
   },
+  // The language a viewer chooses hreflang alternatives by: lang="fr" or
+  // lang="en" on the viewer or an ancestor (the languages of its UI, as in
+  // the viewer's _setLocale), else the language of the locale a <map-options>
+  // provides (the browser's, injected by mapml-extension), else the
+  // browser's preferred language, else English.
+  getOperatingLanguage(mapEl) {
+    if (mapEl?.matches(':lang(fr)')) return 'fr';
+    if (mapEl?.matches(':lang(en)')) return 'en';
+    return M.options.locale?.lang || navigator.language || 'en';
+  },
+  // Which of a group's hreflang values (BCP 47 tags) suits the language
+  // lang best, lowercased: lang itself or its shortest prefix (fr for
+  // fr-CA), else a tag with the same primary subtag (fr-FR for fr-CA), else
+  // x-default, else English, else - if fallbackToFirst - the first tag.
+  selectHreflang(tags, lang, fallbackToFirst = true) {
+    const normalize = (tag) => (tag || '').trim().toLowerCase();
+    const primary = (tag) => tag.split('-')[0];
+    const values = tags.map(normalize).filter((tag) => tag);
+    const subtags = normalize(lang).split('-');
+    for (let i = subtags.length; i > 0; i--) {
+      const prefix = subtags.slice(0, i).join('-');
+      if (values.includes(prefix)) return prefix;
+    }
+    return (
+      values.find((tag) => primary(tag) === subtags[0]) ??
+      values.find((tag) => tag === 'x-default') ??
+      values.find((tag) => tag === 'en') ??
+      values.find((tag) => primary(tag) === 'en') ??
+      (fallbackToFirst ? values[0] : undefined) ??
+      null
+    );
+  },
   getClosest(node, selector) {
     if (!node) {
       return null;

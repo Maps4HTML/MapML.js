@@ -13,6 +13,7 @@
  *                             — integer PCRS corners of the current extent.
  *   - `prefers-color-scheme`  — delegated to `window.matchMedia`.
  *   - `prefers-lang`          — the primary subtag of `navigator.language`.
+ *                               Deprecated: `<map-link hreflang>` replaces it.
  *   - `prefers-map-content`   — reads `M.options.contentPreference`.
  *
  * The return value is a live {@link MediaQueryList}-shaped object exposing
@@ -31,14 +32,24 @@
 import { parseMediaQueryList } from 'media-query-parser';
 import { solveMediaQueryList } from 'media-query-solver';
 
+let warnedPrefersLang = false;
+
 export const matchMedia = function (query) {
-  // useful features for maps: prefers-color-scheme, prefers-lang, projection, zoom, extent
+  // useful features for maps: prefers-color-scheme, projection, zoom, extent
+  if (!warnedPrefersLang && /prefers-lang/i.test(query)) {
+    warnedPrefersLang = true;
+    console.warn(
+      'The prefers-lang media feature is deprecated. Offer alternatives in ' +
+        'different languages with <map-link hreflang> instead.'
+    );
+  }
   const parsedQuery = parseMediaQueryList(query);
 
   // less obviously useful: aspect-ratio, orientation, (device) resolution, overflow-block, overflow-inline
 
   const map = this;
   const features = {
+    // deprecated: <map-link hreflang> replaces it
     'prefers-lang': {
       type: 'discrete',
       get values() {
