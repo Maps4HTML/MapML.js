@@ -1,0 +1,190 @@
+FILE MapML-MapLibre tests/map-feature.spec.ts
+- L99 "inline features register a per-layer GeoJSON source + fill/line/circle sub-layers"
+  behaviour: each feature layer gets one MapLibre GeoJSON source with fill, line and circle style layers.
+  verdict: KEPT
+  evidence: tests the port's renderer structure (MapLibre `getStyle().layers`, `getSource().serialize()`). That inline features are drawn at all is already checked by test/e2e/layers/featureLayer.test.js and map-feature-rendering.
+- L121 "markup-only descendants (coordinates, properties, caption, geometry) are not rendered post-upgrade"
+  behaviour: once the viewer has upgraded, the light-DOM `map-*` markup (coordinate numbers, captions, properties HTML) is not shown on the page. MapML.js has the same behaviour: `mapml-viewer > * {display:none!important}` in src/mapml-viewer.js:326.
+  verdict: UNCOVERED
+  evidence: none
+  gap: Nothing checks that the light-DOM children have a zero-size box after upgrade. Move it into elements/map-feature/map-feature-rendering.test.js. The second half (demo/map-feature.html ships the `:not(:defined)` FOUC CSS) is about the port's demo file and should stay port-side or be dropped.
+- L194 "unchecking the feature layer flips all three sub-layers to visibility: none"
+  behaviour: unchecking a layer of inline features hides that layer's features and leaves other layers' features drawn.
+  verdict: PARTLY
+  evidence: test/e2e/layers/featureLayer.test.js:175 "Loading in retrieved features"
+  gap: The spec only checks that the map changes when a remote feature layer is unchecked. Still missing: an inline layer, unchecked, leaves none of its features painted, and the other feature layers stay painted. Move into layers/featureLayer.test.js.
+- L216 "mutating <map-coordinates> text re-uploads the FeatureCollection"
+  behaviour: editing a feature's `<map-coordinates>` redraws it with the new geometry.
+  verdict: PARTLY
+  evidence: test/e2e/core/mapFeature.test.js:125 "MapFeature interactivity tests"
+  gap: The spec only checks that `extent` follows the edit. Still missing: the feature is painted in its new shape. Move into elements/map-feature/map-feature-rendering.test.js.
+- L276 "per-feature min/max gate rendering via a data-driven zoom filter"
+  behaviour: a `<map-feature min max>` is drawn only at map zooms within its range. Checked here through MapLibre filters and source properties.
+  verdict: UNCOVERED
+  evidence: none. map-feature-extent only checks the `extent.zoom` it reports, not what is drawn.
+  gap: A feature outside its min/max is not painted, and is painted again once inside. Add to elements/map-feature/map-feature-rendering.test.js.
+- L414 "hovering a <map-feature> shows its <map-featurecaption> as a tooltip"
+  behaviour: the pointer over an interactive feature shows its caption as a tooltip, which goes away when the pointer leaves.
+  verdict: PARTLY
+  evidence: test/e2e/layers/featureLayer.test.js:258 "Feature without properties renders & is not interactable"
+  gap: The spec checks that hovering shows the caption tooltip (`role=tooltip`). Still missing: the tooltip disappears on mouse-out. Move into layers/featureLayer.test.js.
+- L458 "hovering a feature without a <map-featurecaption> shows no tooltip"
+  behaviour: hovering an uncaptioned interactive feature shows no tooltip.
+  verdict: PORT-ONLY
+  evidence: MapML.js does the opposite. For an uncaptioned feature it binds the locale's `dfFeatureCaption` ("Feature") as the tooltip (src/mapml/layers/MapFeatureLayer.js:477-479, 509). This test encodes a divergence. The spec should be the reverse case (hover shows "Feature", as the focus case at core/featureNavigation.test.js:107 does).
+- L526 "clicking a feature with <map-properties> opens a content popup with the caption + properties + zoom-to link"
+  behaviour: clicking a feature opens a dialog popup holding its properties, a "Zoom to here" link and a close button.
+  verdict: SUPERSEDED
+  evidence: test/e2e/features/mapFeature.test.js:58 "test"; test/e2e/core/popupTabNavigation.test.js:167 "The popup content holds the properties only, and Zoom to here is centred below it"; test/e2e/core/popupTabNavigation.test.js:133 "Inline features popup focus order". Not covered: the port's stylesheet details (table borders, `display` of the link), which are the port's own CSS.
+- L603 "unchecking the feature layer closes its open content popup"
+  behaviour: an open feature popup closes when its layer is unchecked. MapML.js does this: Leaflet's `bindPopup` closes the popup on the layer's `remove`.
+  verdict: UNCOVERED
+  evidence: none
+  gap: Add to layers/featureLayer.test.js (Inline Static Features Tests).
+- L642 "removing the feature layer closes its open content popup"
+  behaviour: an open feature popup closes when its `<map-layer>` is removed from the DOM.
+  verdict: UNCOVERED
+  evidence: none
+  gap: Add to layers/featureLayer.test.js, next to the L603 case.
+- L675 "hover-caption tooltip is suppressed while the content popup is open"
+  behaviour: after a pointer click opens the popup, the hover tooltip is hidden and doesn't come back while the popup is open.
+  verdict: PORT-ONLY
+  evidence: MapML.js uses Leaflet's sticky tooltip, which reopens on click (`events.click = this._openTooltip` in leaflet src/layer/Tooltip.js `_initTooltipInteractions`). So MapML.js keeps the tooltip shown with the popup. This is from reading the code; I didn't run it.
+- L719 "popup renders a nav bar with |< < 1/1 > >| for a static feature (MapML.js parity)"
+  behaviour: the popup's navigation bar has Focus Map, Previous, a 1/1 count, Next and Focus Controls, all enabled, laid out on one line below a divider.
+  verdict: PARTLY
+  evidence: test/e2e/core/popupTabNavigation.test.js:133 "Inline features popup focus order"; test/e2e/mapml-viewer/localization.test.js:466 "Map feature popup messages match the locale key"
+  gap: The buttons, their order and titles, and the 1/1 count are covered. Still missing: the bar sits on a single row, buttons and count together (checked here by `display:flex` and the `hr` border). Add a layout check to core/popupTabNavigation.test.js, like the one at :167.
+- L810 "one focus proxy is emitted per <map-feature>, only the nearest carries tabindex=\"0\""
+  behaviour: features are focus stops, and only the one nearest the map centre is in the tab order.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/featureNavigation.test.js:107 "Tab focuses inline features"; test/e2e/core/popupTabNavigation.test.js:305 "Focus Controls focuses the first <button> child in control div" (Tab goes map → nearest feature → Zoom in). Note: the port test's count of 4 includes the polygon with no `<map-properties>` and no link. Under CONTRACT.md "Feature focus stops" that feature is not a stop at all.
+- L854 "the tabindex=\"0\" focus proxy is the first tab stop after the map canvas"
+  behaviour: Tab from the map lands on the nearest feature.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/featureNavigation.test.js:107 "Tab focuses inline features"; test/e2e/core/popupTabNavigation.test.js:305 "Focus Controls focuses the first <button> child in control div"
+- L887 "ArrowDown / ArrowRight moves focus to the next feature; ArrowUp / ArrowLeft to the previous"
+  behaviour: ArrowDown and ArrowRight go to the next feature stop; ArrowUp and ArrowLeft go to the previous one.
+  verdict: PARTLY
+  evidence: test/e2e/core/featureNavigation.test.js:107 "Tab focuses inline features"; test/e2e/core/featureNavigation.test.js:163 "When at first feature, arrow up goes to last feature"
+  gap: ArrowRight and ArrowLeft are never pressed on features, although CONTRACT says they work. Add them to core/featureNavigation.test.js.
+- L932 "arrow-key navigation wraps at both ends of the focus list"
+  behaviour: the arrow keys wrap from the last stop to the first and from the first to the last.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/featureNavigation.test.js:145 "When at last feature, arrow down goes to first feature"; test/e2e/core/featureNavigation.test.js:163 "When at first feature, arrow up goes to last feature"
+- L976 "Enter on a proxy opens the content popup for its feature"
+  behaviour: Enter on a focused feature opens its popup.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/popupTabNavigation.test.js:133 "Inline features popup focus order"
+- L1007 "Space on a proxy also opens the content popup"
+  behaviour: Space on a focused feature opens its popup. MapML.js does this: geometry.js handles keyCode 13 or 32 with `openPopup()`.
+  verdict: UNCOVERED
+  evidence: none
+  gap: Add to core/popupTabNavigation.test.js.
+- L1032 "Enter on a proxy for a feature with no <map-properties> is a no-op"
+  behaviour: a feature with no properties and no link is focusable, and Enter on it does nothing.
+  verdict: PORT-ONLY
+  evidence: In MapML.js and CONTRACT.md "Feature focus stops", such a feature is not a focus stop at all ("each feature with a popup (<map-properties>) or a link"). The port's stop for it is a divergence; the spec doesn't cover it and shouldn't.
+- L1065 "Escape on a proxy returns focus to the map canvas"
+  behaviour: Escape on a focused feature, with no popup open, moves focus to the map. MapML.js does this: geometry.js keyCode 27 calls `this._map._container.focus()`.
+  verdict: UNCOVERED
+  evidence: none
+  gap: Add to core/featureNavigation.test.js, judging "the map" as the contract does (the viewer, not a stop).
+- L1092 "unchecking the parent <map-layer> removes its focus proxies from the tab order"
+  behaviour: unchecking a layer removes its features from the focus stops.
+  verdict: UNCOVERED
+  evidence: none. core/featureNavigation.test.js:116 only covers checking a layer adding stops.
+  gap: Add the uncheck case to core/featureNavigation.test.js.
+- L1123 "focusing a proxy reveals a visible focus-ring outline sized to the feature bbox"
+  behaviour: the focused feature gets a visible focus indicator around it.
+  verdict: UNCOVERED
+  evidence: none
+  gap: Check by pixels that focusing a stop changes what is painted around that feature. Add to core/featureNavigation.test.js.
+- L1199 "focus ring hides when focus leaves the feature layer"
+  behaviour: the focus indicator goes away when focus leaves the features.
+  verdict: UNCOVERED
+  evidence: none
+  gap: Same pixel check as L1123, after Escape or Shift+Tab. Add to core/featureNavigation.test.js.
+- L1228 "focusing a proxy shows the <map-featurecaption> tooltip at the feature centroid (MapML.js parity)"
+  behaviour: a focused feature shows its caption as a tooltip.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/featureNavigation.test.js:107 "Tab focuses inline features" (`expectFocus` checks the tooltip text). The tooltip's position is not checked by either test.
+- L1256 "arrow-key navigation updates the caption tooltip to the newly focused feature"
+  behaviour: after an arrow key, the tooltip shows the newly focused feature's name.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/featureNavigation.test.js:107 "Tab focuses inline features"; test/e2e/core/featureNavigation.test.js:116 "Tab focuses fetched features"
+- L1297 "focus tooltip retracts on Escape (container loses focus)"
+  behaviour: the tooltip disappears when focus leaves the stops, here by Escape.
+  verdict: PARTLY
+  evidence: test/e2e/core/featureNavigation.test.js:175 "Center feature is always refocused"
+  gap: The spec covers Shift+Tab (no tooltip afterwards); the Escape path is missing. Add to core/featureNavigation.test.js together with L1065.
+- L1327 "focus tooltip is suppressed while the content popup is open"
+  behaviour: Enter on a focused feature opens its popup and hides its tooltip. MapML.js calls `closeTooltip()` before `openPopup()`.
+  verdict: UNCOVERED
+  evidence: none
+  gap: Assert there are no visible `[role=tooltip]` while the keyboard-opened popup is open. Add to core/popupTabNavigation.test.js.
+- L1369 "mouse-opened popup: Escape returns focus to the map canvas (not to a proxy)"
+  behaviour: after a pointer-opened popup, Escape closes it and focuses the map.
+  verdict: PORT-ONLY
+  evidence: This diverges from MapML.js and MapML-OpenLayers, which return focus to the feature's stop. CONTRACT.md "Feature popups" says Escape returns focus to the feature's stop, and porting.json notes this was kept because it differs.
+FILE-VERDICT: split: keep L99 (port internals), and the PORT-ONLY divergences L458, L675, L1032 and L1369 until they are decided (fix the port to the contract, or record the divergence in CONTRACT.md). Move L121, L194, L216, L276, L414, L603, L642, L719, L887, L1007, L1065, L1092, L1123, L1199, L1297 and L1327 as listed. Delete L526, L810, L854, L932, L976, L1228 and L1256.
+
+FILE MapML-MapLibre tests/mapml2geojson.spec.ts
+- L23 "M.mapml2geojson is bound and returns a FeatureCollection with title from the layer label"
+  behaviour: `M.mapml2geojson(layer)` returns a FeatureCollection titled with the layer's label, holding the point feature with `prop0`.
+  verdict: PARTLY
+  evidence: test/e2e/geojson/mapml2geojson.test.js:53 "M.mapml2geojson public API method exists and works"; test/e2e/geojson/mapml2geojson.test.js:42 "Point Geometry" (test generated from LAYERS[0])
+  gap: Through `M.mapml2geojson` the spec checks only the title; the full output is compared only for `layer.mapml2geojson()`. Strengthen :53 to `toEqual(point)` in geojson/mapml2geojson.test.js.
+- L50 "layer.mapml2geojson() (instance method) returns the same shape as M.mapml2geojson(layer)"
+  behaviour: the layer method and `M.mapml2geojson(layer)` give identical output.
+  verdict: PARTLY
+  evidence: test/e2e/geojson/mapml2geojson.test.js:42 "Line Geometry"; test/e2e/geojson/mapml2geojson.test.js:53 "M.mapml2geojson public API method exists and works"
+  gap: Both entry points are covered, but their outputs are never compared. Same fix as L23, in geojson/mapml2geojson.test.js.
+- L81 "polygon geometry with a hole ring emits nested arrays in ring order"
+  behaviour: a polygon with two `<map-coordinates>` becomes `[outer, hole]` rings.
+  verdict: SUPERSEDED
+  evidence: test/e2e/geojson/mapml2geojson.test.js:42 "Polygon Geometry with holes"
+- L108 "every primitive geometry type round-trips its coordinates in GCRS"
+  behaviour: MultiPoint, MultiLineString and MultiPolygon convert with their coordinates as written.
+  verdict: SUPERSEDED
+  evidence: test/e2e/geojson/mapml2geojson.test.js:42 "MultiPoint Geometry"; test/e2e/geojson/mapml2geojson.test.js:42 "MultiLineString Geometry"; test/e2e/geojson/mapml2geojson.test.js:42 "MultiPolygon Geometry"
+- L176 "GeometryCollection expands children into `geometries` array"
+  behaviour: a `<map-geometrycollection>` becomes a GeometryCollection with its members in `geometries`.
+  verdict: SUPERSEDED
+  evidence: test/e2e/geojson/mapml2geojson.test.js:42 "Geometry Collection"; test/e2e/geojson/mapml2geojson.test.js:42 "map-geometrycollection wrapped in map-a"
+- L207 "propertyFunction option overrides the default table / innerHTML parsing"
+  behaviour: a `propertyFunction` option decides the properties.
+  verdict: SUPERSEDED
+  evidence: test/e2e/geojson/mapml2geojson.test.js:42 "propertyFunction + bbox test"
+- L230 "<map-properties> with an author-supplied <table> emits {key: value} matching MapML.js"
+  behaviour: a properties table becomes `{th: td}` pairs.
+  verdict: SUPERSEDED
+  evidence: test/e2e/geojson/mapml2geojson.test.js:42 "Feature Collections"; test/e2e/geojson/mapml2geojson.test.js:42 "transform is false"
+- L257 "feature.mapml2geojson() (per-feature entry point) emits a single Feature with properties + geometry"
+  behaviour: `<map-feature>.mapml2geojson()` returns one Feature.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/mapFeature.test.js:391 "Get geojson representation of <map-geometry> with single geometry". It runs on MapML-MapLibre; it is `test.fixme` only on MapML.js and MapML-OpenLayers, because of the cs bug.
+- L279 "transform:false emits coordinates verbatim in the source cs (pcrs stays pcrs)"
+  behaviour: with `transform:false`, coordinates come out as written in their cs.
+  verdict: SUPERSEDED
+  evidence: test/e2e/geojson/mapml2geojson.test.js:42 "map-geometrycollection wrapped in map-a" (tilematrix coordinates come out as written, on all three); test/e2e/core/mapFeature.test.js:391 "Get geojson representation of <map-geometry> with single geometry"
+- L297 "transform:true (default) reprojects pcrs coordinates to GCRS lon/lat via OSMTILE Web Mercator"
+  behaviour: by default, `cs="pcrs"` coordinates are converted to longitude/latitude.
+  verdict: PARTLY
+  evidence: test/e2e/core/mapFeature.test.js:391 "Get geojson representation of <map-geometry> with single geometry"; test/e2e/core/mapFeature.test.js:434 "Get geojson representation of <map-geometry> with multiple geometries"
+  gap: The spec converts tilematrix and tcrs features in CBMTILE (`test.fixme` on MapML.js and MapML-OpenLayers). No pcrs feature is converted, and nothing is converted in OSMTILE. MapML.js gets pcrs right, so add a pcrs layer to geojson/mapml2geojson.html and its spec.
+- L317 "<map-meta name=\"extent\"> becomes the top-level bbox (author-order lon/lat)"
+  behaviour: the layer's extent `<map-meta>` becomes the FeatureCollection's `bbox`.
+  verdict: SUPERSEDED
+  evidence: test/e2e/geojson/mapml2geojson.test.js:42 "propertyFunction + bbox test"; test/e2e/geojson/mapml2geojson.test.js:42 "transform is false"
+- L338 "round-trip: M.geojson2mapml(FeatureCollection) then M.mapml2geojson(layer) preserves coordinates + geometry types"
+  behaviour: GeoJSON → MapML → GeoJSON keeps the title (from `name`), the geometries and the properties.
+  verdict: PARTLY
+  evidence: test/e2e/geojson/geojson2mapml.test.js:42 "Feature Collection"; test/e2e/geojson/mapml2geojson.test.js:42 "Feature Collections"
+  gap: Each direction is checked on its own fixtures; the round trip itself is not. Add it to geojson/mapml2geojson.test.js.
+FILE-VERDICT: move then delete (strengthen :53 for L23/L50, and add the pcrs and round-trip cases to geojson/mapml2geojson.test.js; the other rows are superseded).
+
+SHARED:
+- core/featureNavigation.test.js: press ArrowRight and ArrowLeft on feature stops. Serves this file's L887 and MapML-OpenLayers test/feature-a11y.test.js:87 "ArrowDown/ArrowRight advance focus through features in distance order" and :108 "at the first feature, ArrowUp/ArrowLeft wraps to the last".
+- layers/featureLayer.test.js: hover tooltip shows the caption and goes away on mouse-out. Serves this file's L414 and MapML-OpenLayers test/feature-interaction.test.js:53 "hovering a feature shows a tooltip with its caption".
+- elements/map-feature/map-feature-rendering.test.js: a feature outside its min/max zoom range is not painted. Serves this file's L276 and MapML-OpenLayers test/feature.test.js:90 "a feature out of its zoom range stops rendering".

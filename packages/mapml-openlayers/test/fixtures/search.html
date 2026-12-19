@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MapML-OpenLayers search control fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      /* Deliberately narrower than the 250px search panel + 24px close ledge,
+         and NOT full window width — the responsive close-affordance case
+         (DE-3): a phone-sized map that isn't the full width of the screen. */
+      mapml-viewer {
+        display: block;
+        width: 240px;
+        height: 400px;
+      }
+      map-layer {
+        display: none;
+      }
+    </style>
+    <script type="module" src="/src/index.js"></script>
+  </head>
+  <body>
+    <mapml-viewer
+      projection="OSMTILE"
+      lat="45.4"
+      lon="-75.7"
+      zoom="4"
+      controls
+      controlslist="search"
+    >
+      <map-layer id="search-layer" label="Search Layer" checked>
+        <map-link rel="search" tref="/search?q={searchTerms}"></map-link>
+        <map-feature id="f0" zoom="4">
+          <map-featurecaption>Ottawa</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-point><map-coordinates>-75.7 45.4</map-coordinates></map-point>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

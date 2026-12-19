@@ -1,0 +1,18 @@
+{
+  "version": 8,
+  "name": "dark",
+  "layers": [
+    {
+      "id": "earth",
+      "type": "fill",
+      "source-layer": "earth",
+      "paint": { "fill-color": "#002060" }
+    },
+    {
+      "id": "roads",
+      "type": "line",
+      "source-layer": "roads",
+      "paint": { "line-color": "#00ffff", "line-width": 4 }
+    }
+  ]
+}

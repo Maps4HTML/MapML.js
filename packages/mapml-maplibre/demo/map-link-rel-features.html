@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>map-link-rel-features.html</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+      map-layer { display: none}
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <mapml-viewer projection="OSMTILE" lat="44.439932" lon="-103.755913" zoom="12" controls>
+      <map-layer data-testid="rel-features" label="Spearfish LayerGroup" checked>
+    <map-style>.bbox {display:none}  .simple_streams-r1-s1{stroke-opacity:1.0; stroke-dashoffset:0; stroke-width:2.0; stroke:#003EBA; stroke-linecap:butt} .simple_roads-r1-s1{stroke-opacity:1.0; stroke-dashoffset:0; stroke-width:2.0; stroke:#AA3333; stroke-linecap:butt} .restricted-r1-s1{stroke-opacity:1.0; stroke-dashoffset:0; stroke-width:1.0; fill:#FF0000; fill-opacity:0.7; stroke:#AA0000; stroke-linecap:butt} .point-r1-s1{r:48.0; well-known-name:square; opacity:1.0; fill:#FF0000; fill-opacity:1.0} .capitals-r1-s1{r:48.0; stroke-opacity:1.0; stroke-dashoffset:0; well-known-name:circle; stroke-width:2.0; opacity:1.0; fill:#000000; fill-opacity:1.0; stroke:#000000; stroke-linecap:butt}</map-style>
+        <map-extent units="OSMTILE" label="Spearfish" checked>
+          <map-input name="z" type="zoom" min="0" max="18"></map-input>
+          <map-input name="xmin" type="location" rel="map" position="top-left" axis="easting" units="pcrs" min="-1.1563633841554081E7" max="-1.1535183234733827E7"></map-input>
+          <map-input name="ymin" type="location" rel="map" position="bottom-left" axis="northing" units="pcrs" min="5522909.350493801" max="5543493.457347733"></map-input>
+          <map-input name="xmax" type="location" rel="map" position="top-right" axis="easting" units="pcrs" min="-1.1563633841554081E7" max="-1.1535183234733827E7"></map-input>
+          <map-input name="ymax" type="location" rel="map" position="top-left" axis="northing" units="pcrs" min="5522909.350493801" max="5543493.457347733"></map-input>
+          <map-input name="w" type="width" min="1" max="4096"></map-input>
+          <map-input name="h" type="height" min="1" max="4096"></map-input>
+          <map-link tref="http://localhost:8080/geoserver/wms?format_options=mapmlfeatures:true&request=GetMap&crs=MapML:OSMTILE&bbox={xmin},{ymin},{xmax},{ymax}&format=text/mapml&language=en&version=1.3.0&transparent=true&service=WMS&layers=spearfish&width={w}&styles=&height={h}" rel="features"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+
+  </body>
+</html>

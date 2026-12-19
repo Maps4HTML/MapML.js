@@ -1,7 +1,10 @@
 # Release Guide
 **Publishing packages to npmjs.com / NPM**
 
-In `package.json` verify the name and update the version.
+One package, `@maps4html/mapml`, releases all three implementations. In the
+root `package.json` verify the name and update the version; it is the
+release's only version (the packages under `packages/` are private, and each
+bundle's banner comment reads the root's).
 
 ```json
 {
@@ -12,8 +15,7 @@ In `package.json` verify the name and update the version.
       "dist",
       "LICENSE.md",
       "README.md",
-      "CONTRIBUTING.md",
-      "RELEASE-NOTES-0.18.0.md"
+      "CONTRIBUTING.md"
     ]
 }
 ```
@@ -29,15 +31,35 @@ Release notes are **not** shipped in the npm tarball — they live on the GitHub
 release (see "Preparing release notes" below), so there is nothing to add here
 for them.
 
-Note that when releasing on npm, you are distributing leaflet, proj4 etc., so 
-you need to distribute the text of their licenses with the dist folder.
+Build and test the release from a clean install, at the root:
+
+```bash
+npm ci
+npm run build    # builds the three, then assembles dist/ (scripts/dist.mjs)
+npm test         # the cross-port suite against the three release folders
+```
+
+`dist/` then holds:
+
+- at its root, MapML.js (on Leaflet), exactly as in earlier releases, so pages
+  that load `dist/mapml.js` from a CDN keep working;
+- `dist/mapml-leaflet/`, `dist/mapml-openlayers/` and `dist/mapml-maplibre/`,
+  each implementation's build, with a `mapml.js` at its root;
+- `dist/mapml-loader.js`, which loads the implementation a page's `data-impl`
+  names.
+
+You are distributing Leaflet, OpenLayers, MapLibre, proj4 and more, so their
+license texts must go with the builds: the root `LICENSE.md` has MapML.js's
+dependencies', and each port's `LICENSE.md` (with the packages its bundle
+includes) is copied into its `dist/` folder. When a port's bundle starts
+including another package, add that package's license to its `LICENSE.md`.
 
 Verify the exact contents of the tarball before publishing:
 ```bash
 npm pack --dry-run
 ```
 
-Open the command prompt and cd into the MapML.js project directory.
+Open the command prompt and cd into the root of the MapML.js repository.
 
 Type in –
 ```bash
@@ -79,7 +101,7 @@ release commit on `main`, paste in your notes, and publish.
 Create a personal access (classic) token on [GitHub](https://github.com/settings/tokens/new)
 and check `write:packages` and `delete:packages`.
 
-Open the command prompt and cd into the MapML.js project directory. Enter:
+Open the command prompt and cd into the root of the MapML.js repository. Enter:
 ```bash
 npm login --scope=@Maps4HTML --registry=https://npm.pkg.github.com
 ``` 

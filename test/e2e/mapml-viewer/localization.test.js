@@ -1,75 +1,162 @@
-// MOVED to mapml-test: test/e2e/mapml-viewer/localization.test.js (see mapml-test docs/PLAN.md)
-import { test, expect, chromium } from '@playwright/test';
+// Converted for all implementations (mapml-test docs/PLAN.md). Upstream:
+// MapML.js test/e2e/mapml-viewer/localization.test.js.
+//
+// localization.html has three viewers: lang="fr" (M.options.localeFr),
+// lang="en" (M.options.localeEn), and lang="browser-language", which
+// matches neither, so it takes M.options.locale, here mapml-extension's
+// Ukrainian catalogue, injected through a <map-options> in <head>
+// (CONTRACT.md, "Localization"). Each test checks that a part of the
+// viewer's chrome is in its viewer's language.
+//
+// Upstream opened the page once, in a headed persistent context, and let
+// each test build on the state the previous ones left (the popups were
+// opened by one test for all three maps). Each test now loads the page
+// itself (D4), and runs once per viewer, so a string missing from one
+// language doesn't hide the others. The fixture's <layer-> elements are
+// now <map-layer>s. Upstream found its elements by Leaflet's class names
+// (.leaflet-control-fullscreen-button, the locate control's
+// .leaflet-bar-part, the tooltip pane); they are found here through the
+// contract: control testids, menu data-ids, roles, names and titles. The
+// location marker's labels are what a user sees: the following tooltip's
+// text, and, hovering the marker after a drag, a tooltip or the marker's
+// title. Upstream counted the shortcuts dialog's headings and items in the
+// loop that checked them, so a dialog missing some passed; here the whole
+// list must be there.
+//
+// Added: the layer and extent context menus, the opacity sliders' names,
+// the attribution toggle's name and the popup's "Zoom to here" link are
+// localized too, and so are the chrome that had no message until
+// mapml-test docs/OPEN-ISSUES.md issue 4: the layer control's button, the
+// group of a layer's extents, the popup's and the shortcuts dialog's close
+// buttons, the Community Group logo and link and the scale bar's description
+// (metric and imperial), and a <map-options> locale that lacks a message
+// gets English's for it; the English and French locales are
+// mapml-extension's own catalogues (each implementation's build reads them,
+// as MapML.js's load-locales.js does); and no English message (one the
+// viewer's locale translates differently) is left anywhere in a French or
+// Ukrainian viewer's chrome. A viewer without lang inside a lang="fr" or
+// lang="en" element is French or English (moved in from MapML-OpenLayers
+// test/i18n.test.js), and inside an element in any other language takes
+// M.options.locale; without a <map-options>, that is English, whatever the
+// browser's language.
+//
+// Projections: the strings don't depend on the projection, so this runs
+// in upstream's CBMTILE only (D3).
+import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
-import path from 'node:path';
-let browserLocale, enLocale, frLocale, locales;
+import { createRequire } from 'node:module';
+import { requires } from '../../helpers/capabilities.js';
 
-// Load a mapml-extension locale straight from node_modules and flatten it the
-// same way load-locales.js does for en/fr, so the test never drifts from the
-// extension's message catalogue.
+// A mapml-extension catalogue, flattened as the implementations flatten
+// theirs (MapML.js load-locales.js).
 function loadLocale(lang) {
-  const file = path.resolve(
-    __dirname,
-    `../../../node_modules/mapml-extension/src/_locales/${lang}/messages.json`
+  const file = createRequire(import.meta.url).resolve(
+    `mapml-extension/src/_locales/${lang}/messages.json`
   );
   const messages = JSON.parse(fs.readFileSync(file, 'utf-8'));
-  return Object.keys(messages).reduce((acc, key) => {
-    if (key !== 'extName' && key !== 'extDescription') {
-      acc[key] = messages[key].message;
-    }
-    return acc;
-  }, {});
+  return Object.fromEntries(
+    Object.entries(messages)
+      .filter(([key]) => key !== 'extName' && key !== 'extDescription')
+      .map(([key, { message }]) => [key, message])
+  );
 }
 
-test.use({
-  geolocation: { longitude: -73.56766530667056, latitude: 45.5027789304487 },
-  permissions: ['geolocation']
-});
+const browserLocale = loadLocale('uk');
 
-test.describe('<mapml-viewer> localization tests', () => {
-  let page;
-  let context;
-  test.beforeAll(async () => {
-    context = await chromium.launchPersistentContext('', {
-      headless: false
-    });
-    page =
-      context.pages().find((page) => page.url() === 'about:blank') ||
-      (await context.newPage());
-    page = await context.newPage();
+// Each viewer's data-testid, and how to get its locale in the page.
+const VIEWERS = {
+  french: () => M.options.localeFr,
+  english: () => M.options.localeEn,
+  ukrainian: null
+};
 
-    // The Ukrainian viewer (lang="browser-language") has no bundled locale, so
-    // inject uk/messages.json before navigation; localization.html reads
-    // window.__browserLocale to build its <map-options> before the viewer
-    // connects. Must run before goto() so it lands at document_start.
-    browserLocale = loadLocale('uk');
-    await page.addInitScript((locale) => {
+const LOCATION = { longitude: -73.56766530667056, latitude: 45.5027789304487 };
+test.use({ geolocation: LOCATION, permissions: ['geolocation'] });
+
+async function open(page, mapOptions = {}, locale = browserLocale) {
+  // localization.html builds its <map-options> from window.__browserLocale
+  // and window.__mapOptions before the viewers connect.
+  await page.addInitScript(
+    ([locale, options]) => {
       window.__browserLocale = locale;
-    }, browserLocale);
-    await page.goto('localization.html', { waitUntil: 'networkidle' });
+      window.__mapOptions = options;
+    },
+    [locale, mapOptions]
+  );
+  await page.goto('localization.html', { waitUntil: 'networkidle' });
+  await page.waitForLoadState('load');
+  await page.evaluate(() =>
+    Promise.all(
+      [...document.querySelectorAll('mapml-viewer')].map((v) =>
+        v.whenLayersReady()
+      )
+    )
+  );
+}
 
-    // fetch locales and check that they are not undefined
-    expect(browserLocale.cmBack).toBeTruthy();
-    enLocale = await page.evaluate(() => M.options.localeEn);
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const startsWith = (text) => new RegExp('^' + escape(text));
+const endsWith = (text) => new RegExp(escape(text) + '$');
+
+const MENUS = {
+  map: '.mapml-contextmenu:not(.mapml-layer-menu):not(.mapml-extent-menu):not(#mapml-copy-submenu)',
+  copy: '#mapml-copy-submenu',
+  layer: '.mapml-layer-menu',
+  extent: '.mapml-extent-menu'
+};
+
+// Append a viewer without lang inside a <div lang="{lang}">.
+async function addViewerIn(page, lang) {
+  await page.evaluate(async (lang) => {
+    const div = document.createElement('div');
+    div.lang = lang;
+    div.innerHTML = `<mapml-viewer data-testid="inherited" projection="CBMTILE"
+        zoom="2" lat="56.8" lon="-90" controls width="500" height="275">
+        <map-layer checked>
+          <map-feature>
+            <map-geometry cs="gcrs">
+              <map-point><map-coordinates>-90 45</map-coordinates></map-point>
+            </map-geometry>
+          </map-feature>
+        </map-layer>
+      </mapml-viewer>`;
+    document.body.appendChild(div);
+    await div.querySelector('mapml-viewer').whenLayersReady();
+  }, lang);
+  return page.getByTestId('inherited');
+}
+
+// The viewer's zoom in button, layer control and map menu are in `locale`.
+async function expectLocalized(page, viewer, locale) {
+  await expect(viewer.getByTestId('zoom-in-button')).toHaveAttribute(
+    'title',
+    locale.btnZoomIn
+  );
+  await viewer.getByTestId('layer-control').hover();
+  await expect(
+    viewer
+      .getByTestId('layer-control')
+      .getByRole('group', { name: locale.dfLayer, exact: true })
+      .first()
+      .getByTitle(locale.lmLayerSettings, { exact: true })
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await viewer.click({ button: 'right' });
+  await expect(
+    viewer.locator(`${MENUS.map} [data-id="back"]`)
+  ).toHaveText(startsWith(locale.cmBack));
+}
+
+test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
+  requires(test, 'CBMTILE');
+
+  test('All locales have matching keys', async ({ page }) => {
+    await open(page);
+    const enLocale = await page.evaluate(() => M.options.localeEn);
+    const frLocale = await page.evaluate(() => M.options.localeFr);
     expect(enLocale.cmBack).toBeTruthy();
-    frLocale = await page.evaluate(() => M.options.localeFr);
     expect(frLocale.cmBack).toBeTruthy();
-
-    // define locale pairs for iterations
-    locales = [
-      ['english', enLocale],
-      ['french', frLocale],
-      ['ukrainian', browserLocale]
-    ];
-  });
-
-  test.afterAll(async function () {
-    await context.close();
-  });
-
-  test('All locales have matching keys', async () => {
-    // for every property in enLocale, check that the corresponding
-    // exist in frLocale and browserLocale
+    expect(browserLocale.cmBack).toBeTruthy();
     for (const l in enLocale) {
       expect(frLocale[l], `french locale is missing key "${l}"`).toBeTruthy();
       expect(
@@ -77,368 +164,527 @@ test.describe('<mapml-viewer> localization tests', () => {
         `ukrainian (browser) locale is missing key "${l}"`
       ).toBeTruthy();
     }
-
-    // for every property in frLocale, check that the corresponding is in enLocale
     for (const l in frLocale) {
       expect(enLocale[l], `english locale is missing key "${l}"`).toBeTruthy();
     }
   });
 
-  test('Messages in context menus matches the locale key', async () => {
-    // button text for the content menu (in order of appearance)
-    const cmLocaleList = [
-      'cmBack',
-      'cmForward',
-      'cmReload',
-      'btnFullScreen',
-      'cmCopyCoords',
-      'cmCopyMapML',
-      'cmCopyExtent',
-      'cmCopyLocation',
-      'cmPasteLayer',
-      'cmToggleControls',
-      'cmToggleDebug',
-      'cmViewSource'
-    ];
-
-    for (const [language, locale] of locales) {
-      // right click the current map
-      await page.getByTestId(language).click({ button: 'right' });
-
-      // locate the current context menu (the one that's not hidden)
-      const contextMenu = await page.locator(
-        '.mapml-contextmenu:not([hidden])'
-      );
-
-      // locate all buttons within this context menu
-      const buttons = await contextMenu.locator(
-        '.mapml-contextmenu-item.mapml-button'
-      );
-
-      // check the the number of buttons match with cmLocaleList
-      await page.waitForTimeout(500);
-      const buttonCount = await buttons.count();
-      expect(buttonCount).toBe(cmLocaleList.length);
-
-      // check that each button has text content that matches the locale
-      for (let i = 0; i < buttonCount; i++) {
-        const button = buttons.nth(i);
-        const text = await button.textContent();
-        expect(text).toBeTruthy();
-        // need to use startsWith because the runtime hard-codes some english
-        // strings onto the localized string (which should be incorporated
-        // into the localized string.  e.g. "Alt+Left Arrow" and similar here:
-        // https://github.com/Maps4HTML/MapML.js/blob/37d69c106d35f06d3592183ff999c7168626e261/src/mapml/handlers/ContextMenu.js#L53)
-        expect(text.startsWith(locale[cmLocaleList[i]])).toBe(true);
-      }
-    }
+  // Each implementation builds its English and French locales from
+  // mapml-extension (MapML.js load-locales.js), so they are the catalogues,
+  // not a copy that can fall behind them.
+  test('The English and French locales are mapml-extension\'s', async ({
+    page
+  }) => {
+    await open(page);
+    expect(await page.evaluate(() => M.options.localeEn)).toEqual(
+      loadLocale('en')
+    );
+    expect(await page.evaluate(() => M.options.localeFr)).toEqual(
+      loadLocale('fr')
+    );
   });
 
-  test('Messages in layer menus matches the locale key', async () => {
-    const buttonNames = [
-      'lmRemoveLayer',
-      'lmLayerSettings',
-      'lmRemoveExtent',
-      'lmExtentSettings'
-    ];
+  // As in MapML.js (_setLocale), a viewer without lang takes its ancestors'
+  // (:lang()), and only English and French are built in: in any other
+  // language it takes M.options.locale (here the Ukrainian <map-options>).
+  const INHERITED = {
+    fr: ['is French', () => M.options.localeFr],
+    en: ['is English', () => M.options.localeEn],
+    ja: ['takes M.options.locale', () => M.options.locale]
+  };
+  for (const [lang, [outcome, getLocale]] of Object.entries(INHERITED)) {
+    test(`A viewer in a lang="${lang}" element ${outcome}`, async ({ page }) => {
+      await open(page);
+      const locale = await page.evaluate(getLocale);
+      const viewer = await addViewerIn(page, lang);
+      await expectLocalized(page, viewer, locale);
+    });
+  }
 
-    const layerNames = ['dfLayer', 'dfExtent'];
-
-    for (const [language, locale] of locales) {
-      // select the current map and layer menu
-      const map = await page.getByTestId(language);
-      const layerMenu = await map.locator(
-        '.leaflet-control-layers.leaflet-control'
-      );
-
-      // check all setting buttons
-      const buttons = await layerMenu.locator('.mapml-button');
-      const buttonCount = await buttons.count();
-      expect(buttonCount).toBeGreaterThan(buttonNames.length);
-      for (let i = 0; i < buttonNames.length; i++) {
-        const button = buttons.nth(i);
-        const text = await button.getAttribute('title');
-        expect(text).toBeTruthy();
-        expect(text).toBe(locale[buttonNames[i]]);
-      }
-
-      // check layer opacity
-      const layerOpacity = await layerMenu.locator(
-        '.mapml-layer-item-opacity.mapml-control-layers'
-      );
-      const layerOpacityText = await layerOpacity.nth(1).textContent();
-      expect(layerOpacityText).toBeTruthy();
-      expect(layerOpacityText).toBe(locale.lcOpacity);
-
-      // check extent opacity
-      const extentOpacity = await layerMenu.locator(
-        '.mapml-layer-item-details.mapml-control-layers'
-      );
-      const extentOpacityText = await extentOpacity.textContent();
-      expect(extentOpacityText).toBeTruthy();
-      expect(extentOpacityText).toBe(locale.lcOpacity);
-
-      // check default layer/extent names
-      const layers = await layerMenu.locator('.mapml-layer-item-toggle');
-      const layerCount = await layers.count();
-      expect(layerCount).toBeGreaterThan(layerNames.length);
-      for (let i = 0; i < layerNames.length; i++) {
-        const layer = layers.nth(i);
-        const layerName = await layer.textContent();
-        expect(layerName).toBeTruthy();
-        expect(layerName).toBe(locale[layerNames[i]]);
-      }
-
-      // check layer style
-      const style = await layerMenu.locator(
-        '.mapml-layer-item-style.mapml-control-layers summary'
-      );
-      const styleText = await style.textContent();
-      expect(styleText).toBeTruthy();
-      expect(styleText).toBe(locale.lmStyle);
-    }
+  // A page's <map-options> locale need not have every message: a key it
+  // lacks keeps English's (a page written before the key was added, like
+  // the experiments' uk-locale.js, would otherwise show "undefined").
+  test('A message a <map-options> locale lacks is English', async ({
+    page
+  }) => {
+    const { btnLayers, attrCG, ...partial } = browserLocale;
+    await open(page, {}, partial);
+    const en = loadLocale('en');
+    expect(await page.evaluate(() => M.options.locale)).toEqual({
+      ...en,
+      ...partial
+    });
+    const viewer = page.getByTestId('ukrainian');
+    await expect(
+      viewer
+        .getByTestId('layer-control')
+        .getByRole('button', { name: en.btnLayers, exact: true })
+    ).toBeVisible();
+    const attribution = viewer.getByTestId('attribution-control');
+    await attribution.click();
+    await expect(
+      attribution.getByRole('link', { name: en.attrCG, exact: true })
+    ).toBeVisible();
+    await expect(viewer.getByTestId('zoom-in-button')).toHaveAttribute(
+      'title',
+      browserLocale.btnZoomIn
+    );
   });
 
-  test('Hover messages in top left control buttons matches the locale key', async () => {
-    for (const [language, locale] of locales) {
-      // select the current map
-      const map = await page.getByTestId(language);
+  // Without a <map-options>, M.options.locale is English, whatever the
+  // browser's language: MapML.js doesn't read it (a browser that implemented
+  // MapML would; mapml-extension stands in for that, with a <map-options>).
+  for (const browserLanguage of ['fr-CA', 'uk-UA']) {
+    test.describe(`In a ${browserLanguage} browser`, () => {
+      test.use({ locale: browserLanguage });
 
-      // zoom in
-      const zoomIn = await map.locator('.leaflet-control-zoom-in');
-      const zoomInText = await zoomIn.getAttribute('title');
-      expect(zoomInText).toBeTruthy();
-      expect(zoomInText).toBe(locale.btnZoomIn);
+      test('Without <map-options>, other languages are English', async ({
+        page
+      }) => {
+        await page.goto('localization.html', { waitUntil: 'networkidle' });
+        await page.waitForLoadState('load');
+        expect(await page.evaluate(() => navigator.language)).toBe(
+          browserLanguage
+        );
+        expect(await page.evaluate(() => M.options.locale)).toEqual(
+          loadLocale('en')
+        );
+        const viewer = page.getByTestId('ukrainian');
+        await viewer.evaluate((v) => v.whenLayersReady());
+        await expectLocalized(page, viewer, loadLocale('en'));
+      });
+    });
+  }
 
-      // zoom out
-      const zoomOut = await map.locator('.leaflet-control-zoom-out');
-      const zoomOutText = await zoomOut.getAttribute('title');
-      expect(zoomOutText).toBeTruthy();
-      expect(zoomOutText).toBe(locale.btnZoomOut);
+  for (const [language, getLocale] of Object.entries(VIEWERS)) {
+    test.describe(`The ${language} viewer`, () => {
+      let locale;
+      const viewer = (page) => page.getByTestId(language);
+      const layerControl = (page) =>
+        viewer(page).getByTestId('layer-control');
+      const layerGroup = (page, name) =>
+        layerControl(page).getByRole('group', { name, exact: true }).first();
 
-      // reload
-      const reload = await map.locator('.mapml-reload-button.mapml-button');
-      const reloadText = await reload.getAttribute('title');
-      expect(reloadText).toBeTruthy();
-      expect(reloadText).toBe(locale.cmReload);
+      test.beforeEach(async ({ page }) => {
+        await open(page);
+        locale = getLocale
+          ? await page.evaluate(getLocale)
+          : browserLocale;
+        expect(locale.cmBack).toBeTruthy();
+      });
 
-      // fullscreen text
-      const fullscreen = await map.locator(
-        '.leaflet-control-fullscreen-button.leaflet-bar-part'
-      );
-      const fullscreenText = await fullscreen.getAttribute('title');
-      expect(fullscreenText).toBeTruthy();
-      expect(fullscreenText).toBe(locale.btnFullScreen);
+      test('Messages in context menus match the locale key', async ({
+        page
+      }) => {
+        const items = {
+          map: {
+            back: 'cmBack',
+            forward: 'cmForward',
+            reload: 'cmReload',
+            fullscreen: 'btnFullScreen',
+            copy: 'cmCopyCoords',
+            paste: 'cmPasteLayer',
+            'toggle-controls': 'cmToggleControls',
+            'toggle-debug': 'cmToggleDebug',
+            'view-source': 'cmViewSource'
+          },
+          copy: {
+            'copy-map': 'cmCopyMapML',
+            'copy-extent': 'cmCopyExtent',
+            'copy-location': 'cmCopyLocation'
+          }
+        };
+        await viewer(page).click({ button: 'right' });
+        await expect(viewer(page).locator(MENUS.map)).toBeVisible();
+        for (const [menu, ids] of Object.entries(items)) {
+          for (const [id, key] of Object.entries(ids)) {
+            // The map menu's items carry their shortcut after the label
+            // (CONTRACT.md, "Context menus").
+            await expect(
+              viewer(page).locator(`${MENUS[menu]} [data-id="${id}"]`),
+              `${menu} menu item ${id}`
+            ).toHaveText(startsWith(locale[key]));
+          }
+        }
+      });
 
-      // click fullscreen button
-      await fullscreen.click();
+      test('Messages in layer and extent context menus match the locale key', async ({
+        page
+      }) => {
+        await layerControl(page).hover();
+        const layer = layerGroup(page, locale.dfLayer);
+        await layer
+          .getByText(locale.dfLayer, { exact: true })
+          .click({ button: 'right' });
+        await expect(viewer(page).locator(MENUS.layer)).toBeVisible();
+        await expect(
+          viewer(page).locator(`${MENUS.layer} [data-id="zoom-to-layer"]`)
+        ).toHaveText(startsWith(locale.lmZoomToLayer));
+        await expect(
+          viewer(page).locator(`${MENUS.layer} [data-id="copy-layer"]`)
+        ).toHaveText(startsWith(locale.lmCopyLayer));
+        await page.keyboard.press('Escape');
 
-      // exit fullscreen text
-      await expect(fullscreen).toHaveAttribute(
-        'title',
-        locale.btnExitFullScreen
-      );
-      const exitFullscreen = await map.locator(
-        '.leaflet-control-fullscreen-button.leaflet-bar-part'
-      );
-      const exitFullscreenText = await exitFullscreen.getAttribute('title');
-      expect(exitFullscreenText).toBeTruthy();
-      expect(exitFullscreenText).toBe(locale.btnExitFullScreen);
+        await layerControl(page).hover();
+        await layer.getByTitle(locale.lmLayerSettings, { exact: true }).click();
+        await layer
+          .getByRole('group', { name: locale.dfExtent, exact: true })
+          .getByRole('checkbox')
+          .click({ button: 'right' });
+        await expect(viewer(page).locator(MENUS.extent)).toBeVisible();
+        await expect(
+          viewer(page).locator(`${MENUS.extent} [data-id="zoom-to-extent"]`)
+        ).toHaveText(startsWith(locale.lmZoomToExtent));
+        await expect(
+          viewer(page).locator(`${MENUS.extent} [data-id="copy-extent"]`)
+        ).toHaveText(startsWith(locale.lmCopyExtent));
+      });
 
-      // exit fullscreen
-      await fullscreen.click();
-    }
-  });
+      test('Messages in layer menus match the locale key', async ({
+        page
+      }) => {
+        await layerControl(page).hover();
+        // The inline layer and its extent have no name of their own, so
+        // they are named with the locale's defaults.
+        const layer = layerGroup(page, locale.dfLayer);
+        await expect(layer).toBeVisible();
+        await expect(
+          layer.getByRole('checkbox', { name: locale.dfLayer, exact: true })
+        ).toBeVisible();
+        await expect(
+          layer.getByTitle(locale.lmRemoveLayer, { exact: true })
+        ).toBeVisible();
+        const settings = layer.getByTitle(locale.lmLayerSettings, {
+          exact: true
+        });
+        await settings.click();
 
-  test('Search button and panel messages match the locale key', async () => {
-    for (const [language, locale] of locales) {
-      const map = await page.getByTestId(language);
+        // The layer's extents are in a group named with lcSublayers.
+        const extent = layer
+          .getByRole('group', { name: locale.lcSublayers, exact: true })
+          .getByRole('group', {
+            name: locale.dfExtent,
+            exact: true
+          });
+        await expect(extent).toBeVisible();
+        await expect(
+          extent.getByRole('checkbox', { name: locale.dfExtent, exact: true })
+        ).toBeVisible();
+        await expect(
+          extent.getByTitle(locale.lmRemoveExtent, { exact: true })
+        ).toBeVisible();
+        await expect(
+          extent.getByTitle(locale.lmExtentSettings, { exact: true })
+        ).toBeVisible();
 
-      // search button title
-      const searchBtn = await map.locator('.mapml-search-button');
-      const searchTitle = await searchBtn.getAttribute('title');
-      expect(searchTitle).toBeTruthy();
-      expect(searchTitle).toBe(locale.btnSearch);
+        // The layer's opacity slider and its extent's are named "Opacity".
+        // (They are in closed <details>; getByRole skips hidden elements.)
+        await expect(
+          layer.getByRole('slider', { includeHidden: true })
+        ).toHaveCount(2);
+        await expect(
+          layer.getByRole('slider', {
+            name: locale.lcOpacity,
+            exact: true,
+            includeHidden: true
+          })
+        ).toHaveCount(2);
 
-      // search button aria-label
-      const searchAriaLabel = await searchBtn.getAttribute('aria-label');
-      expect(searchAriaLabel).toBe(locale.btnSearch);
+        // The remote layer's alternate styles are listed under "Style".
+        const styled = layerGroup(page, 'red layer');
+        await styled
+          .getByTitle(locale.lmLayerSettings, { exact: true })
+          .click();
+        await expect(
+          styled.getByText(locale.lmStyle, { exact: true })
+        ).toBeVisible();
+      });
 
-      // open the search panel
-      await searchBtn.click();
-      await page.waitForTimeout(400);
+      test('The layer control button matches the locale key', async ({
+        page
+      }) => {
+        const toggle = layerControl(page).getByRole('button', {
+          name: locale.btnLayers,
+          exact: true
+        });
+        await expect(toggle).toBeVisible();
+        await expect(toggle).toHaveAttribute('title', locale.btnLayers);
+      });
 
-      // search input placeholder
-      const searchInput = await map.locator('.mapml-search-input');
-      const placeholder = await searchInput.getAttribute('placeholder');
-      expect(placeholder).toBeTruthy();
-      expect(placeholder).toBe(locale.searchPlaceholder);
-
-      // search input aria-label
-      const inputAriaLabel = await searchInput.getAttribute('aria-label');
-      expect(inputAriaLabel).toBe(locale.btnSearch);
-
-      // close button title and aria-label
-      const closeBtn = await map.locator('.mapml-search-close');
-      const closeTitle = await closeBtn.getAttribute('title');
-      expect(closeTitle).toBeTruthy();
-      expect(closeTitle).toBe(locale.btnSearchClose);
-      const closeAriaLabel = await closeBtn.getAttribute('aria-label');
-      expect(closeAriaLabel).toBe(locale.btnSearchClose);
-
-      // close the panel
-      await closeBtn.click();
-      await page.waitForTimeout(400);
-    }
-  });
-
-  test('Hover messages for location tracking matches the locale key', async () => {
-    for (const [language, locale] of locales) {
-      // select the current map
-      const map = await page.getByTestId(language);
-
-      // hover text for turning on show location
-      const showLocation = await map.locator(
-        '.leaflet-bar-part.leaflet-bar-part-single'
-      );
-      let showLocationText = await showLocation.getAttribute('title');
-      expect(showLocationText).toBeTruthy();
-      expect(showLocationText).toBe(locale.btnLocTrackOff);
-
-      // click show location
-      await showLocation.click();
-
-      // my current location
-      const curLocation = await map.locator(
-        '.leaflet-pane.leaflet-tooltip-pane'
-      );
-      await page.waitForTimeout(500);
-      const curLocationText = await curLocation.textContent();
-      expect(curLocationText).toBe(locale.btnMyLocTrackOn);
-
-      // hover text for turning off show location
-      showLocationText = await showLocation.getAttribute('title');
-      expect(showLocationText).toBeTruthy();
-      expect(showLocationText).toBe(locale.btnLocTrackOn);
-
-      // compute starting and ending points for moving the map
-      const boundingBox = await map.boundingBox();
-      const startX = boundingBox.x + boundingBox.width / 2;
-      const startY = boundingBox.y + boundingBox.height / 2;
-      const endX = startX + 100;
-      const endY = startY;
-
-      // move the current map
-      await page.mouse.move(startX, startY);
-      await page.mouse.down();
-      await page.mouse.move(endX, endY, { steps: 20 });
-      await page.mouse.up();
-
-      // Unlike the "following" tooltip, the "last known location" tooltip is
-      // bound without permanent: true, so it is only rendered while the
-      // location marker is hovered. The drag carries the marker along with the
-      // pointer and ends on top of it, so a stationary hover raises no
-      // mouseover: move off the marker and back on to open the tooltip.
-      const markerBox = await map
-        .locator('.leaflet-control-locate-location')
-        .boundingBox();
-      await page.mouse.move(markerBox.x - 60, markerBox.y - 60, { steps: 5 });
-      await page.mouse.move(
-        markerBox.x + markerBox.width / 2,
-        markerBox.y + markerBox.height / 2,
-        { steps: 10 }
-      );
-
-      // my last location
-      const lastLocation = await map.locator(
-        '.leaflet-pane.leaflet-tooltip-pane'
-      );
-      await page.waitForTimeout(500);
-      const lastLocationText = await lastLocation.textContent();
-      expect(lastLocationText).toBe(locale.btnMyLastKnownLocTrackOn);
-
-      // hover text for show location - last location
-      showLocationText = await showLocation.getAttribute('title');
-      expect(showLocationText).toBeTruthy();
-      expect(showLocationText).toBe(locale.btnLocTrackLastKnown);
-
-      // turn off show location
-      await showLocation.click();
-    }
-  });
-
-  test('Map feature options matches the locale key', async () => {
-    const buttonNames = [
-      'kbdFocusMap',
-      'kbdPrevFeature',
-      'kbdNextFeature',
-      'kbdFocusControls'
-    ];
-
-    // click all feature buttons
-    const features = await page.getByTestId('map-feature');
-    const count = await features.count();
-    for (let i = 0; i < count; i++) {
-      await page.waitForTimeout(500);
-      await features.nth(i).evaluate((node) => node.click());
-    }
-
-    for (const [language, locale] of locales) {
-      // select the current map
-      const map = await page.getByTestId(language);
-
-      // test focus buttons (for map features)
-      const focusButtons = await map.locator('.mapml-focus-buttons button');
-      const buttonsCount = await focusButtons.count();
-      for (let i = 0; i < buttonsCount; i++) {
-        const text = await focusButtons.nth(i).getAttribute('title');
-        expect(text).toBeTruthy();
-        expect(text.endsWith(locale[buttonNames[i]])).toBe(true);
-      }
-    }
-  });
-
-  test('Keyboard feature messages in the attribution button matches the locale key', async () => {
-    const dialogBolded = ['kbdShortcuts', 'kbdMovement', 'kbdFeature'];
-
-    const dialogListItems = [
-      'kbdPanUp',
-      'kbdPanDown',
-      'kbdPanLeft',
-      'kbdPanRight',
-      'btnZoomIn',
-      'btnZoomOut',
-      'kbdPanIncrement',
-      'kbdPanIncrement',
-      'kbdZoom',
-      'kbdPrevFeature',
-      'kbdNextFeature'
-    ];
-
-    for (const [language, locale] of locales) {
-      // select the current map
-      const map = await page.getByTestId(language);
-
-      // locate the dialog element
-      const dialog = await map.locator('dialog');
-
-      // check that the bolded texts are translated correctly
-      const bolded = await dialog.locator('b');
-      const countBolded = await bolded.count();
-      for (let i = 0; i < countBolded; i++) {
-        const text = await bolded.nth(i).textContent();
-        expect(text).toBeTruthy();
-        expect(text.startsWith(locale[dialogBolded[i]])).toBe(true);
+      // The scale bar spells itself out (CONTRACT.md, "Scale bar") with the
+      // locale's words: its length on screen, scaleCentimetersTo or
+      // scaleInchesTo, and the distance with its unit.
+      const SCALES = {
+        metric: [{}, 'scaleCentimetersTo', ['scaleMeters', 'scaleKilometers']],
+        imperial: [
+          { announceScale: 'imperial' },
+          'scaleInchesTo',
+          ['scaleFeet', 'scaleMiles']
+        ]
+      };
+      for (const [units, [options, to, unitKeys]] of Object.entries(SCALES)) {
+        test(`The ${units} scale bar's description matches the locale keys`, async ({
+          page
+        }) => {
+          // M.options are the page's, so reload it with them.
+          await open(page, options);
+          const description = new RegExp(
+            `^\\d+(\\.\\d+)? ${escape(locale[to])} \\d+ ` +
+              `(${unitKeys.map((k) => escape(locale[k])).join('|')})$`
+          );
+          await expect(viewer(page).getByTestId('scale-control')).toHaveAttribute(
+            'aria-label',
+            description
+          );
+          await expect(
+            viewer(page).locator('.mapml-screen-reader-output-scale')
+          ).toHaveText(description);
+        });
       }
 
-      // check that the list items are translated correctly
-      const listItems = await dialog.locator('li');
-      const countListItems = await listItems.count();
-      for (let i = 0; i < countListItems; i++) {
-        const text = await listItems.nth(i).textContent();
-        expect(text).toBeTruthy();
-        expect(text.endsWith(locale[dialogListItems[i]])).toBe(true);
+      test('Hover messages in top left control buttons match the locale key', async ({
+        page
+      }) => {
+        await expect(viewer(page).getByTestId('zoom-in-button')).toHaveAttribute(
+          'title',
+          locale.btnZoomIn
+        );
+        await expect(
+          viewer(page).getByTestId('zoom-out-button')
+        ).toHaveAttribute('title', locale.btnZoomOut);
+        await expect(
+          viewer(page).getByTestId('reload-control').getByRole('button')
+        ).toHaveAttribute('title', locale.cmReload);
+
+        const fullscreen = viewer(page)
+          .getByTestId('fullscreen-control')
+          .getByRole('button');
+        await expect(fullscreen).toHaveAttribute('title', locale.btnFullScreen);
+        await fullscreen.click();
+        await expect(fullscreen).toHaveAttribute(
+          'title',
+          locale.btnExitFullScreen
+        );
+        await fullscreen.click();
+        await expect(fullscreen).toHaveAttribute('title', locale.btnFullScreen);
+      });
+
+      test('Search button and panel messages match the locale key', async ({
+        page
+      }) => {
+        const searchBtn = viewer(page).locator('.mapml-search-button');
+        await expect(searchBtn).toHaveAttribute('title', locale.btnSearch);
+        await expect(searchBtn).toHaveAccessibleName(locale.btnSearch);
+
+        await searchBtn.click();
+        const searchInput = viewer(page).locator('.mapml-search-input');
+        await expect(searchInput).toBeFocused();
+        await expect(searchInput).toHaveAttribute(
+          'placeholder',
+          locale.searchPlaceholder
+        );
+        await expect(searchInput).toHaveAccessibleName(locale.btnSearch);
+
+        const closeBtn = viewer(page).locator('.mapml-search-close');
+        await expect(closeBtn).toHaveAttribute('title', locale.btnSearchClose);
+        await expect(closeBtn).toHaveAccessibleName(locale.btnSearchClose);
+        await closeBtn.click();
+        await expect(searchBtn).toBeFocused();
+      });
+
+      test('Hover messages for location tracking match the locale key', async ({
+        page
+      }) => {
+        const button = viewer(page)
+          .getByTestId('locate-control')
+          .getByRole('button');
+        await expect(button).toHaveAttribute('title', locale.btnLocTrackOff);
+
+        // Following the user's location, the map is centred on it, and the
+        // marker there has a tooltip saying so.
+        await button.click();
+        await expect(button).toHaveAttribute('title', locale.btnLocTrackOn);
+        await expect(
+          viewer(page).getByText(locale.btnMyLocTrackOn, { exact: true })
+        ).toBeVisible();
+        // (MapML-MapLibre flies there, from zoom 2, in about 4.5s.)
+        const near = (a, b) => Math.abs(a - b) < 0.01;
+        await expect
+          .poll(async () => {
+            const { lat, lon } = await viewer(page).evaluate((v) => ({
+              lat: +v.lat,
+              lon: +v.lon
+            }));
+            return near(lat, LOCATION.latitude) && near(lon, LOCATION.longitude);
+          }, { timeout: 10_000 })
+          .toBe(true);
+
+        // Dragging the map stops following: the marker moves with the map,
+        // 100px right of the centre. The drag starts below the marker, on
+        // the map.
+        const box = await viewer(page).boundingBox();
+        const x = box.x + box.width / 2;
+        const y = box.y + box.height / 2;
+        await page.mouse.move(x, y + 40);
+        await page.mouse.down();
+        await page.mouse.move(x + 100, y + 40, { steps: 20 });
+        await page.mouse.up();
+        await expect(button).toHaveAttribute(
+          'title',
+          locale.btnLocTrackLastKnown
+        );
+
+        // Hovering the marker (the pointer moves off it and back) shows its
+        // label: a tooltip, or the marker's title.
+        await page.mouse.move(x + 40, y - 60, { steps: 5 });
+        await page.mouse.move(x + 100, y, { steps: 10 });
+        const label = locale.btnMyLastKnownLocTrackOn;
+        await expect(
+          viewer(page)
+            .getByText(label, { exact: true })
+            .or(viewer(page).getByTitle(label, { exact: true }))
+            .first()
+        ).toBeVisible();
+      });
+
+      test('Map feature popup messages match the locale key', async ({
+        page
+      }) => {
+        await viewer(page)
+          .getByTestId('map-feature')
+          .evaluate((feature) => feature.click());
+        const popup = viewer(page).getByRole('dialog');
+        await expect(popup).toBeVisible();
+        for (const key of [
+          'kbdFocusMap',
+          'kbdPrevFeature',
+          'kbdNextFeature',
+          'kbdFocusControls'
+        ]) {
+          await expect(
+            popup.getByRole('button').and(popup.getByTitle(locale[key], { exact: true })),
+            key
+          ).toBeVisible();
+        }
+        await expect(
+          popup.getByRole('link', { name: locale.popupZoom, exact: true })
+        ).toBeVisible();
+        await expect(
+          popup.getByRole('button', { name: locale.btnClosePopup, exact: true })
+        ).toBeVisible();
+      });
+
+      test('Keyboard feature messages in the attribution button match the locale key', async ({
+        page
+      }) => {
+        const attribution = viewer(page).getByTestId('attribution-control');
+        await expect(
+          attribution.getByTitle(locale.btnAttribution, { exact: true })
+        ).toHaveAccessibleName(locale.btnAttribution);
+        await attribution.click();
+        await expect(
+          attribution.getByAltText(locale.altCGLogo, { exact: true })
+        ).toBeVisible();
+        await expect(
+          attribution.getByRole('link', { name: locale.attrCG, exact: true })
+        ).toBeVisible();
+        await attribution
+          .getByRole('button', { name: locale.kbdShortcuts, exact: true })
+          .click();
+        const dialog = viewer(page).locator('dialog.shortcuts-dialog');
+        await expect(dialog).toHaveAttribute('open');
+        await expect(
+          dialog.getByRole('button', { name: locale.btnClose, exact: true })
+        ).toBeVisible();
+
+        // MapML.js's list (AttributionButton.js): its headings, and each
+        // shortcut's key(s) then its description.
+        await expect(dialog.locator('b')).toHaveText([
+          startsWith(locale.kbdShortcuts),
+          startsWith(locale.kbdMovement),
+          startsWith(locale.kbdFeature)
+        ]);
+        await expect(dialog.locator('li')).toHaveText(
+          [
+            'kbdPanUp',
+            'kbdPanDown',
+            'kbdPanLeft',
+            'kbdPanRight',
+            'btnZoomIn',
+            'btnZoomOut',
+            'kbdPanIncrement',
+            'kbdPanIncrement',
+            'kbdZoom',
+            'kbdPrevFeature',
+            'kbdNextFeature'
+          ].map((key) => endsWith(locale[key]))
+        );
+      });
+
+      // Every string of the chrome that has a key comes from the viewer's
+      // locale: none is the English one (where the two differ), whether
+      // shown, a name (aria-label), a title or a placeholder.
+      if (language !== 'english') {
+        test('No English message is left in the chrome', async ({ page }) => {
+          const en = loadLocale('en');
+          // Open what is only built when used.
+          await viewer(page)
+            .getByTestId('map-feature')
+            .evaluate((feature) => feature.click());
+          await expect(viewer(page).getByRole('dialog')).toBeVisible();
+          await viewer(page).locator('.mapml-search-button').click();
+          await viewer(page)
+            .getByTestId('locate-control')
+            .getByRole('button')
+            .click();
+          await expect(
+            viewer(page).getByText(locale.btnMyLocTrackOn, { exact: true })
+          ).toBeVisible();
+          await layerControl(page).hover();
+          await layerGroup(page, locale.dfLayer)
+            .getByTitle(locale.lmLayerSettings, { exact: true })
+            .click();
+          // Last: the dialog is modal. (The open search panel covers its
+          // button.)
+          const attribution = viewer(page).getByTestId('attribution-control');
+          await attribution.click();
+          await attribution
+            .getByRole('button', { name: locale.kbdShortcuts, exact: true })
+            .evaluate((button) => button.click());
+          await expect(
+            viewer(page).locator('dialog.shortcuts-dialog')
+          ).toHaveAttribute('open');
+
+          const strings = await viewer(page).evaluate((v) => {
+            const found = new Map();
+            const add = (text, where) => {
+              // A context menu item's label is followed by " (" and its
+              // shortcut.
+              const t = text.trim().replace(/\s*\($/, '');
+              if (t && !found.has(t)) found.set(t, where);
+            };
+            const walk = (root) => {
+              for (const el of root.querySelectorAll('*')) {
+                if (el.localName === 'style' || el.localName === 'script')
+                  continue;
+                for (const a of ['title', 'aria-label', 'placeholder', 'alt'])
+                  if (el.hasAttribute(a))
+                    add(el.getAttribute(a), `${el.localName}[${a}]`);
+                for (const n of el.childNodes)
+                  if (n.nodeType === Node.TEXT_NODE)
+                    add(n.textContent, `${el.localName} text`);
+                if (el.shadowRoot) walk(el.shadowRoot);
+              }
+            };
+            walk(v.shadowRoot);
+            return Object.fromEntries(found);
+          });
+          const leaks = Object.keys(en)
+            .filter((key) => en[key] !== locale[key] && en[key] in strings)
+            .map((key) => `${key} "${en[key]}" in ${strings[en[key]]}`);
+          expect(leaks).toEqual([]);
+        });
       }
-    }
-  });
+    });
+  }
 });

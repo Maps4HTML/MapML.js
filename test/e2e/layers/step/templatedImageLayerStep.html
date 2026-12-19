@@ -6,24 +6,20 @@
   <meta charset="utf-8" >
   <script type="module" src="../mapml.js"></script>
   <style>
-    html {
-      height: 100%
-    }
-
-    body,
-    map {
-      height: inherit
-    }
-
     * {
       margin: 0;
       padding: 0;
     }
+    map-layer {display: none}
   </style>
 </head>
 
 <body>
-<mapml-viewer projection="CBMTILE" zoom="1" lat="53.331" lon="-91.667" controls>
+<!-- One picture (toporama_en.jpg) is served for every request, whatever its
+     BBOX. With step="3", the image is fetched with the view's centre at
+     zoom 0's scale at zooms 0 to 2, and at zoom 3's at zooms 3 to 5, and
+     drawn scaled at the zooms between. -->
+<mapml-viewer style="width: 500px;height: 500px" projection="CBMTILE" zoom="1" lat="53.331" lon="-91.667" controls>
   <map-layer label="Toporama" checked>
     <map-meta name="zoom" content="min=0,max=5"></map-meta>
     <map-extent units="CBMTILE" checked hidden>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live WMS demo (Toporama)</title>
+  <style>
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+    }
+
+    mapml-viewer {
+      display: block;
+      width: 100%;
+      height: 100vh;
+    }
+  </style>
+  <script type="module" src="../src/index.ts"></script>
+</head>
+
+<body>
+  <!--
+      Interactive demo of `<map-link rel="image">` against a real
+      WMS server (NRCan Toporama). Not exercised by Playwright —
+      the automated tests use `demo/wms-image.html` with fake hosts
+      + `page.route` interception. Keep this file for eyeballing
+      the pipeline against a live service.
+
+      Both a CBMTILE extent and an OSMTILE extent are declared: the
+      OSMTILE one is what actually renders today (CBMTILE is out of
+      v1 scope until proj4 + non-OSMTILE CRS tables land — the extent
+      will disable itself with a console warning). The CBMTILE row
+      still appears in the layer control so authors can preview the
+      shape they'll get once non-OSMTILE support lands.
+    -->
+  <mapml-viewer projection="OSMTILE" lat="55" lon="-95" zoom="3" controls>
+    <map-layer label="Toporama" checked>
+      <map-link rel="license" href="https://open.canada.ca/en/open-government-licence-canada"
+        title="Open Government Licence &mdash; Canada"></map-link>
+      <map-extent units="CBMTILE" label="CBMTILE extent" checked>
+        <map-input name="z" type="zoom" value="19" min="0" max="19"></map-input>
+        <map-input name="w" type="width"></map-input>
+        <map-input name="h" type="height"></map-input>
+        <map-input name="xmin" type="location" units="pcrs" position="top-left" axis="easting" min="-2465257.3"
+          max="3078646.8"></map-input>
+        <map-input name="ymin" type="location" units="pcrs" position="bottom-left" axis="northing" min="-883189.1"
+          max="3952792.7"></map-input>
+        <map-input name="xmax" type="location" units="pcrs" position="top-right" axis="easting" min="-2465257.3"
+          max="3078646.8"></map-input>
+        <map-input name="ymax" type="location" units="pcrs" position="top-right" axis="northing" min="-883189.1"
+          max="3952792.7"></map-input>
+        <map-link rel="image"
+          tref="https://maps.geogratis.gc.ca/wms/toporama_en?SERVICE=WMS&REQUEST=GetMap&FORMAT=image/jpeg&TRANSPARENT=FALSE&STYLES=&VERSION=1.3.0&LAYERS=WMS-Toporama&WIDTH={w}&HEIGHT={h}&CRS=EPSG:3978&BBOX={xmin},{ymin},{xmax},{ymax}"></map-link>
+      </map-extent>
+      <map-extent units="OSMTILE" label="OSMTILE extent" checked>
+        <map-input name="z" type="zoom" value="18" min="2" max="18"></map-input>
+        <map-input name="w" type="width"></map-input>
+        <map-input name="h" type="height"></map-input>
+        <map-input name="xmin" type="location" units="pcrs" position="top-left" axis="easting" min="-1.88830035E7"
+          max="-1917652.2"></map-input>
+        <map-input name="ymin" type="location" units="pcrs" position="bottom-left" axis="northing" min="2700367.3"
+          max="2.04484338E7"></map-input>
+        <map-input name="xmax" type="location" units="pcrs" position="top-right" axis="easting" min="-1.88830035E7"
+          max="-1917652.2"></map-input>
+        <map-input name="ymax" type="location" units="pcrs" position="top-right" axis="northing" min="2700367.3"
+          max="2.04484338E7"></map-input>
+        <map-link rel="image"
+          tref="https://maps.geogratis.gc.ca/wms/toporama_en?SERVICE=WMS&REQUEST=GetMap&FORMAT=image/jpeg&TRANSPARENT=FALSE&STYLES=&VERSION=1.3.0&LAYERS=WMS-Toporama&WIDTH={w}&HEIGHT={h}&CRS=EPSG:3857&BBOX={xmin},{ymin},{xmax},{ymax}"></map-link>
+      </map-extent>
+      <map-extent label="Queryable - application/json" units="OSMTILE" checked>
+        <map-input name="z" type="zoom" min="0" max="18"></map-input>
+        <map-input name="xmin" type="location" rel="map" position="top-left" axis="easting" units="pcrs"
+          min="-1.8443827380300004E7" max="-2287187.2902772236"></map-input>
+        <map-input name="ymin" type="location" rel="map" position="bottom-left" axis="northing" units="pcrs"
+          min="4547345.566611593" max="1.6344676582521891E7"></map-input>
+        <map-input name="xmax" type="location" rel="map" position="top-right" axis="easting" units="pcrs"
+          min="-1.8443827380300004E7" max="-2287187.2902772236"></map-input>
+        <map-input name="ymax" type="location" rel="map" position="top-left" axis="northing" units="pcrs"
+          min="4547345.566611593" max="1.6344676582521891E7"></map-input>
+        <map-input name="w" type="width" min="1" max="4079"></map-input>
+        <map-input name="h" type="height" min="1" max="4079"></map-input>
+        <map-link rel="image"
+          tref="https://geo.weather.gc.ca/geomet?request=GetMap&crs=EPSG:3857&service=WMS&bbox={xmin},{ymin},{xmax},{ymax}&layers=CURRENT_CONDITIONS&format=image/png&width={w}&styles=default&language=en&version=1.3.0&transparent=true&height={h}"></map-link>
+
+        <map-input name="i" type="location" axis="i" units="map"></map-input>
+        <map-input name="j" type="location" axis="j" units="map"></map-input>
+        <map-link rel="query"
+          tref="https://geo.weather.gc.ca/geomet?request=GetFeatureInfo&query_layers=CURRENT_CONDITIONS&crs=EPSG:3857&bbox={xmin},{ymin},{xmax},{ymax}&language=en&version=1.3.0&transparent=true&service=WMS&layers=CURRENT_CONDITIONS&width={w}&x={i}&feature_count=50&y={j}&styles=default&info_format=application/json&height={h}"></map-link>
+
+      </map-extent>
+      <map-extent label="Queryable - text/mapml" opacity="0.5" units="OSMTILE" checked="checked">
+        <map-input name="z" type="zoom" min="0" max="18"></map-input>
+        <map-input name="xmin" type="location" rel="map" position="top-left" axis="easting" units="pcrs"
+          min="-1.4566342387044378E7" max="-6902409.554433245"></map-input>
+        <map-input name="ymin" type="location" rel="map" position="bottom-left" axis="northing" units="pcrs"
+          min="2356761.351015427" max="7191795.151634117"></map-input>
+        <map-input name="xmax" type="location" rel="map" position="top-right" axis="easting" units="pcrs"
+          min="-1.4566342387044378E7" max="-6902409.554433245"></map-input>
+        <map-input name="ymax" type="location" rel="map" position="top-left" axis="northing" units="pcrs"
+          min="2356761.351015427" max="7191795.151634117"></map-input>
+        <map-input name="w" type="width" min="1" max="4096"></map-input>
+        <map-input name="h" type="height" min="1" max="4096"></map-input>
+        <map-link
+          tref="http://localhost:8080/geoserver/nurc/wms?request=GetMap&crs=MapML:OSMTILE&service=WMS&bbox={xmin},{ymin},{xmax},{ymax}&layers=Img_Sample&format=image/png&width={w}&styles=raster&language=en&version=1.3.0&transparent=true&height={h}"
+          rel="image"></map-link>
+        <map-input name="i" type="location" axis="i" units="map"></map-input>
+        <map-input name="j" type="location" axis="j" units="map"></map-input>
+        <map-link
+          tref="http://localhost:8080/geoserver/nurc/wms?request=GetFeatureInfo&query_layers=Img_Sample&crs=MapML:OSMTILE&bbox={xmin},{ymin},{xmax},{ymax}&language=en&version=1.3.0&transparent=true&service=WMS&layers=Img_Sample&width={w}&x={i}&feature_count=50&y={j}&styles=raster&info_format=text/mapml&height={h}"
+          rel="query"></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+</body>
+
+</html>

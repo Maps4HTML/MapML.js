@@ -1,0 +1,122 @@
+FILE MapML-MapLibre tests/wms-query.spec.ts
+- L107 "click fires request with cursor i/j, viewport bbox, width, and height"
+  behaviour: a mouse click off the map centre fills a GetFeatureInfo-style query link's i/j, pcrs bbox, width and height inputs, so that (I,J) in (BBOX,WIDTH,HEIGHT) is the clicked point
+  verdict: PARTLY
+  evidence: test/e2e/core/reticle.test.js:164 "${key} queries the map at the crosshair"; test/e2e/mapml-viewer/viewAttribute.test.js:367 "GetFeatureInfo i/j are the clicked point within the request bounds"
+  gap: reticle checks only i=j=250 for a keyboard query at the centre. viewAttribute checks that I/J falls inside the BBOX, but only under a globe camera (requires 'view', so MapML-MapLibre only). Nothing checks an off-centre mouse click on a flat map in all three, or WIDTH/HEIGHT against the viewer's size. Don't assert I/J equal to the click pixel: MapML.js QueryHandler sends the map-centre mapi/mapj with a BBOX centred on the click. Assert instead that (I,J) in (BBOX,W,H) resolves to the click, and that W/H are the viewer's width/height. Add to layers/queryLink.test.js, with a fixture whose tref names its parameters (queryLinkOSMTILE.html runs them together with no separators).
+- L146 "cursor GCRS coords resolve to click lng/lat when no `position` is set"
+  behaviour: `units="gcrs"` location inputs with axis longitude/latitude and no `position` are filled with the click's longitude and latitude in degrees
+  verdict: UNCOVERED
+  evidence: none (no fixture in test/e2e has a longitude/latitude input without `position`)
+  gap: new test in layers/queryLink.test.js: click off centre, compare lon/lat with the clicked location. MapML.js fills these with degrees (QueryHandler `tcrs2gcrs`), so it doesn't wait on OPEN-ISSUES 1, which only concerns gcrs bbox inputs that have a `position`.
+- L194 "HTML response opens a popup with a sandboxed iframe carrying the response body"
+  behaviour: a text/html response opens the popup with the body in an iframe sandboxed without allow-scripts (with allow-same-origin)
+  verdict: PARTLY
+  evidence: test/e2e/layers/multipleHeterogeneousQueryExtents.test.js:175 "Query multiple overlapping extents which return heterogeneous document types (text/mapml, text/html)"
+  gap: the iframe's sandbox attribute (no allow-scripts) is never asserted. Add to elements/map-link/map-link-security.test.js, or to multipleHeterogeneousQueryExtents.
+- L236 "plain-text response opens a popup with the text in the sandboxed iframe"
+  behaviour: a text/plain response is one result, its text shown in the popup's iframe
+  verdict: PARTLY
+  evidence: test/e2e/layers/queryGeoJSON.test.js:225 "JSON that isn't GeoJSON is a result showing its text, at the click"; test/e2e/layers/multipleHeterogeneousQueryExtents.test.js:175 "Query multiple overlapping extents which return heterogeneous document types (text/mapml, text/html)"
+  gap: no spec answers a query with text/plain, a type CONTRACT.md "Queries" names. Add a page.route text/plain case to layers/multipleHeterogeneousQueryExtents.test.js (or queryGeoJSON's answerFirstLink).
+- L256 "removing the <map-layer> unregisters the click listener"
+  behaviour: once the queryable <map-layer> is removed, a click fetches nothing
+  verdict: PARTLY
+  evidence: test/e2e/layers/multipleHeterogeneousQueryExtents.test.js:239 "A removed extent is not queried"
+  gap: only a removed extent is covered, not a removed layer. Add "A removed layer is not queried" to layers/multipleHeterogeneousQueryExtents.test.js.
+- L282 "unchecking the queried <map-layer> closes the open query popup"
+  behaviour: an open query popup closes when its layer is unchecked
+  verdict: UNCOVERED
+  evidence: none
+  gap: new test in layers/queryLink.test.js. MapML.js does this too: Leaflet's bindPopup closes the popup when the layer is removed.
+- L329 "removing the queried <map-layer> closes the open query popup"
+  behaviour: an open query popup closes when its layer is removed from the DOM
+  verdict: UNCOVERED
+  evidence: none
+  gap: new test in layers/queryLink.test.js. The port's comment says MapML.js leaves the popup up, but Leaflet's layer `remove` → closePopup suggests otherwise; check MapML.js before writing it.
+- L370 "missing `tref` warns and installs no click listener"
+  behaviour: a rel=query link without tref logs a MapML-MapLibre console warning
+  verdict: PORT-ONLY
+  evidence: MapML.js map-link.js:498 returns silently when there's no tref (no warning). The test asserts only the port's warning text.
+- L398 "unrecognised <map-input> shape warns and no request fires"
+  behaviour: an input of an unknown units/axis shape gets a MapML-MapLibre warning and the link isn't fetched
+  verdict: PORT-ONLY
+  evidence: MapML.js has no such warning (map-link.js `_setupQueryVars` ignores unknown shapes). The test asserts the port's diagnostic text.
+- L436 "single-feature response still renders as `1/1` with prev/next disabled (feature-click parity)"
+  behaviour: a one-result query popup reads 1/1, and Focus Map, Previous, Next and Focus Controls stay enabled
+  verdict: PARTLY
+  evidence: test/e2e/core/popupTabNavigation.test.js:133 "Inline features popup focus order"; test/e2e/core/focusControls.test.js:44 "Focus Controls button after query focuses the zoom in control"
+  gap: 1/1 with all nav buttons enabled is checked for a feature popup only. For a query popup only Focus Controls is shown usable. Add a single-response query case to layers/queryLink.test.js (or core/reticle's HTML query).
+- L488 "empty response body suppresses the popup entirely"
+  behaviour: empty text/mapml responses give no results and no popup opens
+  verdict: PARTLY
+  evidence: test/e2e/layers/queryGeoJSON.test.js:208 "An empty FeatureCollection adds no result"
+  gap: covered only for an empty GeoJSON collection alongside other results. Add "an empty text/mapml response opens no popup" to layers/queryLink.test.js (page.route the single link).
+- L513 "GeoJSON response also paints a highlight overlay for the returned feature"
+  behaviour: while the popup shows a GeoJSON result, the map draws it (the test reads MapLibre style layers, but the behaviour is drawing)
+  verdict: PARTLY
+  evidence: test/e2e/layers/queryLink.test.js:357 "First feature added + popup content updated"
+  gap: only MapML results are judged drawn (by pixels). Add a pixel check that a GeoJSON result is drawn to layers/queryGeoJSON.test.js.
+- L550 "query-only layer\u2019s <map-link rel="license"> surfaces in the attribution popover"
+  behaviour: the license of a layer whose only content is a query link shows in the attribution control
+  verdict: UNCOVERED
+  evidence: none (the map-link-security fixture says the ports show a license only for a layer that draws something; MapML.js shows one for any checked layer)
+  gap: new test in layers/queryLink.test.js, or in elements/map-link/map-link-security.test.js, which already has an attribution helper.
+- L585 "HTML / plain-text responses render a click-centered "Zoom to here" link (MapML.js parity for geometryless responses)"
+  behaviour: an HTML or plain-text result's "Zoom to here" goes to the click at the greatest zoom showing its tile whole
+  verdict: PARTLY
+  evidence: test/e2e/layers/queryGeoJSON.test.js:225 "JSON that isn't GeoJSON is a result showing its text, at the click"
+  gap: checked only for non-GeoJSON JSON. Add text/html (and text/plain) "Zoom to here" to the click to layers/multipleHeterogeneousQueryExtents.test.js.
+- L669 "aggregation survives one link failing: the other link\u2019s features still show"
+  behaviour: one link answering 500 doesn't stop the other links' results showing
+  verdict: UNCOVERED
+  evidence: none
+  gap: add "A failing link adds no result" to layers/queryGeoJSON.test.js (route FIRST_LINK to a 500, expect 1/4). MapML.js does this through Promise.allSettled.
+- L725 "both links return empty responses \u2192 no popup opens"
+  behaviour: when every link's response is empty, no popup opens
+  verdict: PARTLY
+  evidence: test/e2e/layers/queryGeoJSON.test.js:208 "An empty FeatureCollection adds no result"
+  gap: no spec makes every response empty. Add "all links empty → no popup" to layers/queryGeoJSON.test.js.
+- L763 "one link returns empty, the other returns features \u2192 popup shows only the non-empty link\u2019s features"
+  behaviour: an empty link adds no results; the others' still count
+  verdict: SUPERSEDED
+  evidence: test/e2e/layers/queryGeoJSON.test.js:208 "An empty FeatureCollection adds no result"
+- L824 "MapML response with `<map-feature>` but no `<map-geometry>` \u2192 popup still renders a click-centered "Zoom to here" link"
+  behaviour: a geometryless <map-feature> result has a "Zoom to here" that goes to the click
+  verdict: PARTLY
+  evidence: test/e2e/layers/queryLink.test.js:357 "Synthesized point, valid location"; test/e2e/layers/queryGeoJSON.test.js:194 "Zoom to here goes to ${name}"
+  gap: the MapML geometryless result is checked as drawn at the click with the link visible, and the GeoJSON null geometry's link is followed. The MapML one's link is never followed. Add a `zoomToHere` entry for 'No Geometry' (result 6) in layers/queryLink.test.js.
+- L927 "MapML geometryless response respects `<map-feature zoom="N">` for the zoom-link target"
+  behaviour: a geometryless result's "Zoom to here" uses its `zoom` attribute
+  verdict: PARTLY
+  evidence: test/e2e/layers/queryFeatureCSFallback.test.js:183 "Zoom to here goes to result ${i + 1}, read in its response's cs"
+  gap: the `zoom` attribute is checked only on a result with geometry. queryLink's 'No Geometry' result has zoom="2" and the CBMTILE fixture is at zoom 0, so following its "Zoom to here" in layers/queryLink.test.js (CBMTILE) would cover this.
+- L1041 "multi-feature popup lands focus on the content wrapper on open (MapML.js parity)"
+  behaviour: a query popup takes focus on its content wrapper when it opens
+  verdict: PARTLY
+  evidence: test/e2e/core/popupTabNavigation.test.js:133 "Inline features popup focus order"
+  gap: covered only for a feature popup (its openPopup helper expects `.mapml-popup-content` focused). Add a query popup opened by click to layers/queryLink.test.js or core/reticle.test.js.
+- L1064 "after activating Next, focus stays on the (new) Next button for fast cycling"
+  behaviour: in a query popup, Enter on Next pages to the next result and keeps focus on Next
+  verdict: UNCOVERED
+  evidence: none (popupTabNavigation's Next test is about feature popups, where Next focuses the next feature)
+  gap: new keyboard paging test in layers/queryLink.test.js.
+- L1100 "at the last entry Next stays enabled and focus remains on it; further Enter presses are no-ops (MapML.js parity)"
+  behaviour: at the last result, Next stays enabled, keeps focus, and doesn't page further
+  verdict: PARTLY
+  evidence: test/e2e/layers/queryLink.test.js:384 "Paging stops at the first and last feature"
+  gap: clamping (and, implicitly, the button staying enabled) is covered with mouse clicks. Focus staying on Next under Enter isn't. Fold into the keyboard paging test above in layers/queryLink.test.js.
+- L1166 "Escape on the query popup returns focus to the map canvas and reveals the crosshair"
+  behaviour: Escape closes the query popup, focus goes to the map, and the crosshair shows
+  verdict: PARTLY
+  evidence: test/e2e/core/reticle.test.js:201 "Tab from the map goes to the controls after the query popup closes (${close})"
+  gap: the spec's popup is opened from the keyboard (Space). Opening it with a mouse click (which hides the crosshair), then Escape, isn't covered. Add a mouse-opened variant to core/reticle.test.js.
+- L1202 "keyboard-activating the "Zoom to here" link jumps the map and returns focus to the canvas with the crosshair visible"
+  behaviour: Enter on a query result's "Zoom to here" moves the map, closes the popup, focuses the map and shows the crosshair
+  verdict: PARTLY
+  evidence: test/e2e/core/popupTabNavigation.test.js:401 "Zoom link zooms to the zoom level = zoom attribute"
+  gap: the spec covers a feature popup (zoom, popup closed, viewer focused) with no crosshair check, and the query "Zoom to here" specs use the mouse. Add a keyboard "Zoom to here" from a query popup, then expect the crosshair visible, to core/reticle.test.js.
+FILE-VERDICT: split: keep L370 and L398 (port-only diagnostic warnings); move the gaps for L107, L146, L194, L236, L256, L282, L329, L436, L488, L513, L550, L585, L669, L725, L824, L927, L1041, L1064, L1100, L1166 and L1202 into the specs named, then delete them; delete L763 now.
+
+SHARED:
+- None: MapML-OpenLayers has no `rel="query"` tests left (only feature-popup tests in test/feature-index.test.js and test/feature-interaction.test.js), so the moves above serve MapML-MapLibre only. They still apply to all three implementations once they're in the spec.

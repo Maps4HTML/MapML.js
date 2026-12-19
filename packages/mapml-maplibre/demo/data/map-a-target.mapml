@@ -1,0 +1,10 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-title>Map-a target layer</map-title>
+    <map-meta charset="utf-8"></map-meta>
+    <map-meta http-equiv="Content-Type" content="text/mapml"></map-meta>
+    <map-meta name="projection" content="OSMTILE"></map-meta>
+  </map-head>
+  <map-body>
+  </map-body>
+</mapml->

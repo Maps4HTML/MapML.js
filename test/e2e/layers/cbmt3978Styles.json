@@ -1,0 +1,13 @@
+{
+  "version": 8,
+  "name": "CBMT in EPSG:3978, in a colour nothing else on the page has",
+  "layers": [
+    {
+      "id": "countries",
+      "type": "fill",
+      "source": "esri",
+      "source-layer": "Geopolitical Region/(0-3)",
+      "paint": { "fill-color": "#ffd700" }
+    }
+  ]
+}

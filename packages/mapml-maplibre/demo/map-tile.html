@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>&lt;map-tile&gt; via rel="features" fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      `<map-tile>` rendering through `<map-link rel="features">`.
+
+      This is the GeoServer LayerGroup shape: one fetch returns a MapML
+      fragment whose <map-body> interleaves <map-tile> (raster) runs
+      with <map-feature> (vector) runs. On every moveend the link
+      resolves its `tref` against the current viewport, fetches
+      `text/mapml`, and grafts the response into its own shadow root.
+
+      Grafted <map-tile>s register with THIS link (their nearest
+      MapTileRunOwner across the shadow boundary) and render as one
+      `mapmltile://`-backed raster mosaic in the extent's group.
+      Grafted <map-feature>s register with the enclosing <map-layer>
+      and aggregate into its GeoJSON source, which paints ABOVE the
+      raster mosaic — so vector overlays sit on top of the tiles.
+
+      The fake host `maptile.example.test` only answers under the
+      Playwright test's `page.route` interception (see
+      tests/map-tile.spec.ts); this fixture is not standalone. The
+      test serves the tile images from demo/data/tile-orange.png.
+    -->
+    <mapml-viewer projection="OSMTILE" lat="0" lon="0" zoom="2" controls>
+      <map-layer data-testid="lyr-tiles" label="GeoServer LayerGroup" checked>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" min="0" max="18"></map-input>
+          <map-input name="w" type="width"></map-input>
+          <map-input name="h" type="height"></map-input>
+          <map-input
+            name="xmin"
+            type="location"
+            units="gcrs"
+            axis="longitude"
+            position="top-left"
+          ></map-input>
+          <map-input
+            name="ymin"
+            type="location"
+            units="gcrs"
+            axis="latitude"
+            position="bottom-left"
+          ></map-input>
+          <map-input
+            name="xmax"
+            type="location"
+            units="gcrs"
+            axis="longitude"
+            position="bottom-right"
+          ></map-input>
+          <map-input
+            name="ymax"
+            type="location"
+            units="gcrs"
+            axis="latitude"
+            position="top-right"
+          ></map-input>
+          <map-link
+            rel="features"
+            tref="https://maptile.example.test/features?w={w}&amp;h={h}&amp;z={z}&amp;bbox={xmin},{ymin},{xmax},{ymax}"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

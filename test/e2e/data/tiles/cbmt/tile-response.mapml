@@ -1,0 +1,13 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+    <map-head>
+        <map-title>A features response with a tile</map-title>
+        <map-meta name="projection" content="CBMTILE"></map-meta>
+    </map-head>
+    <map-body>
+        <!-- served at /data/cbmt/: src is relative to this document, so
+             /data/cbmt/0/c3_r3.png; against the page or the <map-link>'s
+             document, /0/c3_r3.png, which doesn't exist. Fetched as a
+             features response and as a text/mapml tile. -->
+        <map-tile zoom="0" row="3" col="3" src="0/c3_r3.png"></map-tile>
+    </map-body>
+</mapml->

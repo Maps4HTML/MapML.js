@@ -1,115 +1,129 @@
-// MOVED to mapml-test: test/e2e/elements/layer-/layer-dash-src.test.js (see mapml-test docs/PLAN.md)
-import { test, expect, chromium } from '@playwright/test';
+// Converted for all implementations (mapml-test docs/PLAN.md). Upstream:
+// MapML.js test/e2e/elements/layer-/layer-dash-src.test.js.
+//
+// A <layer->, MapML.js's legacy name for <map-layer>, switching between remote
+// (src) and local/inline content in a CBMTILE viewer (layer-dash.html). The
+// ports define only <map-layer>, so they skip it (capability `layer-`, D3); its
+// <map-layer> twin, elements/map-layer/layer-src, tests the same behaviour for
+// them.
+//
+// Upstream's second test built on the inline layer the first one left behind;
+// here each test loads its own page and sets up what it needs (D4).
+import { test, expect } from '@playwright/test';
+import { requires } from '../../../helpers/capabilities.js';
 
-test.describe('layer- local/inline vs remote content/src tests', () => {
-  let page;
-  let context;
-  test.beforeAll(async function () {
-    context = await chromium.launchPersistentContext('');
-    page =
-      context.pages().find((page) => page.url() === 'about:blank') ||
-      (await context.newPage());
-    await page.goto('layer-dash.html');
-    await page.waitForTimeout(1000);
+const REMOTE_TITLE = 'Canada Base Map - Transportation (CBMT)';
+
+const mapLocation = (viewer) =>
+  viewer.evaluate((v) => ({ lat: v.lat, lon: v.lon, zoom: v.zoom }));
+
+// Remove the layer's src and give it the inline <map-extent> from the page's
+// <template>, then zoom to it.
+const makeInline = (layer) =>
+  layer.evaluate(async (l) => {
+    l.removeAttribute('src');
+    const ext = document
+      .querySelector('template[data-testid=inline-content]')
+      .content.querySelector('map-extent')
+      .cloneNode(true);
+    l.appendChild(ext);
+    await l.whenReady();
+    l.zoomTo();
   });
-  test('Test that a layer- with src attribute can transition to inline content', async () => {
-    const viewer = await page.getByTestId('viewer');
-    const layer = await page.getByTestId('test-layer');
-    const labelAttribute = await layer.evaluate((l) => l.getAttribute('label'));
-    expect(labelAttribute).toEqual('Remote content');
-    const labelProperty = await layer.evaluate((l) => l.label);
-    expect(labelProperty).toEqual('Canada Base Map - Transportation (CBMT)');
-    await layer.evaluate((layer) => layer.zoomTo());
-    await page.waitForTimeout(500);
-    let mapLocation = await viewer.evaluate((v) => ({
-      lat: v.lat,
-      lon: v.lon,
-      zoom: v.zoom
-    }));
-    expect(mapLocation).toEqual(
-      expect.objectContaining({
-        zoom: 1,
-        lat: expect.closeTo(60.28, 2),
-        lon: expect.closeTo(-89.78, 2)
-      })
-    );
 
-    // remove the src attribute
-    await layer.evaluate((layer) => layer.removeAttribute('src'));
-    // layer is not disabled, though empty. Is that correct?  Seems ok...
+test.describe(
+  'layer- local/inline vs remote content/src tests',
+  { tag: ['@layer-', '@CBMTILE'] },
+  () => {
+    requires(test, 'layer-', 'CBMTILE');
 
-    // append the template map-extent to the local / inline content
-    await page.evaluate(() => {
-      let ext = document.head
-        .querySelector('template')
-        .content.querySelector('map-extent')
-        .cloneNode(true);
-      document.querySelector('[data-testid=test-layer]').appendChild(ext);
-      document
-        .querySelector('[data-testid=test-layer]')
-        .whenReady()
-        .then(() =>
-          document.querySelector('[data-testid=test-layer]').zoomTo()
+    test.beforeEach(async ({ page }) => {
+      await page.goto('layer-dash.html', { waitUntil: 'networkidle' });
+      await page.waitForLoadState('load');
+      // viewer.whenLayersReady() covers <map-layer>s only.
+      await page.getByTestId('test-layer').evaluate((l) => l.whenReady());
+    });
+
+    test('Test that a layer- with src attribute can transition to inline content', async ({
+      page
+    }) => {
+      const viewer = page.getByTestId('viewer');
+      const layer = page.getByTestId('test-layer');
+      await expect(layer).toHaveAttribute('label', 'Remote content');
+      // remote source layers return the map-title in the label property
+      expect(await layer.evaluate((l) => l.label)).toEqual(REMOTE_TITLE);
+
+      await layer.evaluate((l) => l.zoomTo());
+      await expect
+        .poll(() => mapLocation(viewer))
+        .toEqual(
+          expect.objectContaining({
+            zoom: 1,
+            lat: expect.closeTo(60.28, 2),
+            lon: expect.closeTo(-89.78, 2)
+          })
+        );
+
+      // Without src, and once given inline content, the layer zooms to the
+      // inline <map-extent>, whose bounds differ from the remote one's.
+      await makeInline(layer);
+      await expect
+        .poll(() => mapLocation(viewer))
+        .toEqual(
+          expect.objectContaining({
+            zoom: 3,
+            lat: expect.closeTo(55.26, 2),
+            lon: expect.closeTo(-109.13, 2)
+          })
+        );
+      await expect(layer).not.toHaveAttribute('disabled');
+
+      await layer.evaluate(
+        (l) => (l.label = 'You can set the label of a local layer')
+      );
+      expect(await layer.evaluate((l) => l.label)).toEqual(
+        'You can set the label of a local layer'
+      );
+    });
+
+    test('Test that a layer- with inline content can transition to remote (src-based) content', async ({
+      page
+    }) => {
+      const viewer = page.getByTestId('viewer');
+      const layer = page.getByTestId('test-layer');
+      await makeInline(layer);
+      await layer.evaluate(
+        (l) => (l.label = 'You can set the label of a local layer')
+      );
+      expect(await layer.evaluate((l) => l.label)).toEqual(
+        'You can set the label of a local layer'
+      );
+
+      // setting the src attribute should clean out the light DOM, populate SD
+      await layer.evaluate((l) => (l.src = 'dummy-cbmtile-cbmt.mapml'));
+      await layer.evaluate((l) => l.whenReady());
+
+      // remote source layers return the map-title in the label property
+      await expect
+        .poll(() => layer.evaluate((l) => l.label))
+        .toEqual(REMOTE_TITLE);
+      expect(
+        await layer.evaluate((l) => l.shadowRoot.querySelector('*') !== null)
+      ).toBe(true);
+      expect(await layer.evaluate((l) => l.querySelector('*') === null)).toBe(
+        true
+      );
+
+      await layer.evaluate((l) => l.zoomTo());
+      await expect
+        .poll(() => mapLocation(viewer))
+        .toEqual(
+          expect.objectContaining({
+            zoom: 1,
+            lat: expect.closeTo(60.28, 2),
+            lon: expect.closeTo(-89.78, 2)
+          })
         );
     });
-    await page.waitForTimeout(1000);
-    expect(layer).not.toHaveAttribute('disabled');
-    mapLocation = await viewer.evaluate((v) => ({
-      lat: v.lat,
-      lon: v.lon,
-      zoom: v.zoom
-    }));
-    expect(mapLocation).toEqual(
-      expect.objectContaining({
-        zoom: 3,
-        lat: expect.closeTo(55.26, 2),
-        lon: expect.closeTo(-109.13, 2)
-      })
-    );
-
-    await layer.evaluate(
-      (layer) => (layer.label = 'You can set the label of a local layer')
-    );
-  });
-  test('Test that a layer- with inline content can transition to remote (src-based) content', async () => {
-    const viewer = await page.getByTestId('viewer');
-    const layer = await page.getByTestId('test-layer');
-    let label = await layer.evaluate((l) => l.label);
-    expect(label).toEqual('You can set the label of a local layer');
-
-    // setting the src attribute should clean out the light DOM, populate SD
-    await layer.evaluate((layer) => (layer.src = 'dummy-cbmtile-cbmt.mapml'));
-
-    await page.waitForTimeout(1000);
-    // remote source layers return the map-title in the label property
-    label = await layer.evaluate((l) => l.label);
-
-    expect(label).toEqual('Canada Base Map - Transportation (CBMT)');
-
-    const hasContentInShadowRoot = await layer.evaluate((l) => {
-      return l.shadowRoot.querySelector('*') !== null;
-    });
-    expect(hasContentInShadowRoot).toBe(true);
-
-    const hasNoLightDOMContent = await layer.evaluate(
-      (l) => l.querySelector('*') === null
-    );
-    expect(hasNoLightDOMContent).toBe(true);
-
-    await layer.evaluate((layer) => layer.zoomTo());
-    await page.waitForTimeout(1000);
-
-    let mapLocation = await viewer.evaluate((v) => ({
-      lat: v.lat,
-      lon: v.lon,
-      zoom: v.zoom
-    }));
-    expect(mapLocation).toEqual(
-      expect.objectContaining({
-        zoom: 1,
-        lat: expect.closeTo(60.28, 2),
-        lon: expect.closeTo(-89.78, 2)
-      })
-    );
-  });
-});
+  }
+);

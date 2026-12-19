@@ -37,10 +37,16 @@
     </map-layer>
   </mapml-viewer>
   <script>
+    // Every tile announced, in order, with the element drawn in it. The
+    // element fills its tile (its margin is in the viewer's shadow root,
+    // out of reach of the page's style), so its box is the tile's.
+    window.customTiles = [];
     let layer = document.querySelector("body > mapml-viewer > map-layer > map-extent > map-link");
     layer.addEventListener("tileloadstart", (e) => {
       let cust = document.createElement("P");
       cust.textContent = `${e.detail.x}${e.detail.y}${e.detail.zoom}`;
+      cust.style.cssText = 'margin:0;height:100%';
+      window.customTiles.push({ x: e.detail.x, y: e.detail.y, zoom: e.detail.zoom, element: cust });
       e.detail.appendTile(cust);
     });
   </script>

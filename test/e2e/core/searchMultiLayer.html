@@ -35,10 +35,13 @@
         const viewer = document.querySelector('[data-testid=viewer]');
 
         // Custom handler that merges geonames items from all layers
-        // and tags each result with its source layer label
-        viewer.addEventListener('mapsuggestions', (e) => {
+        // and tags each result with its source layer label. It renders
+        // into the control's results list and moves the map with the
+        // viewer's public API (mapml-test docs/CONTRACT.md, "Search
+        // control").
+        const renderItems = (e) => {
           e.preventDefault();
-          const container = viewer._map._container.querySelector(
+          const container = viewer.shadowRoot.querySelector(
             '.mapml-search-results'
           );
           container.innerHTML = '';
@@ -51,56 +54,15 @@
               btn.dataset.layer = layer.getAttribute('label');
               btn.textContent = item.name;
               btn.addEventListener('click', () => {
-                if (item.bbox && item.bbox.length === 4) {
-                  const [west, south, east, north] = item.bbox;
-                  viewer._map.fitBounds([
-                    [south, west],
-                    [north, east]
-                  ]);
-                } else {
-                  viewer._map.setView([item.latitude, item.longitude], 10);
-                }
-                viewer._map._container
-                  .querySelector('.mapml-search-panel')
-                  .classList.remove('mapml-search-panel-open');
+                viewer.zoomTo(item.latitude, item.longitude, 10);
+                viewer.shadowRoot.querySelector('.mapml-search-close').click();
               });
               container.appendChild(btn);
             }
           }
-        });
-
-        viewer.addEventListener('mapsearch', (e) => {
-          e.preventDefault();
-          const container = viewer._map._container.querySelector(
-            '.mapml-search-results'
-          );
-          container.innerHTML = '';
-          for (const { data, layer } of e.detail.responses) {
-            if (!data || !data.items) continue;
-            for (const item of data.items) {
-              const btn = document.createElement('button');
-              btn.className = 'mapml-search-result';
-              btn.setAttribute('type', 'button');
-              btn.dataset.layer = layer.getAttribute('label');
-              btn.textContent = item.name;
-              btn.addEventListener('click', () => {
-                if (item.bbox && item.bbox.length === 4) {
-                  const [west, south, east, north] = item.bbox;
-                  viewer._map.fitBounds([
-                    [south, west],
-                    [north, east]
-                  ]);
-                } else {
-                  viewer._map.setView([item.latitude, item.longitude], 10);
-                }
-                viewer._map._container
-                  .querySelector('.mapml-search-panel')
-                  .classList.remove('mapml-search-panel-open');
-              });
-              container.appendChild(btn);
-            }
-          }
-        });
+        };
+        viewer.addEventListener('mapsuggestions', renderItems);
+        viewer.addEventListener('mapsearch', renderItems);
       });
     </script>
   </body>

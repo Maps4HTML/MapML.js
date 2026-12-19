@@ -72,27 +72,29 @@
      </noscript> 
   </head>
   <body>
-    <mapml-viewer zoom="15" lon="-75.703611" lat="45.411105" controls="" projection="OSMTILE" role="application">    
+    <!-- Upstream's markup, with each extent drawing the whole-world local
+         tiles (zoom 0-1; upstream's links had no tref, so drew nothing) on a
+         500x500 map, which sits at an integer zoom, so the drawing can be
+         judged. -->
+    <mapml-viewer style="width: 500px;height: 500px;" zoom="1" lon="0" lat="0" controls="" projection="OSMTILE" role="application">
       <map-layer opacity = "0.5" label="National Geographic" checked="">
             <map-extent opacity = "0.9" label="National Geographic" units="OSMTILE" checked hidden>
-              <map-input name="TileMatrix" type="zoom" value="18" min="0" max="18"></map-input>
-              <map-input name="TileCol" type="location" units="tilematrix" axis="column" min="0" max="262144"></map-input>
-              <map-input name="TileRow" type="location" units="tilematrix" axis="row" min="0" max="262144"></map-input>
-              <!-- omitting the tref attribute means that no tiles will be loaded but otherwise doesn't affect this test -->
-              <map-link rel="tile" ></map-link>
+              <map-input name="TileMatrix" type="zoom" value="1" min="0" max="1"></map-input>
+              <map-input name="TileCol" type="location" units="tilematrix" axis="column" min="0" max="2"></map-input>
+              <map-input name="TileRow" type="location" units="tilematrix" axis="row" min="0" max="2"></map-input>
+              <map-link rel="tile" tref="/data/osmtile/{TileMatrix}/{TileCol}/{TileRow}.png"></map-link>
             </map-extent>
             <map-extent opacity = "0.3" label="Labelled Imagery" units="OSMTILE" checked hidden>
-              <map-input name="TileMatrix" type="zoom" value="18" min="0" max="18"></map-input>
-              <map-input name="TileCol" type="location" units="tilematrix" axis="column" min="0" max="262144"></map-input>
-              <map-input name="TileRow" type="location" units="tilematrix" axis="row" min="0" max="262144"></map-input>
-              <map-link rel="tile" ></map-link>
-              <map-link rel="tile" ></map-link>
+              <map-input name="TileMatrix" type="zoom" value="1" min="0" max="1"></map-input>
+              <map-input name="TileCol" type="location" units="tilematrix" axis="column" min="0" max="2"></map-input>
+              <map-input name="TileRow" type="location" units="tilematrix" axis="row" min="0" max="2"></map-input>
+              <map-link rel="tile" tref="/data/osmtile/{TileMatrix}/{TileCol}/{TileRow}.png"></map-link>
             </map-extent>
             <map-extent opacity = "0.2" label="Imagery" units="OSMTILE" checked hidden>
-              <map-input name="TileMatrix" type="zoom" value="18" min="0" max="18"></map-input>
-              <map-input name="TileCol" type="location" units="tilematrix" axis="column" min="0" max="262144"></map-input>
-              <map-input name="TileRow" type="location" units="tilematrix" axis="row" min="0" max="262144"></map-input>
-              <map-link rel="tile" ></map-link>
+              <map-input name="TileMatrix" type="zoom" value="1" min="0" max="1"></map-input>
+              <map-input name="TileCol" type="location" units="tilematrix" axis="column" min="0" max="2"></map-input>
+              <map-input name="TileRow" type="location" units="tilematrix" axis="row" min="0" max="2"></map-input>
+              <map-link rel="tile" tref="/data/osmtile/{TileMatrix}/{TileCol}/{TileRow}.png"></map-link>
             </map-extent>
           </map-layer>
         </mapml-viewer>

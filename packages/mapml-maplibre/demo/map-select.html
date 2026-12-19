@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>&lt;map-select&gt; fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      Fixture exercising `<map-select>` alongside `<map-link
+      rel="features">`. The `<map-select>` provides an author-facing
+      dropdown ({cuisine}) that swaps the fetched fragment URL. On
+      each change:
+        - The layer control emits a native `change` event.
+        - `MapSelect` synthesises a redraw via
+          `MapExtent.refreshLinks()`, which tears down + re-applies
+          every child `<map-link>`.
+        - The `rel="features"` link re-fetches with the new value in
+          the template.
+
+      The Playwright test intercepts the fake host and returns a
+      distinct MapML fragment per `{cuisine}` value so the swap is
+      observable in both the request stream AND the aggregated
+      feature source.
+    -->
+    <mapml-viewer projection="OSMTILE" lat="45" lon="-75" zoom="4" controls>
+      <map-layer data-testid="lyr" label="Restaurants" checked>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="18"></map-input>
+          <map-input name="w" type="width"></map-input>
+          <map-input name="h" type="height"></map-input>
+          <map-input
+            name="xmin"
+            type="location"
+            units="gcrs"
+            axis="longitude"
+            position="top-left"
+          ></map-input>
+          <map-input
+            name="ymin"
+            type="location"
+            units="gcrs"
+            axis="latitude"
+            position="bottom-left"
+          ></map-input>
+          <map-input
+            name="xmax"
+            type="location"
+            units="gcrs"
+            axis="longitude"
+            position="bottom-right"
+          ></map-input>
+          <map-input
+            name="ymax"
+            type="location"
+            units="gcrs"
+            axis="latitude"
+            position="top-right"
+          ></map-input>
+          <map-select id="cuisine-select" name="cuisine">
+            <map-option selected label="All cuisines" value="all">All cuisines</map-option>
+            <map-option label="Italian" value="italian">Italian</map-option>
+            <map-option label="Mexican" value="mexican">Mexican</map-option>
+          </map-select>
+          <map-link
+            rel="features"
+            tref="https://features.example.test/mapml?cuisine={cuisine}&amp;w={w}&amp;h={h}&amp;bbox={xmin},{ymin},{xmax},{ymax}"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

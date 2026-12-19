@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>search-control fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      Fixture for `MapmlSearchControl` (Phase 2 — default GeoJSON
+      handler). Markup follows the MapML skills:
+
+        - `<map-link rel="search">` is a **direct child of `<map-layer>`**
+          (map-link-markup skill — "Search and Suggestions", "Placement
+          rules"). The search button walks *checked* `<map-layer>`s and
+          picks the first such link.
+        - `<map-link rel="tile">` lives **inside a `<map-extent>`**
+          alongside its `<map-input>` variables (map-extent-markup
+          skill). The tile-URL variables (`{z}`, `{x}`, `{y}`) are
+          declared as `<map-input>` names.
+
+      The search `tref` points at Komoot's Photon geocoder
+      (https://photon.komoot.io) which is free, open-source, and
+      returns a GeoJSON `FeatureCollection` compatible with the
+      default handler out of the box. Each feature carries
+      `properties.name` plus Photon's `city` / `county` / `state` /
+      `country` context — `#formatResultName` in
+      `MapmlSearchControl.ts` composes them into a comma-joined
+      display string, and `properties.extent` (a `[w, s, e, n]`
+      array) drives `map.fitBounds` when present.
+
+      In Playwright tests the tref is intercepted with `page.route()`
+      so nothing hits the live Photon endpoint. See
+      `tests/search-control.spec.ts`.
+    -->
+    <mapml-viewer
+      data-testid="viewer"
+      projection="OSMTILE"
+      lat="45.4"
+      lon="-75.7"
+      zoom="5"
+      controls
+      controlslist="search"
+    >
+      <map-layer label="OpenStreetMap" checked>
+        <map-link
+          rel="license"
+          href="https://www.openstreetmap.org/copyright"
+          title="&copy; OpenStreetMap contributors"
+        ></map-link>
+        <!--
+          Two Photon links against the same endpoint. `limit=5` on
+          `rel="suggestions"` keeps the typeahead list short; `limit=10`
+          on `rel="search"` returns a wider result set on Enter. The
+          differing `limit` param also makes the two fetches easy to
+          tell apart in Playwright's `page.route` shim.
+        -->
+        <map-link
+          rel="suggestions"
+          tref="https://photon.komoot.io/api?q={searchTerms}&limit=5"
+        ></map-link>
+        <map-link
+          rel="search"
+          tref="https://photon.komoot.io/api?q={searchTerms}&limit=10"
+        ></map-link>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" min="0" max="19"></map-input>
+          <map-input
+            name="x"
+            type="location"
+            axis="column"
+            units="tilematrix"
+          ></map-input>
+          <map-input
+            name="y"
+            type="location"
+            axis="row"
+            units="tilematrix"
+          ></map-input>
+          <map-link
+            rel="tile"
+            tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <!-- OSMTILE counterpart of ../../search-geonames2.mapml (same links), shaped like
+       ../../search-japanese.mapml: an OSMTILE extent with no tiles, so
+       the search specs run in OSMTILE as well as CBMTILE. -->
+  <map-head>
+    <map-title>Second layer with geonames search</map-title>
+    <map-link rel="suggestions" tref="/geonames2/suggestions?q={searchTerms}"></map-link>
+    <map-link rel="search" tref="/geonames2/search?q={searchTerms}"></map-link>
+  </map-head>
+  <map-body>
+    <map-extent units="OSMTILE" checked="checked">
+      <map-input name="z" type="zoom" value="17" min="0" max="17"></map-input>
+      <map-input name="y" type="location" units="tilematrix" axis="row" min="0" max="131071"></map-input>
+      <map-input name="x" type="location" units="tilematrix" axis="column" min="0" max="131071"></map-input>
+    </map-extent>
+  </map-body>
+</mapml->

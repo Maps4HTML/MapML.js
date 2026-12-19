@@ -1,0 +1,8 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-title>Loop-a — points at loop-b as its alternate</map-title>
+    <map-meta name="projection" content="CBMTILE"></map-meta>
+    <map-link rel="alternate" projection="OSMTILE" href="./remote-alt-loop-b.mapml"></map-link>
+  </map-head>
+  <map-body></map-body>
+</mapml->

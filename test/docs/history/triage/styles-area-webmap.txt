@@ -1,0 +1,225 @@
+FILE MapML-OpenLayers test/map-link-style.test.js
+- L48 "two style links render a labelled radio group"
+  behaviour: when a layer's document has two `<map-link rel="style">`/`"self style"` links, the layer's settings show a "Style" group with one radio per link, each labelled with the link's title.
+  verdict: PARTLY
+  evidence: test/e2e/mapml-viewer/localization.test.js:304 "Messages in layer menus match the locale key"
+  gap: that test only checks that the remote layer's "Style" text is visible. Nothing checks that there is one radio per style link, labelled with its title. Move into new: test/e2e/elements/map-link/map-link-style.test.js (the localization.red/green.mapml or pmtiles light/dark.mapml fixtures can be reused). Note that MapML.js names each radio `styles-<stamp of its div>`, so the radios' `name`s differ. Don't assert on a shared name; check the radios' checked state instead.
+- L57 "the \"self style\" link is the initially-checked radio"
+  behaviour: the radio for the current document's `rel="self style"` link starts checked.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-link/map-link-style.test.js
+- L63 "choosing the alternate style re-fetches the layer"
+  behaviour: choosing another style sets the layer's `src` to that link's href. The new document loads and its own self-style radio becomes the checked one.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-link/map-link-style.test.js (check `src`, the new `label`/`<map-title>` and the checked radio; optionally the `changestyle` event on the `<map-layer>`)
+FILE-VERDICT: move then delete
+
+FILE MapML-OpenLayers test/map-link-stylesheet.test.js
+- L20 "an external stylesheet styles the classed feature"
+  behaviour: an external CSS file from `<map-link rel="stylesheet">` styles the features its selectors match.
+  verdict: SUPERSEDED
+  evidence: test/e2e/core/styleParsing.test.js:59 "Local-content (no src) styles apply in the order found"; test/e2e/elements/map-link/map-link-disabled.test.js:173 "rel=stylesheet disabled attribute"
+FILE-VERDICT: delete
+
+FILE MapML-OpenLayers test/map-area.test.js
+- L44 "the map-area custom element is defined as a customized built-in"
+  behaviour: `<area is="map-area">` upgrades and is a real HTMLAreaElement. Its `shape` reflects the attribute, and defaults to "default".
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js
+- L60 "renders one feature per area in a layer above the content layers"
+  behaviour: each `<area>` child of a web-map draws one shape (rect, circle or poly), on top of the map's layers.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js, checked by pixels with a colour nothing else uses (D5). Check MapML.js's pane order before asserting "above".
+- L96 "converts the pixel coords into map coordinates"
+  behaviour: an area's pixel `coords` are placed against the map's initial view, so each shape covers the pixels it names.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js (pixel colour inside and outside each shape's coords at the initial view)
+- L124 "derives the style from the computed style of the area element"
+  behaviour: an area's stroke, stroke-width and fill come from its computed CSS.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js (CSS-colour the areas and use pixelsOfColour)
+- L141 "hides the client-side image map poster once the map takes over"
+  behaviour: the `<img usemap="#name">` poster of a `<map is="web-map" name>` gets `hidden` once the map is ready.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js (or web-map/map.test.js); the fixtures already style `img[usemap]`
+- L155 "activating a hit-tested area follows its href"
+  behaviour: clicking an area with an `href` opens that URL (MapML.js uses `window.open`).
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js (click inside the rect, catch the popup or stub `window.open`)
+- L167 "an area with no href is inert"
+  behaviour: clicking an area without an `href` opens nothing.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js
+- L177 "removing an area removes its feature, and the last one its layer"
+  behaviour: removing an `<area>` erases its shape and leaves the other areas drawn.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js (judged by pixels)
+FILE-VERDICT: move then delete
+
+FILE MapML-OpenLayers test/web-map.test.js
+- L35 "the web-map custom element is defined as a customized built-in"
+  behaviour: `<map is="web-map">` is defined and upgrades.
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/general/domApi.js:115 "Create a web map with document.createElement(map)"
+- L44 "hosts its shadow root and an OpenLayers viewport on the child div"
+  behaviour: a web-map renders a working map with its chrome. The child-div shadow-root structure is implementation detail, which the converted domApi spec deliberately dropped.
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/general/domApi.js:129 "Create a layer with document.createElement(map-layer)"; test/e2e/api/general/domApi.js:115 "Create a web map with document.createElement(map)"
+- L66 "creates an OpenLayers View in the projection named by the attribute"
+  behaviour: the web-map uses the projection named by its `projection` attribute.
+  verdict: SUPERSEDED
+  evidence: test/e2e/mapml-viewer/general/mapml-viewer.js:280 "Initial map element extent"
+- L76 "renders the layer control for a checked layer, hidden when the layer hides"
+  behaviour: the layer control shows for a listed layer, disappears when its only layer becomes `hidden`, and comes back when it is unhidden.
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/general/domApi.js:129 "Create a layer with document.createElement(map-layer)"; test/e2e/layers/layerControl.test.js:99 "Control panel shown when layers are on map"
+- L94 "can be created programmatically with document.createElement"
+  behaviour: `document.createElement('map', {is: 'web-map'})` with attributes builds a map in that projection (CBMTILE) without errors.
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/general/domApi.js:115 "Create a web map with document.createElement(map)"; test/e2e/api/general/domApi.js:129 "Create a layer with document.createElement(map-layer)"
+FILE-VERDICT: delete
+
+FILE MapML-MapLibre tests/map-link-style.spec.ts
+- L103 "renders a labelled radio group when the fetched doc advertises two styles"
+  behaviour: two style links in the fetched document give a "Style" group in the layer's settings with two radios labelled with the links' titles.
+  verdict: PARTLY
+  evidence: test/e2e/mapml-viewer/localization.test.js:304 "Messages in layer menus match the locale key"
+  gap: only the "Style" text is checked. The two radios and their title labels are not. Move into new: test/e2e/elements/map-link/map-link-style.test.js. Don't assert a shared radio `name`: MapML.js gives each radio a different one.
+- L131 "the \"self style\" link is the initially-checked radio"
+  behaviour: the self-style link's radio starts checked.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-link/map-link-style.test.js
+- L148 "clicking the alternate radio dispatches changestyle and rewrites src"
+  behaviour: choosing another style sets the layer's `src` to that style's document, which loads, and its own self-style radio becomes checked.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-link/map-link-style.test.js
+- L204 "does not emit the details block when only one style link is present"
+  behaviour: a layer with fewer than two style links shows no "Style" group (MapML.js `getAlternateStyles`, `styleLinks.length > 1`).
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-link/map-link-style.test.js
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/map-link-stylesheet.spec.ts
+- L29 "fetches the href, compiles it, and applies paint expressions"
+  behaviour: a `<map-link rel="stylesheet">` added to a layer at run time loads its CSS and restyles the matching features.
+  verdict: PARTLY
+  evidence: test/e2e/core/styleParsing.test.js:59 "Local-content (no src) styles apply in the order found"
+  gap: only stylesheet links present at load are covered. A link inserted after the layer has drawn is not. Move into new: test/e2e/elements/map-link/map-link-stylesheet.test.js (pixel colour, D5).
+- L97 "a stylesheet the dev server would serve as a module is fetched as CSS"
+  behaviour: MapML-MapLibre's stylesheet fetch asks for text/css, so its Vite dev server returns CSS rather than a JS module.
+  verdict: KEPT
+  evidence: tests the port's fetch against its own Vite dev server. The suite serves built bundles statically, so the problem can't occur there.
+- L127 "removing the stylesheet reverts paint to the baseline"
+  behaviour: removing a `<map-link rel="stylesheet">` takes its styling away and the features return to the default style.
+  verdict: PARTLY
+  evidence: test/e2e/elements/map-link/map-link-disabled.test.js:173 "rel=stylesheet disabled attribute"
+  gap: falling back to the default style when the link is disabled is covered. Removing the link element is not. Add to new: test/e2e/elements/map-link/map-link-stylesheet.test.js.
+- L191 "failed fetch logs a warning and leaves paint at baseline"
+  behaviour: a stylesheet link whose href fails (404) changes nothing and the features keep their default style.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-link/map-link-stylesheet.test.js. Check the pixels only: the console warning is MapML-MapLibre's own and must not be asserted.
+FILE-VERDICT: split: keep L97, move L29, L127, L191 (then delete them)
+
+FILE MapML-MapLibre tests/map-link-ordering.spec.ts
+- L73 "DOM order of sibling tile links matches MapLibre style-stack order"
+  behaviour: two sibling `<map-link rel="tile">` in one `<map-extent>` draw in DOM order, so the later link is on top.
+  verdict: UNCOVERED
+  evidence: none
+  gap: add to test/e2e/layers/mixedLayer-zindex-rendering.test.js: an extent with two differently coloured tile links, where the second's colour fills the map, and swapping them changes that. CONTRACT.md "Drawing order" should also say that a `<map-extent>`'s links draw in DOM order.
+FILE-VERDICT: move then delete
+
+FILE MapML-MapLibre tests/map-area.spec.ts
+- L78 "renders one polygon per area"
+  behaviour: each `<area>` (rect, circle, poly) of a web-map is drawn as a shape.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js (pixels)
+- L91 "unprojects pixel coords into the map view"
+  behaviour: an area's pixel `coords` land at those pixels of the initial view.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js
+- L102 "bakes the href into the feature so clicks and Enter activate it"
+  behaviour: an area with an `href` links to it. The port's test only reads an internal feature property.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js (click inside the area opens its href; an area without href is inert)
+- L107 "derives paint from the computed style"
+  behaviour: an area's fill colour and opacity come from its computed CSS.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js (pixelsOfColour)
+- L132 "an area is reachable as a keyboard focus proxy"
+  behaviour: an area is a keyboard focus stop named by its `alt`.
+  verdict: PORT-ONLY
+  evidence: MapML.js src/map-area.js draws Leaflet paths with an SVG `<title>` and a click handler only. It has no focus stop, and CONTRACT.md "Feature focus stops" doesn't include areas.
+- L144 "draws the areas above the map layers"
+  behaviour: areas draw on top of the map's MapML layers.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js (confirm MapML.js's pane order first)
+- L158 "activating an area focus proxy follows its href"
+  behaviour: pressing Enter on a focused area opens its href.
+  verdict: PORT-ONLY
+  evidence: keyboard activation needs the focus proxy above, which MapML.js doesn't have. MapML.js follows an area's href on click only; that part goes to the new spec as the L102 gap.
+- L169 "removing an area tears down its source"
+  behaviour: removing an `<area>` erases its shape and leaves the other areas drawn.
+  verdict: UNCOVERED
+  evidence: none
+  gap: new: test/e2e/elements/map-area/map-area.test.js
+FILE-VERDICT: split: keep L132, L158 (PORT-ONLY keyboard access), move the rest then delete
+
+A new map-area spec is warranted: MapML.js ships `<area is="map-area">` (src/map-area.js) with no test. It should live in new: test/e2e/elements/map-area/map-area.test.js, on a web-map fixture with `name`, an `img[usemap]` poster and rect, circle, poly and no-href areas, coloured with CSS nothing else uses. It would cover, judged by pixels (D5):
+- the element upgrades as an HTMLAreaElement;
+- each shape covers its pixel `coords` at the initial view;
+- the stroke and fill come from computed CSS;
+- areas draw above the layers;
+- clicking a linked area opens its href, and a no-href area is inert;
+- removing an area erases only its shape;
+- the poster gets `hidden`;
+- `web-map.areas` lists the areas.
+
+It first needs a CONTRACT.md section for areas.
+
+FILE MapML-MapLibre tests/web-map.spec.ts
+- L29 "upgrades and hosts the map on a child div shadow root"
+  behaviour: a web-map upgrades and renders a working map. The child-div structure is implementation detail that the converted spec deliberately dropped.
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/general/domApi.js:115 "Create a web map with document.createElement(map)"; test/e2e/api/general/domApi.js:129 "Create a layer with document.createElement(map-layer)"
+- L37 "exposes the same element API as <mapml-viewer>"
+  behaviour: a web-map exposes `zoom`, `lat`, `lon`, `projection`, `layers`, `areas` and `extent` as `<mapml-viewer>` does.
+  verdict: PARTLY
+  evidence: test/e2e/mapml-viewer/general/mapml-viewer.js:280 "Initial map element extent"; test/e2e/mapml-viewer/general/mapml-viewer.js:294 "zoomToExtent fits the map to the given bounds (${fit.bbox})"
+  gap: `zoom`, `extent` (with `extent.projection`), `lat` and `lon` are covered for web-map. Nothing checks `areas`, and `projection`/`layers` are not read directly. Put `areas` in new: test/e2e/elements/map-area/map-area.test.js, and `projection`/`layers` in mapml-viewer/general/mapml-viewer.js's 'Initial map element extent'.
+- L69 "MapML children resolve the web-map as their viewer"
+  behaviour: a web-map's `<map-layer>`, `<map-feature>` and `<map-input>` children resolve the web-map as their map.
+  verdict: SUPERSEDED
+  evidence: test/e2e/elements/map-feature/feature-in-shadow-root.test.js:65 "map-feature getMapEl() works in shadow root"; test/e2e/elements/map-input/map-input-in-shadow-root.test.js:59 "map-input getMapEl() works in shadow root"; test/e2e/elements/map-link/map-link-in-shadow-root.test.js:85 "map-link getMapEl() works in shadow root"
+- L90 "hides light-DOM MapML children"
+  behaviour: a web-map's light-DOM MapML children (`<map-layer>` etc.) are not displayed. MapML.js applies `[is="web-map"] > :not(area):not(.mapml-web-map) { display: none }`.
+  verdict: UNCOVERED
+  evidence: none
+  gap: add to test/e2e/mapml-viewer/general/mapml-viewer.js (shared by both viewer elements): light-DOM `<map-layer>`/`<map-feature>` children are hidden (Playwright `toBeHidden`), and for web-map an `<area>` child is not hidden.
+- L98 "tears down the render root on disconnect"
+  behaviour: removing a web-map tears it down cleanly. The port's assertion is vacuous: once the map is detached its locator matches nothing anyway.
+  verdict: SUPERSEDED
+  evidence: test/e2e/api/general/domApi.js:158 "Remove map from DOM, add it back in"
+FILE-VERDICT: split: delete L29, L69, L98; move L37 and L90, then delete them
+
+SHARED:
+- new: test/e2e/elements/map-link/map-link-style.test.js (alternate styles radio group, initially checked self style, switching styles reloads `src`, no group for a single style link). Serves MapML-OpenLayers test/map-link-style.test.js L48/L57/L63 and MapML-MapLibre tests/map-link-style.spec.ts L103/L131/L148/L204. Needs a CONTRACT.md "Layer control" bullet on style choices.
+- new: test/e2e/elements/map-area/map-area.test.js (shapes at pixel coords, CSS-derived style, above layers, click follows href, no-href inert, removal, poster hidden, `web-map.areas`). Serves all of MapML-OpenLayers test/map-area.test.js and MapML-MapLibre tests/map-area.spec.ts except its PORT-ONLY L132/L158, plus web-map.spec.ts L37's `areas`. Needs a new CONTRACT.md section.

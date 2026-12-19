@@ -22,6 +22,12 @@ inputs:
   commit_msg:
     description: 'The commit message'
     required: false
+  # Experiments' dist/ holds the MapML.js release folders and gcds-ext-map/,
+  # which gcds-ext-map publishes there itself (npm run experiments), so
+  # sync.yml syncs experiments with preserve: 'gcds-ext-map' to keep it.
+  preserve:
+    description: 'Space-separated names in the destination folder to keep instead of removing'
+    required: false
 runs:
   using: 'docker'
   image: 'Dockerfile'
@@ -33,6 +39,7 @@ runs:
     - ${{ inputs.user_name }}
     - ${{ inputs.destination_branch }}
     - ${{ inputs.commit_msg }}
+    - ${{ inputs.preserve }}
 branding:
   icon: 'git-commit'
   color: 'green'

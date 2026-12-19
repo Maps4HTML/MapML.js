@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>&lt;map-style&gt; demo</title>
+    <script type="module" src="../src/index.ts"></script>
+    <style>
+      html, body { height: 100%; }
+      * { margin: 0; padding: 0; }
+      mapml-viewer:defined {
+        max-width: 100%;
+        width: 100%;
+        height: 100%;
+        border: none;
+        vertical-align: middle;
+      }
+      mapml-viewer:not(:defined) > * { display: none; }
+      map-layer { display: none; }
+    </style>
+  </head>
+  <body>
+    <mapml-viewer projection="OSMTILE" zoom="3" lat="45.4" lon="-75.7" controls data-testid="viewer">
+      <map-layer label="Coloured shapes" checked>
+        <!-- Track B: class-selector paint. `.a` polygons paint red;
+             `.b` polygons paint green; `.c` line paints thick orange;
+             `.d` point paints as a large purple circle. -->
+        <map-style hidden>
+          .a {
+            fill: #d7191c;
+            fill-opacity: 0.6;
+            stroke: white;
+            stroke-width: 2;
+          }
+          .b {
+            fill: #1a9641;
+            fill-opacity: 0.6;
+            stroke: white;
+            stroke-width: 2;
+          }
+          .c {
+            stroke: #fdae61;
+            stroke-width: 6;
+          }
+          .d {
+            fill: #7b3294;
+            color: #7b3294;
+            stroke: white;
+            stroke-width: 3;
+            r: 10;
+          }
+        </map-style>
+
+        <map-feature class="a">
+          <map-featurecaption>Red polygon</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-polygon>
+              <map-coordinates>-80 46 -70 46 -70 50 -80 50 -80 46</map-coordinates>
+            </map-polygon>
+          </map-geometry>
+          <map-properties><h3>Red polygon</h3><p>Styled via <code>.a { fill: #d7191c }</code></p></map-properties>
+        </map-feature>
+
+        <map-feature class="b">
+          <map-featurecaption>Green polygon</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-polygon>
+              <map-coordinates>-90 40 -80 40 -80 44 -90 44 -90 40</map-coordinates>
+            </map-polygon>
+          </map-geometry>
+          <map-properties><h3>Green polygon</h3></map-properties>
+        </map-feature>
+
+        <map-feature class="c">
+          <map-featurecaption>Orange linestring</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-linestring>
+              <map-coordinates>-95 42 -85 45 -75 42 -65 45</map-coordinates>
+            </map-linestring>
+          </map-geometry>
+        </map-feature>
+
+        <map-feature class="d">
+          <map-featurecaption>Purple point</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-point>
+              <map-coordinates>-75.7 45.4</map-coordinates>
+            </map-point>
+          </map-geometry>
+          <map-properties><h3>Purple point</h3></map-properties>
+        </map-feature>
+
+        <map-feature>
+          <map-featurecaption>Unclassed default polygon</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-polygon>
+              <map-coordinates>-100 46 -95 46 -95 50 -100 50 -100 46</map-coordinates>
+            </map-polygon>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

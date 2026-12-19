@@ -1,0 +1,29 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+    <map-head>
+        <map-title>A tile between two features</map-title>
+        <map-meta name="projection" content="CBMTILE"></map-meta>
+    </map-head>
+    <map-body>
+        <!-- Fetched as a features response and as a text/mapml tile (column
+             3, row 4 at zoom 0). Drawn in DOM order: the red tile covers the
+             feature before it and the feature after it covers the tile.
+             The features are styled by their page's <map-style>. -->
+        <map-feature class="under" zoom="0">
+            <map-featurecaption>Under the tile</map-featurecaption>
+            <map-geometry cs="tilematrix">
+                <map-polygon>
+                    <map-coordinates>3.1 4.1 3.4 4.1 3.4 4.9 3.1 4.9 3.1 4.1</map-coordinates>
+                </map-polygon>
+            </map-geometry>
+        </map-feature>
+        <map-tile zoom="0" row="4" col="3" src="/tiles/red-tile.png"></map-tile>
+        <map-feature class="over" zoom="0">
+            <map-featurecaption>Over the tile</map-featurecaption>
+            <map-geometry cs="tilematrix">
+                <map-polygon>
+                    <map-coordinates>3.6 4.1 3.9 4.1 3.9 4.9 3.6 4.9 3.6 4.1</map-coordinates>
+                </map-polygon>
+            </map-geometry>
+        </map-feature>
+    </map-body>
+</mapml->

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>multipleExtentsOpacityCBMTILE.html</title>
+    <!-- CBMTILE counterpart of multipleExtentsOpacity.html: the same layer
+         and hidden extents, each drawing the local CBMT tiles. -->
+    <script type="module" src="./mapml.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      map-layer {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <mapml-viewer style="width: 500px;height: 500px;" zoom="2" lon="-92" lat="47" controls projection="CBMTILE">
+      <map-layer opacity="0.5" label="National Geographic" checked>
+        <map-extent opacity="0.9" label="National Geographic" units="CBMTILE" checked hidden>
+          <map-input name="zoomLevel" type="zoom" value="3" min="0" max="3"></map-input>
+          <map-input name="row" type="location" axis="row" units="tilematrix" min="16" max="20"></map-input>
+          <map-input name="col" type="location" axis="column" units="tilematrix" min="14" max="19"></map-input>
+          <map-link rel="tile" tref="/data/cbmt/{zoomLevel}/c{col}_r{row}.png"></map-link>
+        </map-extent>
+        <map-extent opacity="0.3" label="Labelled Imagery" units="CBMTILE" checked hidden>
+          <map-input name="zoomLevel" type="zoom" value="3" min="0" max="3"></map-input>
+          <map-input name="row" type="location" axis="row" units="tilematrix" min="16" max="20"></map-input>
+          <map-input name="col" type="location" axis="column" units="tilematrix" min="14" max="19"></map-input>
+          <map-link rel="tile" tref="/data/cbmt/{zoomLevel}/c{col}_r{row}.png"></map-link>
+        </map-extent>
+        <map-extent opacity="0.2" label="Imagery" units="CBMTILE" checked hidden>
+          <map-input name="zoomLevel" type="zoom" value="3" min="0" max="3"></map-input>
+          <map-input name="row" type="location" axis="row" units="tilematrix" min="16" max="20"></map-input>
+          <map-input name="col" type="location" axis="column" units="tilematrix" min="14" max="19"></map-input>
+          <map-link rel="tile" tref="/data/cbmt/{zoomLevel}/c{col}_r{row}.png"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

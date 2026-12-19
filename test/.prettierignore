@@ -1,0 +1,7 @@
+# Upstream MapML.js e2e specs and fixtures: keep them byte-identical to
+# upstream so they diff 1:1.
+e2e/
+dist/
+reports/
+test-results/
+docs/history/

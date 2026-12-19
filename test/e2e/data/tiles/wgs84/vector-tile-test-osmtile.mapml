@@ -1,0 +1,21 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+    <map-head>
+        <map-title>World Countries - WGS84</map-title>
+        <!-- The OSMTILE counterpart of vector-tile-test.mapml, for
+             core/linkTypes.test.js: the same WGS84 layer, but its alternate
+             is in OSMTILE, so linking to it from an OSMTILE map negotiates
+             the projection as vector-tile-test.mapml does from a CBMTILE
+             one. -->
+        <map-meta charset="utf-8"></map-meta>
+        <map-meta name="zoom" content="min=0,max=5"></map-meta>
+        <map-link href="osmtile/us_pop_density_osmtile.mapml" rel="alternate" projection="OSMTILE" ></map-link>
+   </map-head>
+   <map-body>
+        <map-extent units="WGS84" checked="checked" hidden="hidden">
+            <map-input name="zoomLevel" type="zoom" min="0" max="2" value="0"></map-input>
+            <map-input name="row" type="location" axis="row" units="tilematrix" min="0" max="5"></map-input>
+            <map-input name="col" type="location" axis="column" units="tilematrix" min="0" max="5"></map-input>
+            <map-link rel='tile' type='text/mapml' title='Tiles for ne_10m_admin_0_countries (as MapML)' tref='wgs84/{zoomLevel}/r{row}_c{col}.mapml'></map-link>
+        </map-extent>
+    </map-body>
+</mapml->

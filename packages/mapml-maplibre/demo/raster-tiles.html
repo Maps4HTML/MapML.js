@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>raster-tiles fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      Center is intentionally off-equator at zoom=3 so the visible y row
+      range is asymmetric under the TMS inversion `y' = (2^z - 1) - y`.
+      A symmetric range (e.g. centered on the equator) makes the xyz and
+      tms y-sets equal, which would let a broken `tms` implementation
+      pass the tile-set comparison.
+    -->
+    <mapml-viewer projection="OSMTILE" lat="70" lon="0" zoom="3" controls>
+      <!-- XYZ layer using author-named template variables (level/col/row),
+           targeting a fake host so requests are observable without hitting
+           a real tile server. -->
+      <map-layer data-testid="lyr-xyz" label="XYZ" checked>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="level" type="zoom" min="0" max="6"></map-input>
+          <map-input name="col" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="row" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            type="image/png"
+            tref="https://xyz.example.test/{level}/{col}/{row}.png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+
+      <!-- Same template, but with the `tms` attribute. MapLibre should
+           request the y-flipped row for each (z, x) pair. -->
+      <map-layer data-testid="lyr-tms" label="TMS" checked>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="6"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            type="image/png"
+            tms
+            tref="https://tms.example.test/{z}/{x}/{y}.png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+
+    <!-- Templates used by the warn-and-skip tests. Cloned into the
+         viewer at runtime so each test can observe the resulting
+         console warning and assert that no renderer layer was added. -->
+    <template data-testid="bad-type">
+      <map-layer data-testid="lyr-badtype" label="BadType" checked>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="6"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            type="application/json"
+            tref="https://badtype.example.test/{z}/{x}/{y}.json"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </template>
+
+    <template data-testid="bad-axis">
+      <map-layer data-testid="lyr-badaxis" label="BadAxis" checked>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="6"></map-input>
+          <map-input name="lon" type="location" axis="longitude" units="gcrs"></map-input>
+          <map-input name="lat" type="location" axis="latitude" units="gcrs"></map-input>
+          <map-link
+            rel="tile"
+            type="image/png"
+            tref="https://badaxis.example.test/{z}/{lon}/{lat}.png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </template>
+  </body>
+</html>

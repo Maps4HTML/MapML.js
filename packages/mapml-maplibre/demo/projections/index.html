@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Phase 0 spike — MapML projections on MapLibre addProjection</title>
+    <style>
+      body { margin: 0; font: 13px system-ui, sans-serif; display: flex; }
+      #map { width: 800px; height: 600px; flex: none; }
+      #out { margin: 0; padding: 8px; height: 600px; overflow: auto; flex: 1; }
+      nav { position: absolute; top: 4px; left: 4px; z-index: 2; background: #fffc; padding: 2px 6px; }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="?proj=CBMTILE">CBMTILE</a> ·
+      <a href="?proj=APSTILE">APSTILE</a> ·
+      <a href="?proj=WGS84">WGS84</a>
+    </nav>
+    <div id="map"></div>
+    <pre id="out">running…</pre>
+    <script type="module" src="./spike.ts"></script>
+  </body>
+</html>

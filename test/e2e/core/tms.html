@@ -1,28 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <title>Painting Example</title>
-        <meta charset="UTF-8">
-            <script type="module" src="mapml.js"></script>
-         <style>
-           html {height: 100%} body {height: inherit} * {margin: 0;padding: 0;}
-        </style>
-    </head>
-    <body>
-        <mapml-viewer style="width: 600px;height:600px" projection="WGS84" zoom="1" lat="-10" lon="-112" controls>
- 
-            <map-layer label="Inline Countries" checked>
-                <map-meta name="zoom" content="min=0,max=4"></map-meta>
-                <map-extent units="WGS84" checked hidden>
-                    <map-input name="zoomLevel" type="zoom" value="1" min="0" max="4"></map-input>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TMS tile rows (WGS84)</title>
+  <script type="module" src="mapml.js"></script>
+  <style>
+    body { margin: 0; display: grid; grid-template-columns: repeat(4, 300px); gap: 10px; }
+    map-layer { display: none; }
+  </style>
+</head>
+<body>
+<!-- Four viewers showing the same view of a painting (Henri Rousseau, The
+     Banks of the Bièvre near Bicêtre, public domain), tiled by
+     maps4html.org/TiledArt-Rousseau as a Tile Map Service: its rows count
+     up from the bottom, so at zoom 1 row 1 is the top (the sky) and row 0
+     the bottom; the four of them are the western hemisphere, at zoom 1,
+     in WGS84 as in OSMTILE (where they are the world). #tms requests them
+     with a tms link; #reference places each tile with a <map-tile> at its
+     top-origin row. #xyz uses the same link without tms, which takes the
+     rows as counting down from the top, drawing the painting with its
+     halves swapped, as #swapped places them. -->
 
-                    <map-input name="row" type="location" axis="row" units="tilematrix" min="0" max="2"></map-input>
-                    <map-input name="col" type="location" axis="column" units="tilematrix" min="0" max="2"></map-input>
+<mapml-viewer id="tms" projection="WGS84" zoom="1" lat="0" lon="-90" width="300" height="300">
+  <map-layer label="TMS tiles" checked>
+    <map-meta name="zoom" content="min=0,max=4"></map-meta>
+    <map-extent units="WGS84" checked hidden>
+      <map-input name="zoomLevel" type="zoom" value="1" min="0" max="4"></map-input>
+      <map-input name="row" type="location" axis="row" units="tilematrix" min="0" max="2"></map-input>
+      <map-input name="col" type="location" axis="column" units="tilematrix" min="0" max="2"></map-input>
+      <map-link tms rel="tile" tref="tiles/tms/{zoomLevel}/{col}/{row}.png"></map-link>
+    </map-extent>
+  </map-layer>
+</mapml-viewer>
 
-                    <map-link tms rel="tile" tref="https://maps4html.org/TiledArt-Rousseau/TheBanksOfTheBièvreNearBicêtre/{zoomLevel}/{col}/{row}.png" ></map-link>
+<mapml-viewer id="reference" projection="WGS84" zoom="1" lat="0" lon="-90" width="300" height="300">
+  <map-layer label="The same tiles, placed" checked>
+    <map-meta name="zoom" content="min=0,max=4"></map-meta>
+    <map-meta name="projection" content="WGS84"></map-meta>
+    <map-tile zoom="1" row="0" col="0" src="tiles/tms/1/0/1.png"></map-tile>
+    <map-tile zoom="1" row="0" col="1" src="tiles/tms/1/1/1.png"></map-tile>
+    <map-tile zoom="1" row="1" col="0" src="tiles/tms/1/0/0.png"></map-tile>
+    <map-tile zoom="1" row="1" col="1" src="tiles/tms/1/1/0.png"></map-tile>
+  </map-layer>
+</mapml-viewer>
 
-                </map-extent>
-            </map-layer>
-        </mapml-viewer>
-    </body>
+<mapml-viewer id="xyz" projection="WGS84" zoom="1" lat="0" lon="-90" width="300" height="300">
+  <map-layer label="The same link, without tms" checked>
+    <map-meta name="zoom" content="min=0,max=4"></map-meta>
+    <map-extent units="WGS84" checked hidden>
+      <map-input name="zoomLevel" type="zoom" value="1" min="0" max="4"></map-input>
+      <map-input name="row" type="location" axis="row" units="tilematrix" min="0" max="2"></map-input>
+      <map-input name="col" type="location" axis="column" units="tilematrix" min="0" max="2"></map-input>
+      <map-link rel="tile" tref="tiles/tms/{zoomLevel}/{col}/{row}.png"></map-link>
+    </map-extent>
+  </map-layer>
+</mapml-viewer>
+
+<mapml-viewer id="swapped" projection="WGS84" zoom="1" lat="0" lon="-90" width="300" height="300">
+  <map-layer label="The same tiles, rows swapped" checked>
+    <map-meta name="zoom" content="min=0,max=4"></map-meta>
+    <map-meta name="projection" content="WGS84"></map-meta>
+    <map-tile zoom="1" row="0" col="0" src="tiles/tms/1/0/0.png"></map-tile>
+    <map-tile zoom="1" row="0" col="1" src="tiles/tms/1/1/0.png"></map-tile>
+    <map-tile zoom="1" row="1" col="0" src="tiles/tms/1/0/1.png"></map-tile>
+    <map-tile zoom="1" row="1" col="1" src="tiles/tms/1/1/1.png"></map-tile>
+  </map-layer>
+</mapml-viewer>
+
+</body>
 </html>

@@ -1,0 +1,12 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-title>Map-a target layer with an extent</map-title>
+    <map-meta charset="utf-8"></map-meta>
+    <map-meta http-equiv="Content-Type" content="text/mapml"></map-meta>
+    <map-meta name="projection" content="OSMTILE"></map-meta>
+    <map-meta name="zoom" content="min=0,max=10"></map-meta>
+    <map-meta name="extent" content="top-left-longitude=-100,top-left-latitude=50,bottom-right-longitude=-90,bottom-right-latitude=40"></map-meta>
+  </map-head>
+  <map-body>
+  </map-body>
+</mapml->

@@ -10,7 +10,12 @@
 <body>
 	<mapml-viewer>
 		<map-layer label="Rectangle" checked>
-			<map-feature>
+			<!-- A colour nothing else on the map has, so projectionDefault.test.js
+			     can find where the rectangle is drawn. -->
+			<map-style>
+				.rectangle { fill: rgb(255, 0, 255); fill-opacity: 1; stroke: none; }
+			</map-style>
+			<map-feature class="rectangle">
 				<map-featurecaption>Rectangle</map-featurecaption>
 				<map-geometry>
 					<map-polygon>

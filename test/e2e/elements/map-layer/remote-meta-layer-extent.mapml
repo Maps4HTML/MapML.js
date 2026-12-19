@@ -1,0 +1,16 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-title>Remote content with extent and zoom metas</map-title>
+    <!-- Larger than the extent's inputs, and a wider zoom range -->
+    <map-meta name="extent" content="top-left-easting=-5329325, top-left-northing=5643026, bottom-right-easting=5915489, bottom-right-northing=-5601788"></map-meta>
+    <map-meta name="zoom" content="min=5,max=21"></map-meta>
+  </map-head>
+  <map-body>
+    <map-extent units="CBMTILE" checked="checked">
+      <map-input name="z" type="zoom" value="17" min="3" max="17"></map-input>
+      <map-input name="y" type="location" units="tilematrix" axis="row" min="31000" max="34000"></map-input>
+      <map-input name="x" type="location" units="tilematrix" axis="column" min="27000" max="30000"></map-input>
+      <map-link rel="tile" tref="dummy/arcgis/rest/services/BaseMaps/CBMT3978/MapServer/tile/{z}/{y}/{x}"></map-link>
+    </map-extent>
+  </map-body>
+</mapml->

@@ -1,150 +1,178 @@
-// MOVED to mapml-test: test/e2e/core/searchCustomHandler.test.js (see mapml-test docs/PLAN.md)
-import { test, expect, chromium } from '@playwright/test';
+// Converted for all implementations (mapml-test docs/PLAN.md). Upstream:
+// MapML.js test/e2e/core/searchCustomHandler.test.js. Upstream ran in one
+// persistent context where each test went on from the panel state the
+// previous one left, slept for the debounce and panel transitions, and read
+// the map centre from Leaflet (viewer._map). Here each test loads its own page
+// (D4) and waits for what it needs, finds the control through the contract
+// (CONTRACT.md, "Search control"), and reads the map's view from the viewer's
+// lat, lon and zoom; in CBMTILE on upstream's fixture and again in OSMTILE
+// (D3) on searchCustomHandlerOSMTILE.html. Added: a suggestion's value is
+// searched for without moving the map, Escape from a result returns to the
+// input, and (moved in from MapML-MapLibre tests/search-control.spec.ts) an
+// item with a point and no bbox centres the map on it at zoom 14.
+import { test, expect } from '@playwright/test';
+import { requires } from '../../helpers/capabilities.js';
+import {
+  countRequests,
+  expectCentredOn,
+  expectFittedTo,
+  expectSearchEnabled,
+  openSearchPage,
+  openSearchPanel,
+  searchInput,
+  searchResults,
+  viewOf
+} from '../../helpers/search.js';
 
-test.describe('Search custom handler tests', () => {
-  let page;
-  let context;
-  test.beforeAll(async () => {
-    context = await chromium.launchPersistentContext('');
-    page =
-      context.pages().find((page) => page.url() === 'about:blank') ||
-      (await context.newPage());
-    await page.goto('searchCustomHandler.html', { waitUntil: 'networkidle' });
-    await page.waitForTimeout(1000);
-  });
-  test.afterAll(async () => {
-    await context.close();
-  });
+const PROJECTIONS = {
+  CBMTILE: 'searchCustomHandler.html',
+  OSMTILE: 'searchCustomHandlerOSMTILE.html'
+};
 
-  test('Search button is enabled when layer has search link', async () => {
-    let disabled = await page.$eval('.mapml-search-button', (btn) =>
-      btn.getAttribute('aria-disabled')
-    );
-    expect(disabled).toBe('false');
-  });
+// test/server.js: /geonames/suggestions and /geonames/search.
+const SUGGESTIONS = ['Ottawa', 'Arctic Ocean', 'Atlantic Ocean'];
+const OTTAWA_BBOX = [-76.3631149, 44.9445516, -75.2324963, 45.544859];
+const START_ZOOM = 5;
 
-  test('Custom suggestions handler renders geonames item names', async () => {
-    // Open the panel
-    await page.click('.mapml-search-button');
-    await page.waitForTimeout(400);
-    // Type a query
-    await page.fill('.mapml-search-input', 'Ottawa');
-    // Wait for debounce + fetch + custom handler
-    await page.waitForSelector('.mapml-search-result', { timeout: 5000 });
-    let texts = await page.$$eval('.mapml-search-result', (btns) =>
-      btns.map((b) => b.textContent)
-    );
-    expect(texts).toEqual(['Ottawa', 'Arctic Ocean', 'Atlantic Ocean']);
-  });
+async function suggest(page) {
+  await openSearchPanel(page);
+  await searchInput(page).fill('Ottawa');
+  await expect(searchResults(page)).toHaveText(SUGGESTIONS);
+}
 
-  test('Default suggestions handler does NOT run', async () => {
-    // If default handler ran, results would show display_name (GeoJSON format)
-    // Custom handler shows just the name from geonames items
-    let texts = await page.$$eval('.mapml-search-result', (btns) =>
-      btns.map((b) => b.textContent)
-    );
-    // None should contain comma-separated address (default handler pattern)
-    for (let text of texts) {
-      expect(text).not.toContain(',');
+async function search(page) {
+  await openSearchPanel(page);
+  await searchInput(page).fill('Ottawa');
+  await searchInput(page).press('Enter');
+  await expect(searchResults(page)).toHaveText(['Ottawa']);
+}
+
+for (const [projection, file] of Object.entries(PROJECTIONS)) {
+  test.describe(
+    `Search custom handler tests (${projection})`,
+    { tag: `@${projection}` },
+    () => {
+      requires(test, projection);
+
+      test.beforeEach(async ({ page }) => {
+        await openSearchPage(page, file);
+      });
+
+      test('Search button is enabled when layer has search link', async ({
+        page
+      }) => {
+        await expectSearchEnabled(page);
+      });
+
+      test('Custom suggestions handler renders geonames item names', async ({
+        page
+      }) => {
+        await suggest(page);
+      });
+
+      test('Default suggestions handler does NOT run', async ({ page }) => {
+        await suggest(page);
+        // The default handler can't read geonames items; had it run after
+        // the custom one, the list would be empty.
+        await page.waitForTimeout(300);
+        await expect(searchResults(page)).toHaveText(SUGGESTIONS);
+        // None should contain comma-separated address (default handler pattern)
+        for (const text of await searchResults(page).allTextContents()) {
+          expect(text).not.toContain(',');
+        }
+      });
+
+      test('Clicking a suggestion triggers a search (not direct navigation)', async ({
+        page
+      }) => {
+        const searches = countRequests(page, '/geonames/search');
+        await suggest(page);
+        const before = await viewOf(page);
+        // Ottawa (first result) has a `value`, so it re-searches
+        await searchResults(page).first().click();
+        // The search handler renders results without `value`, so these are
+        // navigable results (search endpoint returns 1 result: "Ottawa")
+        await expect(searchResults(page)).toHaveText(['Ottawa']);
+        await expect(searchInput(page)).toHaveValue('Ottawa');
+        expect(searches).toHaveLength(1);
+        expect(searches[0]).toContain('q=Ottawa');
+        expect(await viewOf(page)).toEqual(before);
+      });
+
+      test('Custom search handler renders geonames items on Enter', async ({
+        page
+      }) => {
+        await search(page);
+      });
+
+      test('Clicking a search result moves the map', async ({ page }) => {
+        await search(page);
+        await searchResults(page).first().click();
+        // Ottawa bbox center is roughly (45.24, -75.8)
+        await expectFittedTo(page, OTTAWA_BBOX, START_ZOOM);
+      });
+
+      test('Clicking an item with a point and no bbox centres the map on it at zoom 14', async ({
+        page
+      }) => {
+        // Runs after the fixture's handler, so its items win.
+        await page.evaluate(() =>
+          document
+            .querySelector('[data-testid=viewer]')
+            .addEventListener('mapsearch', (e) =>
+              e.detail.setResults([{ text: 'Point', lat: 45.5, lng: -75.5 }])
+            )
+        );
+        await openSearchPanel(page);
+        await searchInput(page).fill('Ottawa');
+        await searchInput(page).press('Enter');
+        await expect(searchResults(page)).toHaveText(['Point']);
+        await searchResults(page).first().click();
+        await expectCentredOn(page, { lat: 45.5, lon: -75.5 }, 14);
+      });
+
+      test('Arrow keys navigate between results in the dropdown', async ({
+        page
+      }) => {
+        await suggest(page);
+        const result = (i) => searchResults(page).nth(i);
+
+        // ArrowDown from input → first result
+        await searchInput(page).press('ArrowDown');
+        await expect(result(0)).toBeFocused();
+
+        // ArrowDown → second result
+        await page.keyboard.press('ArrowDown');
+        await expect(result(1)).toBeFocused();
+
+        // ArrowDown → third result
+        await page.keyboard.press('ArrowDown');
+        await expect(result(2)).toBeFocused();
+
+        // ArrowDown at end → stays on last result (no wrap)
+        await page.keyboard.press('ArrowDown');
+        await expect(result(2)).toBeFocused();
+
+        // ArrowUp → back to second
+        await page.keyboard.press('ArrowUp');
+        await expect(result(1)).toBeFocused();
+
+        // ArrowUp → back to first
+        await page.keyboard.press('ArrowUp');
+        await expect(result(0)).toBeFocused();
+
+        // ArrowUp from first result → focus returns to input
+        await page.keyboard.press('ArrowUp');
+        await expect(searchInput(page)).toBeFocused();
+
+        // Escape from a result → focus returns to input, results kept
+        await searchInput(page).press('ArrowDown');
+        await page.keyboard.press('ArrowDown');
+        await expect(result(1)).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(searchInput(page)).toBeFocused();
+        await expect(searchResults(page)).toHaveText(SUGGESTIONS);
+      });
     }
-  });
-
-  test('Clicking a suggestion triggers a search (not direct navigation)', async () => {
-    // Click Ottawa (first result — has `value`, so it re-searches)
-    await page.click('.mapml-search-result:first-child');
-    // Wait for the search to complete and render results
-    await page.waitForSelector('.mapml-search-result', { timeout: 5000 });
-    await page.waitForTimeout(300);
-    // The search handler renders results without `value`, so these are
-    // navigable results (search endpoint returns 1 result: "Ottawa")
-    let texts = await page.$$eval('.mapml-search-result', (btns) =>
-      btns.map((b) => b.textContent)
-    );
-    expect(texts).toEqual(['Ottawa']);
-  });
-
-  test('Custom search handler renders geonames items on Enter', async () => {
-    // Close and re-open the panel for a fresh search
-    await page.click('.mapml-search-close');
-    await page.waitForTimeout(400);
-    await page.click('.mapml-search-button');
-    await page.waitForTimeout(400);
-    // Type and press Enter for search
-    await page.fill('.mapml-search-input', 'Ottawa');
-    await page.press('.mapml-search-input', 'Enter');
-    // Wait for search results
-    await page.waitForSelector('.mapml-search-result', { timeout: 5000 });
-    await page.waitForTimeout(300);
-    let texts = await page.$$eval('.mapml-search-result', (btns) =>
-      btns.map((b) => b.textContent)
-    );
-    // Search endpoint returns 1 result
-    expect(texts).toEqual(['Ottawa']);
-  });
-
-  test('Clicking a search result moves the map', async () => {
-    await page.click('.mapml-search-result:first-child');
-    await page.waitForTimeout(500);
-    let center = await page.$eval('[data-testid=viewer]', (viewer) => {
-      let map = viewer._map;
-      return { lat: map.getCenter().lat, lng: map.getCenter().lng };
-    });
-    // Ottawa bbox center is roughly (45.24, -75.8)
-    expect(center.lat).toBeCloseTo(45.24, 0);
-    expect(center.lng).toBeCloseTo(-75.8, 0);
-  });
-
-  test('Arrow keys navigate between results in the dropdown', async () => {
-    // Ensure clean state: reload the page
-    await page.goto('searchCustomHandler.html', { waitUntil: 'networkidle' });
-    await page.waitForTimeout(1000);
-
-    // Open the panel and get suggestions (3 items)
-    await page.click('.mapml-search-button');
-    await page.waitForTimeout(400);
-    await page.fill('.mapml-search-input', 'Ottawa');
-    await page.waitForSelector('.mapml-search-result', { timeout: 5000 });
-
-    // Helper: get focused element text inside shadow DOM
-    const getFocusedText = () =>
-      page.evaluate(() => {
-        const viewer = document.querySelector('[data-testid=viewer]');
-        const active = viewer.shadowRoot?.activeElement;
-        return active?.textContent ?? null;
-      });
-    const getFocusedTag = () =>
-      page.evaluate(() => {
-        const viewer = document.querySelector('[data-testid=viewer]');
-        const active = viewer.shadowRoot?.activeElement;
-        return active?.tagName?.toLowerCase() ?? null;
-      });
-
-    // ArrowDown from input → first result
-    await page.press('.mapml-search-input', 'ArrowDown');
-    expect(await getFocusedText()).toBe('Ottawa');
-
-    // ArrowDown → second result
-    await page.keyboard.press('ArrowDown');
-    expect(await getFocusedText()).toBe('Arctic Ocean');
-
-    // ArrowDown → third result
-    await page.keyboard.press('ArrowDown');
-    expect(await getFocusedText()).toBe('Atlantic Ocean');
-
-    // ArrowDown at end → stays on last result (no wrap)
-    await page.keyboard.press('ArrowDown');
-    expect(await getFocusedText()).toBe('Atlantic Ocean');
-
-    // ArrowUp → back to second
-    await page.keyboard.press('ArrowUp');
-    expect(await getFocusedText()).toBe('Arctic Ocean');
-
-    // ArrowUp → back to first
-    await page.keyboard.press('ArrowUp');
-    expect(await getFocusedText()).toBe('Ottawa');
-
-    // ArrowUp from first result → focus returns to input
-    await page.keyboard.press('ArrowUp');
-    expect(await getFocusedTag()).toBe('input');
-  });
-});
+  );
+}

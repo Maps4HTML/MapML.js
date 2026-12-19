@@ -99,6 +99,19 @@
           and the zoom bounds of the projection -->
           <map-link data-testid="inline-link3" rel="image" tref="images/toporama_en.jpg?service=WMS&version=1.3.0&request=GetMap&bbox={xmin3},{ymin3},{xmax3},{ymax3}&width={w3}&height={h3}&layers=FBP_FuelLayer_wBurnScars&CRS=EPSG:3857&format=image/png&transparent=true"></map-link>
         </map-extent>
+        <map-extent units="OSMTILE" hidden="hidden">
+          <!-- no map-meta in scope: this map-input establishes both the
+          zoom bounds and the native zoom bounds of #inline-link5, whose bounds
+          are those of the projection -->
+          <map-input data-testid="inline-image-z5" name="z5" type="zoom" min="3" max="7"></map-input>
+          <map-input name="w5" type="width"></map-input>
+          <map-input name="h5" type="height"></map-input>
+          <map-input name="xmin5" type="location" units="pcrs" axis="easting" position="top-left"></map-input>
+          <map-input name="xmax5" type="location" units="pcrs" axis="easting" position="top-right"></map-input>
+          <map-input name="ymin5" type="location" units="pcrs" axis="northing" position="bottom-left"></map-input>
+          <map-input name="ymax5" type="location" units="pcrs" axis="northing" position="top-left"></map-input>
+          <map-link data-testid="inline-link5" rel="image" tref="images/toporama_en.jpg?service=WMS&version=1.3.0&request=GetMap&bbox={xmin5},{ymin5},{xmax5},{ymax5}&width={w5}&height={h5}&layers=FBP_FuelLayer_wBurnScars&CRS=EPSG:3857&format=image/png&transparent=true&zoom={z5}"></map-link>
+        </map-extent>
       </map-layer>
       <map-layer data-testid="inline-image-queryable" label="inline queryable content" checked>
         <!-- this is a separate layer in order to test that the layer becomes
@@ -126,8 +139,27 @@
       </map-layer>
 <!--          <map-link rel="feature"></map-link>
           <map-link rel="query"></map-link>-->
+      <map-layer data-testid="inline-layer-meta" label="inline layer map-meta" checked>
+        <map-title>Inline WMS image Layer with layer map-meta</map-title>
+        <map-meta data-testid="inline-layer-mm-bounds" name="extent" content="top-left-easting=-8900000, top-left-northing=6400000, bottom-right-easting=-7800000, bottom-right-northing=5000000"></map-meta>
+        <map-meta data-testid="inline-layer-mmz" name="zoom" content="min=4,max=9"></map-meta>
+        <map-extent units="OSMTILE" hidden="hidden">
+          <!-- no map-meta in the extent: #inline-link4 should have the bounds
+          and zoom bounds of the layer's map-meta elements, and the native zoom
+          bounds of #inline-layer-z -->
+          <map-input data-testid="inline-layer-z" name="z4" type="zoom" min="2" max="12"></map-input>
+          <map-input name="w4" type="width"></map-input>
+          <map-input name="h4" type="height"></map-input>
+          <map-input name="xmin4" type="location" units="pcrs" axis="easting" position="top-left"></map-input>
+          <map-input name="xmax4" type="location" units="pcrs" axis="easting" position="top-right"></map-input>
+          <map-input name="ymin4" type="location" units="pcrs" axis="northing" position="bottom-left"></map-input>
+          <map-input name="ymax4" type="location" units="pcrs" axis="northing" position="top-left"></map-input>
+          <map-link data-testid="inline-link4" rel="image" tref="images/toporama_en.jpg?service=WMS&version=1.3.0&request=GetMap&bbox={xmin4},{ymin4},{xmax4},{ymax4}&width={w4}&height={h4}&layers=FBP_FuelLayer_wBurnScars&CRS=EPSG:3857&format=image/png&transparent=true&zoom={z4}"></map-link>
+        </map-extent>
+      </map-layer>
       <map-layer data-testid="remote-image" label="remote non-queryable content" src="remote-non-queryable-layer-map-link.mapml" checked></map-layer>
       <map-layer data-testid="remote-image-queryable" label="remote queryable content" src="remote-queryable-layer-map-link.mapml" checked></map-layer>
+      <map-layer data-testid="remote-layer-meta" label="remote layer map-meta" src="remote-layer-meta-map-link.mapml" checked></map-layer>
     </mapml-viewer>
   </body>
 </html>

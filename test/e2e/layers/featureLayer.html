@@ -42,7 +42,7 @@
         }
       </map-style>
       <map-link id="forth" rel="stylesheet" type="text/css" href="forth.css"></map-link>
-      <map-feature zoom="2" class="refDiff">
+      <map-feature zoom="2" class="refDiff tilematrix">
         <map-featurecaption>Accessible Square</map-featurecaption>
         <map-properties>
           <h1>Test</h1>
@@ -55,7 +55,7 @@
         </map-geometry>
       </map-feature>
 
-      <map-feature zoom="2" class="refDiff">
+      <map-feature zoom="2" class="refDiff pcrs">
         <map-properties>
           <h1>Test</h1>
         </map-properties>
@@ -66,7 +66,7 @@
         </map-geometry>
       </map-feature>
 
-      <map-feature zoom="2" class="refDiff">
+      <map-feature zoom="2" class="refDiff tcrs">
         <map-properties>
           <h1>Test</h1>
         </map-properties>
@@ -137,7 +137,7 @@
     <map-layer id="inline" label="Inline Feature" checked>
       <map-meta name="projection" content="CBMTILE"></map-meta>
       <map-meta name="zoom" content="min=2,max=2"></map-meta>
-      <map-feature zoom="2">
+      <map-feature zoom="2" class="inline">
         <map-geometry cs="tilematrix">
           <map-polygon>
             <map-coordinates>10 10 11 10 11 11 10 11 10 10</map-coordinates>

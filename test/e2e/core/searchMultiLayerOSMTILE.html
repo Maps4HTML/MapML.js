@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Search Multi-Layer Tests (OSMTILE)</title>
+    <script type="module" src="mapml.js"></script>
+  </head>
+  <body>
+    <mapml-viewer
+      data-testid="viewer"
+      projection="OSMTILE"
+      zoom="5"
+      lat="45.4"
+      lon="-75.7"
+      style="width: 600px; height: 400px;"
+      controls
+      controlslist="search"
+    >
+      <map-layer
+        data-testid="layer1"
+        label="Geonames Layer 1"
+        src="/data/osmtile/search-geonames.mapml"
+        checked
+      ></map-layer>
+      <map-layer
+        data-testid="layer2"
+        label="Geonames Layer 2"
+        src="/data/osmtile/search-geonames2.mapml"
+        checked
+      ></map-layer>
+    </mapml-viewer>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const viewer = document.querySelector('[data-testid=viewer]');
+
+        // Custom handler that merges geonames items from all layers
+        // and tags each result with its source layer label. It renders
+        // into the control's results list and moves the map with the
+        // viewer's public API (mapml-test docs/CONTRACT.md, "Search
+        // control").
+        const renderItems = (e) => {
+          e.preventDefault();
+          const container = viewer.shadowRoot.querySelector(
+            '.mapml-search-results'
+          );
+          container.innerHTML = '';
+          for (const { data, layer } of e.detail.responses) {
+            if (!data || !data.items) continue;
+            for (const item of data.items) {
+              const btn = document.createElement('button');
+              btn.className = 'mapml-search-result';
+              btn.setAttribute('type', 'button');
+              btn.dataset.layer = layer.getAttribute('label');
+              btn.textContent = item.name;
+              btn.addEventListener('click', () => {
+                viewer.zoomTo(item.latitude, item.longitude, 10);
+                viewer.shadowRoot.querySelector('.mapml-search-close').click();
+              });
+              container.appendChild(btn);
+            }
+          }
+        };
+        viewer.addEventListener('mapsuggestions', renderItems);
+        viewer.addEventListener('mapsearch', renderItems);
+      });
+    </script>
+  </body>
+</html>

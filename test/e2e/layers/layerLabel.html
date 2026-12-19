@@ -25,9 +25,9 @@
       /* Responsive map. */
       max-width: 100%;
 
-      /* Full viewport. */
+      /* Two viewers, one above the other. */
       width: 100%;
-      height: 100%;
+      height: 50%;
 
       /* Remove default (native-like) border. */
       /* border: none; */
@@ -65,6 +65,23 @@
         <map-meta name="projection" content="CBMTILE"></map-meta>
 		<map-feature zoom="10">
 			<map-properties>Layer with no label</map-properties>
+			<map-geometry cs="gcrs">
+				<map-point>
+					<map-coordinates>-75.866089 45.463020</map-coordinates>
+				</map-point>
+			</map-geometry>
+        </map-feature>
+	</map-layer>
+
+  </mapml-viewer>
+
+  <mapml-viewer lang="fr" projection="CBMTILE" zoom="3" lat="37.176710163979834" lon="-62.070013924549045" controls>
+
+	<!-- Layer without a label, in a French viewer -->
+	<map-layer checked>
+        <map-meta name="projection" content="CBMTILE"></map-meta>
+		<map-feature zoom="10">
+			<map-properties>Couche sans étiquette</map-properties>
 			<map-geometry cs="gcrs">
 				<map-point>
 					<map-coordinates>-75.866089 45.463020</map-coordinates>

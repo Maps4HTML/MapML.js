@@ -1,0 +1,80 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-title>sfdem, streams, roads, restricted, archsites, bugsites</map-title>
+    <map-meta charset="UTF-8"></map-meta>
+    <map-meta content="text/mapml" http-equiv="Content-Type"></map-meta>
+    <map-meta name="projection" content="OSMTILE"></map-meta>
+    <map-meta name="cs" content="pcrs"></map-meta>
+    <map-meta
+      name="extent"
+      content="top-left-easting=-11562867.51,top-left-northing=5543400.92,bottom-right-easting=-11535963.89,bottom-right-northing=5522913.21"
+    ></map-meta>
+    <map-style>
+      .bbox {display:none} .capitals-r1-s1{r:48.0; stroke-opacity:1.0;
+      stroke-dashoffset:0; well-known-name:circle; stroke-width:2.0; opacity:1.0;
+      fill:#000000; fill-opacity:1.0; stroke:#000000; stroke-linecap:butt}
+      .simple_streams-r1-s1{stroke-opacity:1.0; stroke-dashoffset:0;
+      stroke-width:2.0; stroke:#003EBA; stroke-linecap:butt}
+    </map-style>
+  </map-head>
+  <map-body>
+    <map-tile
+      col="1734"
+      row="2964"
+      zoom="13"
+      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    ></map-tile>
+    <map-tile
+      col="1735"
+      row="2964"
+      zoom="13"
+      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    ></map-tile>
+    <map-tile
+      col="1734"
+      row="2965"
+      zoom="13"
+      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    ></map-tile>
+    <map-tile
+      col="1735"
+      row="2965"
+      zoom="13"
+      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    ></map-tile>
+    <map-feature id="streams.7" class="simple_streams-r1-s1" zoom="13">
+      <map-geometry>
+        <map-linestring>
+          <map-coordinates>-1.153890800138339E7 5531146.00276677 -1.153892E7 5531170 -1.15393E7 5531480 -1.153933E7 5531550 -1.153931E7 5531680 -1.153913E7 5531720 -1.153907E7 5531770 -1.153904E7 5531840 -1.153890800138339E7 5531832.23537549</map-coordinates>
+        </map-linestring>
+      </map-geometry>
+      <map-properties>
+        <table xmlns="http://www.w3.org/1999/xhtml">
+          <tbody>
+            <tr>
+              <th scope="row">cat</th>
+              <td itemprop="cat">1</td>
+            </tr>
+          </tbody>
+        </table>
+      </map-properties>
+    </map-feature>
+    <map-feature id="archsites.1" class="capitals-r1-s1" zoom="13">
+      <map-geometry>
+        <map-point>
+          <map-coordinates>-11549408.0 5533201.0</map-coordinates>
+        </map-point>
+      </map-geometry>
+      <map-properties>
+        <table xmlns="http://www.w3.org/1999/xhtml">
+          <tbody>
+            <tr>
+              <th scope="row">cat</th>
+              <td itemprop="cat">2</td>
+            </tr>
+          </tbody>
+        </table>
+      </map-properties>
+    </map-feature>
+  </map-body>
+</mapml->

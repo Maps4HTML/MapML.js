@@ -31,40 +31,32 @@
       "url": "https://github.com/Maps4HTML/MapML.js/graphs/contributors"
     }
   ],
+  "workspaces": [
+    "packages/mapml-leaflet",
+    "packages/mapml-openlayers",
+    "packages/mapml-maplibre",
+    "test"
+  ],
   "scripts": {
-    "test-serve": "node test/server.js",
-    "postinstall": "npx playwright install",
-    "test": "npx playwright test --retries=3 --workers=1"
+    "build": "npm run build -w packages/mapml-leaflet -w packages/mapml-openlayers -w packages/mapml-maplibre && node scripts/dist.mjs",
+    "build:leaflet": "npm run build -w packages/mapml-leaflet && node scripts/dist.mjs leaflet",
+    "build:openlayers": "npm run build -w packages/mapml-openlayers && node scripts/dist.mjs openlayers",
+    "build:maplibre": "npm run build -w packages/mapml-maplibre && node scripts/dist.mjs maplibre",
+    "test": "node test/scripts/run.mjs",
+    "test:leaflet": "node test/scripts/run.mjs leaflet",
+    "test:openlayers": "node test/scripts/run.mjs openlayers",
+    "test:maplibre": "node test/scripts/run.mjs maplibre",
+    "test:unit": "npm run test:unit --workspaces --if-present",
+    "test:packages": "npm run test:unit --workspaces --if-present && npm run test:e2e --workspaces --if-present",
+    "experiments": "node scripts/experiments.mjs",
+    "experiments:copy": "node scripts/experiments.mjs --no-build"
   },
-  "devDependencies": {
-    "@playwright/test": "^1.64.1",
-    "@rollup/plugin-alias": "^5.1.1",
-    "@rollup/plugin-legacy": "^3.0.2",
-    "@rollup/plugin-node-resolve": "^15.2.3",
-    "@rollup/plugin-terser": "^0.4.4",
-    "diff": "^5.1.0",
-    "express": "^4.17.1",
-    "grunt": "^1.4.0",
-    "grunt-contrib-clean": "^2.0.0",
-    "grunt-contrib-concat": "~1.0.0",
-    "grunt-contrib-copy": "~1.0.0",
-    "grunt-contrib-cssmin": "^4.0.0",
-    "grunt-contrib-jshint": "~3.2.0",
-    "grunt-contrib-watch": "~1.1.0",
-    "grunt-html": "^15.2.2",
-    "grunt-prettier": "^2.2.0",
-    "leaflet": "^1.9.4",
-    "leaflet.locatecontrol": "^0.81.1",
-    "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension.git#3b838e8809ae77cdfc551f7b7f80ac134a0ddb4f",
-    "media-query-parser": "file:vendor/media-query-parser",
-    "media-query-solver": "file:vendor/media-query-solver",
-    "path": "^0.12.7",
-    "playwright": "^1.64.1",
-    "proj4": "^2.6.2",
-    "proj4leaflet": "git+https://github.com/Maps4HTML/proj4leaflet.git#es-module",
-    "protomaps-leaflet": "^4.0.1",
-    "rollup": "^3.29.5",
-    "serve-static": "^1.15.0"
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true
   },
   "files": [
     "dist",

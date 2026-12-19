@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>templatedFeaturesOrTilesDrawOrder.html</title>
+    <meta charset="UTF-8">
+    <script type="module" src="mapml.js"></script>
+    <style>
+      map-layer { display: none; }
+    </style>
+  </head>
+  <body>
+    <mapml-viewer data-testid="map" style="width: 500px;height: 500px;" projection="CBMTILE" zoom="0" lat="10.408465" lon="-96.873351">
+      <!-- data/tiles/cbmt/draw-order/0/3/4.mapml as a features response: a feature,
+           a red <map-tile> (column 3, row 4), another feature. -->
+      <map-layer data-testid="test-layer" label="A features response" checked>
+        <map-style>
+          .under, .over { fill: #0000ff; fill-opacity: 1; stroke: none; }
+        </map-style>
+        <map-extent units="CBMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="18" value="0"></map-input>
+          <map-input name="xmin" type="location" units="gcrs" axis="longitude" position="top-left" min="-76" max="-74"></map-input>
+          <map-input name="ymin" type="location" units="gcrs" axis="latitude" position="bottom-right" min="45" max="46"></map-input>
+          <map-input name="xmax" type="location" units="gcrs" axis="longitude" position="bottom-right" min="-76" max="-74"></map-input>
+          <map-input name="ymax" type="location" units="gcrs" axis="latitude" position="top-left" min="45" max="46"></map-input>
+          <map-link data-testid="test-link" rel="features" tref="data/cbmt/draw-order/0/3/4.mapml?{xmin},{ymin},{xmax},{ymax},{z}"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

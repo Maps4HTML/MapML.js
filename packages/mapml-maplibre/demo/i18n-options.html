@@ -1,0 +1,81 @@
+<!doctype html>
+<!--
+  Demo of a <map-options> locale override (tested for every implementation
+  by mapml-test's mapml-viewer/localization.test.js).
+
+  A <template> in <head> wraps the <map-options> element so its JSON
+  innerHTML survives HTML parsing untouched. An inline <script> runs
+  BEFORE the module script and moves the cloned <map-options> into
+  <head> for real, so `applyMapOptionsOverride()` (called at module
+  load time from src/i18n/locale.ts) picks it up and copies the fields
+  into M.options.
+
+  Matches MapML.js's src/mapml/GlobalM.js behaviour exactly:
+    Object.assign(M.options, JSON.parse(mapOptions.innerHTML))
+
+  The viewer uses `lang="browser-language"` so `:lang(en|fr)`
+  does not match — it falls through to `M.options.locale`, which is
+  now the injected bundle. Same escape hatch MapML.js uses so authors
+  can ship arbitrary languages without pre-bundling them.
+
+  The injected `locale` uses recognizable ASCII sentinel strings
+  ("ZZ_*") so the assertions don't depend on any real language.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>i18n <map-options> override fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+      }
+      mapml-viewer {
+        display: block;
+        width: 320px;
+        height: 200px;
+      }
+    </style>
+    <!-- Ordering matters: the template + clone script must run BEFORE
+         the module import, otherwise applyMapOptionsOverride() reads
+         an empty <head> and the override is lost. -->
+    <template data-testid="map-options"
+      ><map-options>{"locale":{"cmBack":"ZZ_Back","cmForward":"ZZ_Forward","cmReload":"ZZ_Reload","cmToggleControls":"ZZ_ToggleCtl","cmToggleDebug":"ZZ_Debug","cmCopyCoords":"ZZ_Copy","cmCopyMapML":"ZZ_CopyMap","cmCopyExtent":"ZZ_CopyExt","cmCopyLocation":"ZZ_CopyLoc","cmPasteLayer":"ZZ_Paste","cmViewSource":"ZZ_ViewSrc","btnFullScreen":"ZZ_FullOn","btnExitFullScreen":"ZZ_FullOff","btnZoomIn":"ZZ_ZoomIn","btnZoomOut":"ZZ_ZoomOut","btnAttribution":"ZZ_Attr","lmZoomToLayer":"ZZ_ZoomLayer","lmCopyLayer":"ZZ_CopyLayer","lmZoomToExtent":"ZZ_ZoomExt","lmCopyExtent":"ZZ_CopyExt","lmLayerSettings":"ZZ_LayerSet","lmRemoveLayer":"ZZ_RmLayer","lmExtentSettings":"ZZ_ExtSet","lmRemoveExtent":"ZZ_RmExt","lcOpacity":"ZZ_Opacity","dfLayer":"ZZ_DefLayer","dfExtent":"ZZ_DefExt"}}</map-options></template>
+    <script>
+      // Move the <map-options> from the <template> into <head> BEFORE
+      // the module script runs. This is the same pattern MapML.js uses
+      // in test/e2e/mapml-viewer/localization.html.
+      const opts = document
+        .querySelector('template[data-testid="map-options"]')
+        .content.firstChild.cloneNode(true);
+      document.head.appendChild(opts);
+    </script>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <mapml-viewer
+      data-testid="browser"
+      lang="browser-language"
+      projection="OSMTILE"
+      zoom="2"
+      lat="0"
+      lon="0"
+      controls
+    >
+      <map-layer label="ZZ_LayerLabel" checked>
+        <map-link
+          rel="license"
+          href="https://www.openstreetmap.org/copyright"
+          title="© OSM"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="19"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link rel="tile" tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

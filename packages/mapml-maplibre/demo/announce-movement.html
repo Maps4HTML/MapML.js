@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>announceMovement fixture</title>
+    <!--
+      Opt into `M.options.announceMovement` before `src/index.ts` runs.
+      `applyMapOptionsOverride()` reads `<map-options>` from `<head>` at
+      module load; matches MapML.js's fixture pattern which uses a
+      script to append the element (browsers move stray unknown
+      elements out of `<head>` during HTML parsing, so we create it
+      programmatically here to keep it in the head).
+    -->
+    <script>
+      const opts = document.createElement('map-options');
+      opts.innerHTML = '{"announceMovement":true}';
+      document.head.appendChild(opts);
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        height: 500px;
+        width: 500px;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      OSMTILE fixture with a narrow declared extent centred on the UK
+      so ArrowLeft pans quickly out of west bounds. `<map-meta name="extent">`
+      pins the aggregate layer bounds that AnnounceMovement compares
+      the map view against; the layer's `<map-meta name="zoom">` gives
+      the map its min/max zoom so we can hit the "At minimum zoom level"
+      boundary case at zoom 0.
+    -->
+    <mapml-viewer
+      data-testid="testviewer"
+      projection="OSMTILE"
+      lat="54"
+      lon="-2"
+      zoom="1"
+      controls
+    >
+      <map-layer data-testid="testlayer" label="UK" checked>
+        <map-meta
+          name="extent"
+          content="top-left-longitude=-11, top-left-latitude=61, bottom-right-longitude=3, bottom-right-latitude=49"
+        ></map-meta>
+        <map-meta name="zoom" content="min=0,max=6"></map-meta>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="6"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

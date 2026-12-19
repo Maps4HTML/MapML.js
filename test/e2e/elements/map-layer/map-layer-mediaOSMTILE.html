@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>&lt;map-layer&gt; media attribute test (OSMTILE)</title>
+    <meta charset="UTF-8">
+    <script type="module" src="mapml.js"></script>
+    <style>
+      html {
+        height: 100%
+      }
+
+      body {
+        height: inherit
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- OSMTILE counterpart of map-layer-media.html: the same two layers, the
+         remote one being OpenStreetMap test tiles with zoom range 0-18 (the
+         role dummy-cbmtile-cbmt.mapml's 0-17 plays there). -->
+    <mapml-viewer data-testid="viewer" style="height: 500px;width:500px;" controls zoom="2" lat="68" lon="-87" projection="OSMTILE">
+      <!-- map loads at z=2, so both layers should be enabled -->
+      <map-layer data-testid="initial-mq" media="(0 <= map-zoom <=3)" checked>
+        <map-title>media query: (0 &lt;= map-zoom &lt;=3)</map-title>
+        <map-meta name="projection" content="OSMTILE"></map-meta>
+        <!-- to be enabled, a map-layer must have in-view content -->
+        <map-feature min="0" max="17"><map-geometry cs="gcrs"><map-point><map-coordinates>-87 68</map-coordinates></map-point></map-geometry></map-feature>
+      </map-layer>
+      <!-- at z=4, only this layer should be enabled -->
+      <map-layer data-testid="no-initial-mq" src="data/osmtile/osmtile-z18.mapml" checked></map-layer>
+    </mapml-viewer>
+  </body>
+</html>

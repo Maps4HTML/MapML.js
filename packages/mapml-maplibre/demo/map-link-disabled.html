@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>&lt;map-link disabled&gt; fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      Fixture for the four `<map-link>` rel types the port implements
+      (`tile`, `image`, `features`, `query`), each covered by the
+      MapML.js `map-link-disabled.test.js` suite. Every layer is
+      `checked` so its rel-specific pipeline runs; the tests then
+      toggle each link's `disabled` attribute and assert the
+      corresponding renderer artefact appears / disappears.
+
+      Fake hosts are intercepted by `page.route` in
+      `tests/map-link-disabled.spec.ts`:
+
+      - `**/tile.example.test/**`      -> 1x1 PNG for tile requests
+      - `**/image.example.test/**`     -> 1x1 PNG for the image source
+      - `**/features.example.test/**`  -> a small MapML fragment
+      - `**/query.example.test/**`     -> a `text/plain` blurb
+        (`text/mapml` would also work; plain is the cheapest)
+
+      All extents are `hidden` so the layer control fieldset doesn't
+      show individual sub-fieldsets (we assert on the viewer's DOM /
+      style, not the control's toggle rows).
+    -->
+    <mapml-viewer projection="OSMTILE" lat="45" lon="-75" zoom="4" controls>
+      <!--
+        rel="tile": raster tile source registered per extent. The
+        `restaurants_templated_link` shape from upstream is folded
+        into the features layer below; here the tile layer stands on
+        its own for the `rel=tile disabled` sub-test.
+      -->
+      <map-layer data-testid="lyr-tile" label="Tile layer" checked>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" min="0" max="18"></map-input>
+          <map-input name="x" type="location" units="tilematrix" axis="column" min="0" max="262143"></map-input>
+          <map-input name="y" type="location" units="tilematrix" axis="row" min="0" max="262143"></map-input>
+          <map-link
+            data-testid="tile-link"
+            rel="tile"
+            tref="https://tile.example.test/{z}/{x}/{y}.png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+
+      <!--
+        rel="image": WMS-per-viewport image source. Corner inputs
+        declare the viewport bbox in PCRS metres; MapLibre requests a
+        fresh image on every moveend.
+      -->
+      <map-layer data-testid="lyr-image" label="Image layer" checked>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" min="0" max="18"></map-input>
+          <map-input name="w" type="width"></map-input>
+          <map-input name="h" type="height"></map-input>
+          <map-input name="xmin" type="location" units="pcrs" axis="easting" position="top-left"></map-input>
+          <map-input name="ymin" type="location" units="pcrs" axis="northing" position="bottom-left"></map-input>
+          <map-input name="xmax" type="location" units="pcrs" axis="easting" position="bottom-right"></map-input>
+          <map-input name="ymax" type="location" units="pcrs" axis="northing" position="top-right"></map-input>
+          <map-link
+            data-testid="image-link"
+            rel="image"
+            tref="https://image.example.test/wms?w={w}&amp;h={h}&amp;bbox={xmin},{ymin},{xmax},{ymax}"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+
+      <!--
+        rel="features" (remote): grafts MapML `<map-feature>`s
+        fetched from the fake host into the link's shadow root. Every
+        moveend re-fetches; disabling the link should wipe the graft
+        and stop future fetches.
+      -->
+      <map-layer data-testid="lyr-features" label="Features layer" checked>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" min="0" max="18"></map-input>
+          <map-input name="w" type="width"></map-input>
+          <map-input name="h" type="height"></map-input>
+          <map-input
+            name="xmin"
+            type="location"
+            units="gcrs"
+            axis="longitude"
+            position="top-left"
+          ></map-input>
+          <map-input
+            name="ymin"
+            type="location"
+            units="gcrs"
+            axis="latitude"
+            position="bottom-left"
+          ></map-input>
+          <map-input
+            name="xmax"
+            type="location"
+            units="gcrs"
+            axis="longitude"
+            position="bottom-right"
+          ></map-input>
+          <map-input
+            name="ymax"
+            type="location"
+            units="gcrs"
+            axis="latitude"
+            position="top-right"
+          ></map-input>
+          <map-link
+            data-testid="features-link"
+            rel="features"
+            tref="https://features.example.test/mapml?z={z}&amp;bbox={xmin},{ymin},{xmax},{ymax}"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+
+      <!--
+        rel="features" (inline): light-DOM `<map-feature>` children of
+        the link. The disabled toggle drops them from the aggregated
+        source without a fetch (there's no `tref`).
+      -->
+      <map-layer data-testid="lyr-inline-features" label="Inline features layer" checked>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-link data-testid="inline-features-link" rel="features">
+            <map-feature id="inline-a">
+              <map-featurecaption>Inline A</map-featurecaption>
+              <map-geometry cs="gcrs">
+                <map-point>
+                  <map-coordinates>-75 45</map-coordinates>
+                </map-point>
+              </map-geometry>
+            </map-feature>
+            <map-feature id="inline-b">
+              <map-featurecaption>Inline B</map-featurecaption>
+              <map-geometry cs="gcrs">
+                <map-point>
+                  <map-coordinates>-74 46</map-coordinates>
+                </map-point>
+              </map-geometry>
+            </map-feature>
+          </map-link>
+        </map-extent>
+      </map-layer>
+
+      <!--
+        rel="query": no renderer layer; a click handler joins the
+        viewer's query-click coordinator. Disabling the link should
+        remove it from the coordinator so a click hits no fetch.
+      -->
+      <map-layer data-testid="lyr-query" label="Query layer" checked>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" min="0" max="18"></map-input>
+          <map-input name="w" type="width"></map-input>
+          <map-input name="h" type="height"></map-input>
+          <map-input name="i" type="location" units="map" axis="i"></map-input>
+          <map-input name="j" type="location" units="map" axis="j"></map-input>
+          <map-input name="xmin" type="location" units="pcrs" axis="easting" position="top-left"></map-input>
+          <map-input name="ymin" type="location" units="pcrs" axis="northing" position="bottom-left"></map-input>
+          <map-input name="xmax" type="location" units="pcrs" axis="easting" position="bottom-right"></map-input>
+          <map-input name="ymax" type="location" units="pcrs" axis="northing" position="top-right"></map-input>
+          <map-link
+            data-testid="query-link"
+            rel="query"
+            tref="https://query.example.test/wms?i={i}&amp;j={j}&amp;w={w}&amp;h={h}&amp;bbox={xmin},{ymin},{xmax},{ymax}"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

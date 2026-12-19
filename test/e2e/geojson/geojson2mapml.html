@@ -31,8 +31,13 @@
 
       <script>
           // --------------------------------------------------------------------------------- //
-        window.onload = function() {
+        window.onload = async function() {
+          // A viewer's API can be relied on once it is defined and its
+          // whenReady() has resolved (docs/CONTRACT.md, "Public API that
+          // specs may use").
+          await customElements.whenDefined('mapml-viewer');
           let mapml = document.getElementById('output'); 
+          await mapml.whenReady();
 
           mapml.geojson2mapml(point);
           mapml.geojson2mapml(line);

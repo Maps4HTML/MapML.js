@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>A web-map with a mapml-viewer fallback</title>
+  <script type="module" src="mapml.js"></script>
+</head>
+
+<body>
+  <!-- The <map> is the viewer; the <mapml-viewer> in it is its JavaScript
+       fallback, for browsers where the <map> doesn't become one (WebKit). The
+       fallback's resources carry a ?fallback query, so its requests show. -->
+  <map is="web-map" data-testid="map" projection="OSMTILE" zoom="2" lat="0" lon="0" width="500" height="300" controls>
+    <map-caption>The map</map-caption>
+    <map-layer label="The map's layer" checked>
+      <map-extent units="OSMTILE" checked hidden>
+        <map-input name="z" type="zoom" value="3" min="2" max="3"></map-input>
+        <map-input name="y" type="location" axis="row" units="tilematrix" min="0" max="7"></map-input>
+        <map-input name="x" type="location" axis="column" units="tilematrix" min="0" max="7"></map-input>
+        <map-link rel="tile" tref="/data/osmtile/{z}/{x}/{y}.png"></map-link>
+      </map-extent>
+    </map-layer>
+    <mapml-viewer data-testid="fallback" projection="OSMTILE" zoom="2" lat="0" lon="0" width="500" height="300" controls>
+      <map-caption>The fallback</map-caption>
+      <map-layer label="The fallback's layer" checked>
+        <map-meta name="projection" content="OSMTILE"></map-meta>
+        <map-style>.fallback-feature { stroke: red; }</map-style>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" value="3" min="2" max="3"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix" min="0" max="7"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix" min="0" max="7"></map-input>
+          <map-link rel="tile" tref="/data/osmtile/{z}/{x}/{y}.png?fallback"></map-link>
+        </map-extent>
+        <map-tile zoom="2" row="1" col="1" src="/data/osmtile/2/1/1.png?fallback"></map-tile>
+        <map-feature class="fallback-feature">
+          <map-featurecaption>A feature</map-featurecaption>
+          <map-geometry>
+            <map-a href="#4,0,0">
+              <map-point><map-coordinates>0 0</map-coordinates></map-point>
+            </map-a>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+      <map-layer label="The fallback's remote layer" src="osmtile.mapml?fallback" checked></map-layer>
+    </mapml-viewer>
+  </map>
+</body>
+
+</html>

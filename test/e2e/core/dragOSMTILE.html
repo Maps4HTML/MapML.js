@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<title>Drag Test</title>
+	<meta charset="UTF-8" >
+	<script type="module" src="mapml.js"></script>
+	<style>
+		html {
+			height: 100%;
+		}
+
+		body,
+		map {
+			height: inherit;
+		}
+
+		* {
+			margin: 0;
+			padding: 0;
+		}
+	</style>
+</head>
+
+<body>
+	<!-- The OSMTILE counterpart of drag.html, for drag.test.js: an opaque base
+	     layer, a layer of static tiles that draws nothing at this zoom, and the
+	     translucent US states, over the same centre. -->
+	<map is="web-map" style="width: 500px;height: 500px;" projection="OSMTILE" zoom="3" lat="45.5052040" lon="-75.2202344"
+		controls>
+		<map-layer label="OpenStreetMap" checked>
+			<map-extent units="OSMTILE" checked hidden>
+				<map-input name="z" type="zoom" value="3" min="2" max="3"></map-input>
+				<map-input name="y" type="location" axis="row" units="tilematrix" min="0" max="7"></map-input>
+				<map-input name="x" type="location" axis="column" units="tilematrix" min="0" max="7"></map-input>
+				<map-link rel="tile" tref="/data/osmtile/{z}/{x}/{y}.png"></map-link>
+			</map-extent>
+		</map-layer>
+		<map-layer label="Static MapML with tiles" checked>
+			<map-meta name="zoom" content="min=0,max=10"></map-meta>
+			<map-meta name="projection" content="OSMTILE"></map-meta>
+			<map-tile zoom="0" row="0" col="0" src="/data/osmtile/0/0/0.png"></map-tile>
+		</map-layer>
+		<map-layer label="vector states" src="data/osmtile/us_pop_density_osmtile.mapml" checked></map-layer>
+	</map>
+</body>
+
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Basic Mapml-Viewer (OSMTILE)</title>
+  <meta charset="UTF-8">
+  <script type="module" src="mapml.js"></script>
+  <style>
+    html {
+      height: 100%
+    }
+
+    body {
+      height: inherit
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <mapml-viewer data-testid="testviewer" style="height: 600px;width:500px;" projection="OSMTILE" zoom="1" lat="47" lon="-92" controls>
+    <map-layer data-testid="testlayer" label="OSMTILE - INLINE" checked>
+      <map-extent units="OSMTILE" checked hidden>
+        <map-input name="zoomLevel" type="zoom" value="1" min="0" max="1" ></map-input>
+        <map-input name="row" type="location" axis="row" units="tilematrix" min="0" max="1" ></map-input>
+        <map-input name="col" type="location" axis="column" units="tilematrix" min="0" max="1" ></map-input>
+        <map-link rel='tile' tref='/data/osmtile/{zoomLevel}/{col}/{row}.png' ></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+</body>
+
+</html>

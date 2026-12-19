@@ -1,0 +1,20 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+    <map-head>
+        <map-title>A text/mapml tile link to draw-order/0/3/4.mapml</map-title>
+        <map-meta name="projection" content="CBMTILE"></map-meta>
+        <map-style>
+          .under, .over { fill: #0000ff; fill-opacity: 1; stroke: none; }
+        </map-style>
+    </map-head>
+    <map-body>
+        <!-- added by script to layers/templatedFeaturesOrTilesDrawOrder.html:
+             its link fetches as soon as it is added, with no move, and its
+             <map-style> styles the tiles' features -->
+        <map-extent units="CBMTILE" checked="checked">
+            <map-input name="z" type="zoom" min="0" max="1" value="0"></map-input>
+            <map-input name="x" type="location" units="tilematrix" axis="column" min="3" max="4"></map-input>
+            <map-input name="y" type="location" units="tilematrix" axis="row" min="4" max="5"></map-input>
+            <map-link rel="tile" type="text/mapml" tref="draw-order/{z}/{x}/{y}.mapml"></map-link>
+        </map-extent>
+    </map-body>
+</mapml->

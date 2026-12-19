@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MapML-MapLibre — view modes</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <!--
+      `view` selects the presentation / camera regime:
+        map          — flat 2-D (default), rotation / tilt locked
+        globe        — 3-D globe
+        perspective  — tilted (pitched) camera over the flat map
+      `controlslist="view"` adds the top-right toggle button (below the
+      layer control) that cycles map → globe → perspective.
+      `view`, `bearing`, `pitch` are init-only + reflected at moveend.
+    -->
+<mapml-viewer  view="globe" lat="62.63046122387744" lon="-101.98858304311011" zoom="1" controls="" controlslist="view" bearing="0" pitch="0">
+      <map-layer label="OpenStreetMap" checked>
+        <map-link
+          rel="license"
+          href="https://www.openstreetmap.org/copyright"
+          title="© OpenStreetMap contributors"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="19"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            type="image/png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

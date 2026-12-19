@@ -37,6 +37,15 @@
       <template shadowrootmode="open">
         <mapml-viewer data-testid="viewer" style="height: 500px;width:500px;"  zoom="2" lat="63" lon="-87" controls projection="CBMTILE">
           <map-layer data-testid="test-layer" label="Remote content" src="data/cbmt.mapml" checked></map-layer>
+          <map-layer data-testid="inline-layer" label="Inline content" checked>
+            <map-link rel="license" href="https://example.org/licence" title="Inline licence"></map-link>
+            <map-extent data-testid="inline-extent" units="CBMTILE" checked hidden>
+              <map-input name="z" type="zoom" value="17" min="0" max="17"></map-input>
+              <map-input name="y" type="location" units="tilematrix" axis="row" min="29750" max="34475"></map-input>
+              <map-input name="x" type="location" units="tilematrix" axis="column" min="26484" max="32463"></map-input>
+              <map-link rel="tile" tref="data/cbmt/{z}/c{x}_r{y}.png"></map-link>
+            </map-extent>
+          </map-layer>
         </mapml-viewer>
       </template>
     </host-element>

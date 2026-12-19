@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>map-a demo</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+      mapml-viewer:not(:defined) > * {
+        display: none;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <mapml-viewer
+      projection="OSMTILE"
+      lat="45.4"
+      lon="-75.7"
+      zoom="3"
+      controls
+      data-testid="viewer"
+    >
+      <map-layer label="OpenStreetMap" checked>
+        <map-link
+          rel="license"
+          href="https://www.openstreetmap.org/copyright"
+          title="© OpenStreetMap contributors"
+        ></map-link>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="foo" type="zoom" min="0" max="19"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link
+            rel="tile"
+            tref="https://tile.openstreetmap.org/{foo}/{x}/{y}.png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+      <!--
+        Features wrapped in `<map-a>`. Clicking (or Enter on the
+        keyboard-focused proxy) activates the link per MapML.js's
+        `Util._handleLink`:
+          - `#z,lon,lat` fragment (Toronto) → pan + zoom the viewer.
+          - `_blank` + `type="text/html"` (Ottawa) → `window.open`.
+          - `_top` + `type="text/html"` (Montréal) → whole-window nav.
+        The Halifax feature is a plain `<map-feature>` with only a
+        `<map-properties>` popup — no link — so the popup path still
+        works for authors mixing linked and non-linked features.
+      -->
+      <map-layer label="Linked features" checked data-testid="linked-features">
+        <map-feature data-testid="toronto">
+          <map-featurecaption>Toronto (pan-only link)</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-a href="#8,-79.38,43.65">
+              <map-point>
+                <map-coordinates>-79.3832 43.6532</map-coordinates>
+              </map-point>
+            </map-a>
+          </map-geometry>
+        </map-feature>
+
+        <map-feature data-testid="ottawa">
+          <map-featurecaption>Ottawa (opens new tab)</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-a
+              href="https://en.wikipedia.org/wiki/Ottawa"
+              target="_blank"
+              type="text/html"
+            >
+              <map-point>
+                <map-coordinates>-75.6972 45.4215</map-coordinates>
+              </map-point>
+            </map-a>
+          </map-geometry>
+        </map-feature>
+
+        <map-feature data-testid="montreal">
+          <map-featurecaption>Montréal (whole-window nav)</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-a
+              href="https://en.wikipedia.org/wiki/Montreal"
+              target="_top"
+              type="text/html"
+            >
+              <map-point>
+                <map-coordinates>-73.5674 45.5019</map-coordinates>
+              </map-point>
+            </map-a>
+          </map-geometry>
+        </map-feature>
+
+        <map-feature data-testid="halifax">
+          <map-featurecaption>Halifax (properties popup only)</map-featurecaption>
+          <map-properties>
+            <p>No link on this feature — click opens the properties popup.</p>
+          </map-properties>
+          <map-geometry cs="gcrs">
+            <map-point>
+              <map-coordinates>-63.5752 44.6488</map-coordinates>
+            </map-point>
+          </map-geometry>
+        </map-feature>
+
+        <!--
+          Layer-append variants — each `<map-a>` points at the same
+          minimal remote MapML and differs only in `target`:
+            - Sudbury `_blank` (non-html) appends a new
+              `<map-layer src=…>` at the end of the viewer's layer
+              list; existing layers stay put.
+            - Vancouver `_parent` removes every sibling `<map-layer>`
+              except the owning one, then replaces the owner in
+              place. Whole-viewer replacement.
+            - Winnipeg default `_self` replaces just the owning
+              `<map-layer>` in place; other layers stay put.
+        -->
+        <map-feature data-testid="sudbury">
+          <map-featurecaption>Sudbury (adds a new layer, _blank)</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-a
+              href="/demo/data/map-a-target.mapml"
+              target="_blank"
+              type="text/mapml"
+            >
+              <map-point>
+                <map-coordinates>-80.9930 46.4917</map-coordinates>
+              </map-point>
+            </map-a>
+          </map-geometry>
+        </map-feature>
+
+        <map-feature data-testid="vancouver">
+          <map-featurecaption>Vancouver (replaces all layers, _parent)</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-a
+              href="/demo/data/map-a-target.mapml"
+              target="_parent"
+              type="text/mapml"
+            >
+              <map-point>
+                <map-coordinates>-123.1207 49.2827</map-coordinates>
+              </map-point>
+            </map-a>
+          </map-geometry>
+        </map-feature>
+
+        <map-feature data-testid="winnipeg">
+          <map-featurecaption>Winnipeg (replaces this layer, _self)</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-a
+              href="/demo/data/map-a-target.mapml"
+              target="_self"
+              type="text/mapml"
+            >
+              <map-point>
+                <map-coordinates>-97.1384 49.8951</map-coordinates>
+              </map-point>
+            </map-a>
+          </map-geometry>
+        </map-feature>
+
+        <!--
+          Sub-part links (MapML.js features/path.js + geometry.js): a
+          `<map-a>` run inside `<map-coordinates>` and a `<map-a>`-wrapped
+          `<map-geometrycollection>` member are each a focus stop and a
+          link of their own, while the feature itself keeps its popup.
+          The corner link is followed by zooming to the linked layer; the
+          `inplace` point's link adds its layer without moving the map.
+        -->
+        <map-feature data-testid="sub-parts">
+          <map-featurecaption>Sub-part links</map-featurecaption>
+          <map-properties>
+            <p>The feature's own popup; its sub-parts link elsewhere.</p>
+          </map-properties>
+          <map-geometry cs="gcrs">
+            <map-geometrycollection>
+              <map-polygon>
+                <map-coordinates>-90 40 -88 40 -88 42 -90 42 <map-a href="/demo/data/map-a-target-extent.mapml" target="_blank" aria-label="Corner link">-90 40</map-a></map-coordinates>
+              </map-polygon>
+              <map-a href="/demo/data/map-a-target.mapml" target="_blank" inplace>
+                <map-point aria-label="Inplace point">
+                  <map-coordinates>-87 41</map-coordinates>
+                </map-point>
+              </map-a>
+            </map-geometrycollection>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

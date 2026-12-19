@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>mapml-viewerScaleOSMTILE.html</title>
+  <meta charset="UTF-8">
+  <script type="module" src="mapml.js"></script>
+  <style>
+    html {
+      height: 100%
+    }
+
+    body {
+      height: inherit
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- The OSMTILE counterpart of mapml-viewer.html, for
+       mapml-viewerScale.test.js. The layer covers the world; its tiles stop
+       at zoom 3, but the map zooms from 2 to 18 (the layer's map-meta), as in
+       mapml-viewer.html. At 45°N the view stays inside the world at zoom 2. -->
+  <mapml-viewer data-testid="testviewer" style="height: 600px;width:500px;" projection="OSMTILE" zoom="2" lat="45" lon="10" controls>
+    <map-layer data-testid="testlayer" label="OSMTILE - INLINE" checked>
+      <map-meta name="zoom" content="min=2,max=18"></map-meta>
+      <map-extent units="OSMTILE" checked hidden>
+        <map-input name="z" type="zoom" value="3" min="2" max="3"></map-input>
+        <map-input name="y" type="location" axis="row" units="tilematrix" min="0" max="7"></map-input>
+        <map-input name="x" type="location" axis="column" units="tilematrix" min="0" max="7"></map-input>
+        <map-link rel="tile" tref="/data/osmtile/{z}/{x}/{y}.png"></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+</body>
+
+</html>

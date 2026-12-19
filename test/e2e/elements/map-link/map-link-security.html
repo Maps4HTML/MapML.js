@@ -27,7 +27,11 @@
       zoom="3" lat="45" lon="-75"
       projection="OSMTILE"
       controls>
-      <!-- Baseline tiles so the viewer initialises cleanly. -->
+      <!--
+        Baseline tiles so the viewer initialises cleanly. The license
+        layers below draw the same tiles (a checked layer's license shows
+        whatever it draws, CONTRACT.md "Licenses and legends").
+      -->
       <map-layer data-testid="baseline_tiles" label="Baseline" checked>
         <map-extent units="OSMTILE" checked hidden>
           <map-input name="z" type="zoom" value="3" min="0" max="3"></map-input>
@@ -48,6 +52,12 @@
         <map-link rel="license"
           href='" onclick="window.__mark()" x="'
           title='"><img src=x onerror="window.__mark()">'></map-link>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" value="3" min="0" max="3"></map-input>
+          <map-input name="x" type="location" units="tilematrix" axis="column" min="0" max="8"></map-input>
+          <map-input name="y" type="location" units="tilematrix" axis="row" min="0" max="8"></map-input>
+          <map-link rel="tile" tref="tiles/osmtile/{z}/{x}/{y}.png"></map-link>
+        </map-extent>
       </map-layer>
 
       <!--
@@ -56,7 +66,7 @@
         opens about:blank in modern browsers (browser mitigation),
         but the URL still round-trips through `_legendUrl` and the
         anchor's href attribute. Post-patch the URL is dropped at
-        parse time and the row renders as plain text.
+        parse time: the row renders as plain text, with no legend.
       -->
       <map-layer data-testid="js_legend" label="JS legend" checked>
         <map-link rel="legend" href="javascript:window.__mark()" title="JS legend"></map-link>
@@ -70,6 +80,73 @@
         <map-link rel="license"
           href="https://example.com/tos"
           title="Terms of service"></map-link>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" value="3" min="0" max="3"></map-input>
+          <map-input name="x" type="location" units="tilematrix" axis="column" min="0" max="8"></map-input>
+          <map-input name="y" type="location" units="tilematrix" axis="row" min="0" max="8"></map-input>
+          <map-link rel="tile" tref="tiles/osmtile/{z}/{x}/{y}.png"></map-link>
+        </map-extent>
+      </map-layer>
+
+      <!--
+        Attack surface 4: javascript:-scheme license href. Its title is
+        still the attribution, as inert text, never a javascript: link.
+      -->
+      <map-layer data-testid="js_license" label="JS license" checked>
+        <map-link rel="license"
+          href="javascript:window.__mark()"
+          title="Evil license"></map-link>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" value="3" min="0" max="3"></map-input>
+          <map-input name="x" type="location" units="tilematrix" axis="column" min="0" max="8"></map-input>
+          <map-input name="y" type="location" units="tilematrix" axis="row" min="0" max="8"></map-input>
+          <map-link rel="tile" tref="tiles/osmtile/{z}/{x}/{y}.png"></map-link>
+        </map-extent>
+      </map-layer>
+
+      <!--
+        Legitimate legend links, inline and in a <map-layer src>
+        document: the layer's settings in the layer control show them,
+        as a link holding the legend's image.
+      -->
+      <map-layer data-testid="good_legend" label="Good legend" checked>
+        <map-link rel="legend" href="https://example.com/legend.png"></map-link>
+      </map-layer>
+      <map-layer data-testid="remote_legend" label="Remote legend"
+        src="map-link-security.mapml" checked></map-layer>
+
+      <!--
+        Attack surface 6: markup in the label of a layer with a legend,
+        which names the legend's image (its alt) as well as the layer.
+      -->
+      <map-layer data-testid="hostile_legend"
+        label='"><img src=x onerror="window.__mark()">' checked>
+        <map-link rel="legend" href="https://example.com/hostile-legend.png"></map-link>
+      </map-layer>
+
+      <!--
+        Attack surface 5: javascript:-scheme <map-a> links, which a
+        <map-feature> can carry verbatim. Following one (Enter on its
+        focus stop) would navigate the page to it (_top) or open it in a
+        new window (_blank).
+      -->
+      <map-layer data-testid="js_links" label="JS links" checked>
+        <map-feature>
+          <map-featurecaption>Top link</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-a href="javascript:window.__mark()//" type="text/html">
+              <map-point><map-coordinates>-85 45</map-coordinates></map-point>
+            </map-a>
+          </map-geometry>
+        </map-feature>
+        <map-feature>
+          <map-featurecaption>Blank link</map-featurecaption>
+          <map-geometry cs="gcrs">
+            <map-a href="javascript:window.__mark()//" type="text/html" target="_blank">
+              <map-point><map-coordinates>-65 45</map-coordinates></map-point>
+            </map-a>
+          </map-geometry>
+        </map-feature>
       </map-layer>
     </mapml-viewer>
   </body>

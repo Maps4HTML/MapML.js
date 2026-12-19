@@ -1,0 +1,77 @@
+<!doctype html>
+<!--
+  Fixture for tests/i18n.spec.ts.
+
+  Two <mapml-viewer> instances, lang="en" and lang="fr": the two languages
+  built in, as in MapML.js. Any other language comes from a <map-options>
+  in <head> (see demo/i18n-options.html).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>i18n fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+      }
+      mapml-viewer {
+        display: block;
+        width: 320px;
+        height: 200px;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <mapml-viewer
+      data-testid="english"
+      lang="en"
+      projection="OSMTILE"
+      zoom="2"
+      lat="0"
+      lon="0"
+      controls
+    >
+      <map-layer label="OpenStreetMap" checked>
+        <map-link
+          rel="license"
+          href="https://www.openstreetmap.org/copyright"
+          title="© OSM"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="19"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link rel="tile" tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+
+    <mapml-viewer
+      data-testid="french"
+      lang="fr"
+      projection="OSMTILE"
+      zoom="2"
+      lat="0"
+      lon="0"
+      controls
+    >
+      <map-layer label="OpenStreetMap" checked>
+        <map-link
+          rel="license"
+          href="https://www.openstreetmap.org/copyright"
+          title="© OSM"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="19"></map-input>
+          <map-input name="x" type="location" axis="column" units="tilematrix"></map-input>
+          <map-input name="y" type="location" axis="row" units="tilematrix"></map-input>
+          <map-link rel="tile" tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+
+  </body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>spearfish-wms-mapml-tile-src.html</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.ts"></script>
+  </head>
+  <body>
+    <mapml-viewer projection="OSMTILE" lat="44.5" lon="-103.8" zoom="12" controls>
+      <map-layer label="Spearfish not cached" src="http://localhost:8080/geoserver/wms?LAYERS=spearfish-not-cached&amp;BBOX=-1.1563633841554081E7%2C5522909.350493801%2C-1.1535183234733827E7%2C5543493.457347733&amp;HEIGHT=768&amp;WIDTH=555&amp;SRS=MapML%3AOSMTILE&amp;STYLES=&amp;FORMAT=text%2Fmapml&amp;TRANSPARENT=true&amp;format_options=mapml-wms-format%3Aimage%2Fpng%3Bmapmlusemultiextents%3Atrue%3Bmapmlusetiles%3Atrue%3Bmapmlusefeatures%3Atrue%3Bmapmlskipattributes%3Atrue%3B&amp;SERVICE=WMS&amp;REQUEST=GetMap&amp;VERSION=1.3.0" checked=""></map-layer>
+    </mapml-viewer>
+  </body>
+</html>

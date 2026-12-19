@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MapML-OpenLayers demo</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      mapml-viewer {
+        display: block;
+        width: 100%;
+        height: 100vh;
+      }
+    </style>
+    <script type="module" src="../src/index.js"></script>
+  </head>
+  <body>
+    <mapml-viewer projection="OSMTILE" lat="0" lon="0" zoom="0" controls>
+      <map-layer label="OpenStreetMap" checked>
+        <map-link
+          rel="license"
+          href="https://www.openstreetmap.org/copyright"
+          title="© OpenStreetMap contributors"
+        ></map-link>
+        <map-extent units="OSMTILE" checked>
+          <map-input name="z" type="zoom" min="0" max="19"></map-input>
+          <map-input
+            name="x"
+            type="location"
+            axis="column"
+            units="tilematrix"
+          ></map-input>
+          <map-input
+            name="y"
+            type="location"
+            axis="row"
+            units="tilematrix"
+          ></map-input>
+          <map-link
+            rel="tile"
+            tref="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            type="image/png"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+      <map-layer checked="">
+        <map-title>Canada Base Map - Transportation (CBMT)</map-title>
+        <map-extent units="OSMTILE" checked="" hidden="">
+          <map-input
+            name="z"
+            type="zoom"
+            value="15"
+            min="0"
+            max="15"
+          ></map-input>
+          <map-input
+            name="y"
+            type="location"
+            units="tilematrix"
+            axis="row"
+            min="0"
+            max="32768"
+          ></map-input>
+          <map-input
+            name="x"
+            type="location"
+            units="tilematrix"
+            axis="column"
+            min="0"
+            max="32768"
+          ></map-input>
+          <map-link
+            rel="tile"
+            tref="https://geoappext.nrcan.gc.ca/arcgis/rest/services/BaseMaps/CBMT_CBCT_GEOM_3857/MapServer/tile/{z}/{y}/{x}?m4h=t"
+          ></map-link>
+          <map-link
+            rel="tile"
+            tref="https://geoappext.nrcan.gc.ca/arcgis/rest/services/BaseMaps/CBMT_TXT_3857/MapServer/tile/{z}/{y}/{x}?m4h=t"
+          ></map-link>
+        </map-extent>
+      </map-layer>
+    </mapml-viewer>
+  </body>
+</html>

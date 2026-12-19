@@ -27,6 +27,8 @@
       <!-- the non-query extent (in this case a TemplatedTileLayer) is necessary 
            to have the layer not disabled in the layer control -->
       <!-- see: https://github.com/Maps4HTML/MapML.js/issues/647#issue-1096626052 -->
+      <!-- The query links all fetch the same document; the extent=... in each
+           tref says which link a request came from (the server ignores it). -->
       <map-extent units="CBMTILE" checked hidden>
         <map-input name="z" type="zoom" value="17" min="0" max="17"></map-input>
         <map-input name="y" type="location" units="tilematrix" axis="row" min="29750" max="34475"></map-input>
@@ -42,7 +44,7 @@
         <map-input name="ymax" type="location" units="gcrs" axis="latitude" position="top-left" min="27" max="33" ></map-input>
         <map-input name="w" type="width" ></map-input>
         <map-input name="h" type="height" ></map-input>
-        <map-link rel="query" tref="data/query/us_map_query?{i}{j}{xmin}{ymin}{xmax}{ymax}{w}{h}" ></map-link>
+        <map-link rel="query" tref="data/query/us_map_query?extent=col3row3-1&{i}{j}{xmin}{ymin}{xmax}{ymax}{w}{h}" ></map-link>
       </map-extent>
       <map-extent label="col3row3 query" units="CBMTILE" checked>
         <map-input name="i" type="location" units="map" axis="i" ></map-input>
@@ -53,7 +55,7 @@
         <map-input name="ymax" type="location" units="gcrs" axis="latitude" position="top-left" min="27" max="33" ></map-input>
         <map-input name="w" type="width" ></map-input>
         <map-input name="h" type="height" ></map-input>
-        <map-link rel="query" tref="data/query/us_map_query?{i}{j}{xmin}{ymin}{xmax}{ymax}{w}{h}" ></map-link>
+        <map-link rel="query" tref="data/query/us_map_query?extent=col3row3-2&{i}{j}{xmin}{ymin}{xmax}{ymax}{w}{h}" ></map-link>
       </map-extent>
       <map-extent label="col4row3 query" units="CBMTILE" checked>
         <map-input name="i" type="location" units="map" axis="i" ></map-input>
@@ -64,7 +66,7 @@
         <map-input name="ymax" type="location" units="gcrs" axis="latitude" position="top-left" min="29" max="-19" ></map-input>
         <map-input name="w" type="width" ></map-input>
         <map-input name="h" type="height" ></map-input>
-        <map-link rel="query" tref="data/query/us_map_query?{i}{j}{xmin}{ymin}{xmax}{ymax}{w}{h}" ></map-link>
+        <map-link rel="query" tref="data/query/us_map_query?extent=col4row3&{i}{j}{xmin}{ymin}{xmax}{ymax}{w}{h}" ></map-link>
       </map-extent>
     </map-layer>
   </mapml-viewer>
