@@ -381,17 +381,10 @@ function flatten(raw: RawLocale, fallback?: Locale): Locale {
  * for keys the generated JSON lacks. Frozen
  * so authors can't accidentally mutate a shared object — mirrors
  * MapML.js's `M.options.localeEn` (a deep-copy taken at init time).
- * Each knows its language, which an extension catalogue may not say
- * (yet), as in MapML.js's load-locales.js.
+ * Each has its language as `lang`, from its catalogue.
  */
-export const localeEn: Locale = Object.freeze({
-  ...flatten(enRaw as RawLocale),
-  lang: 'en'
-});
-export const localeFr: Locale = Object.freeze({
-  ...flatten(frRaw as RawLocale, localeEn),
-  lang: 'fr'
-});
+export const localeEn: Locale = Object.freeze(flatten(enRaw as RawLocale));
+export const localeFr: Locale = Object.freeze(flatten(frRaw as RawLocale, localeEn));
 
 /**
  * Map of built-in locale tags → `Locale`, in MapML.js `_setLocale`'s
