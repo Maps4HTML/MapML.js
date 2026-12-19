@@ -53,9 +53,14 @@ const MAPLIBRE_STYLE_JSON_TYPE = 'application/vnd.maplibre-style+json';
 const STYLE_JSON_SELECTOR =
   'map-link[rel="stylesheet"][type="application/vnd.maplibre-style+json"]:not([disabled])';
 
+// rel's link types, lowercased and in a set order, to compare rels by.
+// Ported from MapML.js map-link.js.
+const normalizeRel = (rel) =>
+  (rel || '').toLowerCase().split(/\s+/).filter(Boolean).sort().join(' ');
+
 export class HTMLLinkElement extends HTMLElement {
   static get observedAttributes() {
-    return ['rel', 'tref', 'type', 'tms', 'media', 'disabled'];
+    return ['rel', 'tref', 'type', 'tms', 'media', 'hreflang', 'disabled'];
   }
 
   get rel() {
@@ -167,6 +172,11 @@ export class HTMLLinkElement extends HTMLElement {
       if (oldValue !== newValue) {
         void this._registerMediaQuery(newValue);
       }
+    } else if (name === 'hreflang') {
+      if (oldValue !== newValue && this.isConnected) {
+        this._applyEnabledState();
+        this._refreshHreflangGroup(this.parentNode);
+      }
     } else if (name === 'disabled') {
       if (typeof newValue === 'string') {
         this._disableLink();
@@ -187,6 +197,14 @@ export class HTMLLinkElement extends HTMLElement {
       return;
     }
     if (Util.isFallbackMap(this.getMapEl())) return;
+    // Before the link loads anything: the first time it connects, while
+    // _hasConnected is false, without the side effects of disabling it.
+    // Ported from MapML.js map-link.js.
+    if (this.hasAttribute('hreflang')) {
+      this._applyEnabledState();
+      this._refreshHreflangGroup(this.parentNode);
+    }
+    this._hreflangParent = this.parentNode;
     this._hasConnected = true;
     this._viewer = Util.getClosest(this, 'mapml-viewer,map[is="web-map"]');
     this._extent = this.closest('map-extent');
@@ -272,7 +290,7 @@ export class HTMLLinkElement extends HTMLElement {
   async _registerMediaQuery(mq) {
     if (!this._changeHandler) {
       this._changeHandler = () => {
-        this.disabled = !this._mql.matches;
+        this._applyEnabledState();
       };
     }
     if (mq) {
@@ -290,7 +308,51 @@ export class HTMLLinkElement extends HTMLElement {
       this._mql.removeEventListener('change', this._changeHandler);
       delete this._mql;
       // Unlike map-layer.disabled, map-link.disabled is an observed attribute.
-      this.disabled = false;
+      this._applyEnabledState();
+    }
+  }
+
+  // The media and hreflang attributes decide together whether the link is
+  // enabled, overriding the disabled attribute. Ported from MapML.js
+  // map-link.js.
+  _applyEnabledState() {
+    const disabled =
+      (this._mql && !this._mql.matches) || !this._isHreflangSelected();
+    // setting it again would disable the link again, with side effects
+    if (this.disabled !== disabled) this.disabled = disabled;
+  }
+  // A link with hreflang is one of the alternatives its siblings of the same
+  // rel with hreflang offer in different languages: only those in the
+  // language that best suits the viewer's are enabled. rel=alternate links
+  // are left to their layer, which loads the document of the one it chooses.
+  // Ported from MapML.js map-link.js.
+  _hreflangGroup(parent) {
+    const rel = normalizeRel(this.getAttribute('rel'));
+    if (!parent || rel === 'alternate') return [];
+    return Array.from(parent.children).filter(
+      (link) =>
+        link.nodeName === 'MAP-LINK' &&
+        link.hasAttribute('hreflang') &&
+        normalizeRel(link.getAttribute('rel')) === rel
+    );
+  }
+  _isHreflangSelected() {
+    if (!this.hasAttribute('hreflang')) return true;
+    const group = this._hreflangGroup(this.parentNode);
+    if (group.length === 0) return true;
+    const selected = Util.selectHreflang(
+      group.map((link) => link.getAttribute('hreflang')),
+      Util.getOperatingLanguage(this.getMapEl())
+    );
+    return this.getAttribute('hreflang').trim().toLowerCase() === selected;
+  }
+  // a link with hreflang joined or left the group, or changed language
+  _refreshHreflangGroup(parent) {
+    for (const link of this._hreflangGroup(parent)) {
+      // only links that have connected, and not this one
+      if (link !== this && link._hreflangParent === parent) {
+        link._applyEnabledState();
+      }
     }
   }
 
@@ -303,6 +365,14 @@ export class HTMLLinkElement extends HTMLElement {
       this.closest('map-extent')?.hasAttribute('data-moving')
     ) {
       return;
+    }
+    // The alternatives left may include a better one for the viewer's
+    // language; not so if the whole layer is being removed. Ported from
+    // MapML.js map-link.js.
+    const formerParent = this._hreflangParent;
+    delete this._hreflangParent;
+    if (this.hasAttribute('hreflang') && formerParent?.isConnected) {
+      this._refreshHreflangGroup(formerParent);
     }
     if (this._mql && this._changeHandler) {
       this._mql.removeEventListener('change', this._changeHandler);

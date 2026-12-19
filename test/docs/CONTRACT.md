@@ -1485,6 +1485,34 @@ As in MapML.js (`map-link.js`):
   until the next one: removing `disabled` enables a link whose `media`
   doesn't match. As for any disabled links, a `<map-layer>` whose links are
   all disabled is `disabled` too.
+- `hreflang` (MapML.js `_applyEnabledState`): links with the same `rel`
+  (its link types, in any case and order) that have `hreflang`, in one
+  parent, are alternatives in different languages. Only those whose
+  `hreflang` is the one `Util.selectHreflang` picks for the viewer's
+  language are enabled; the others are `disabled`, from when they connect,
+  so they draw, style and fetch nothing. The pick is, case-insensitively:
+  the language's tag or its shortest prefix (`fr` for `fr-CA`), else a tag
+  with its primary subtag (`fr-FR` for `fr-CA`), else `x-default`, else
+  `en`, else the first. It is made again when a link with `hreflang` joins
+  or leaves the parent, or its `hreflang` changes. A link without
+  `hreflang` isn't one of them. With `media`, a link is enabled only while
+  both allow it. A disabled `license` link isn't the layer's licence.
+  The viewer's language (MapML.js `Util.getOperatingLanguage`) is `fr` or
+  `en` for a viewer matching `:lang(fr)` or `:lang(en)` (as for its
+  locale, `_setLocale`), else the `lang` of `M.options.locale` (a
+  `<map-options>` locale's own, which mapml-extension gives in the
+  browser's language), else `navigator.language`, else `en`.
+  `M.options.localeEn.lang` is `en` and `M.options.localeFr.lang` `fr`;
+  without a `<map-options>`, `M.options.locale` has no `lang`, and a
+  `<map-options>` locale without one doesn't take English's.
+- A layer whose content links `<map-link rel="alternate" hreflang href>`s
+  (with no `projection`, or the map's) loads the document of the one in
+  the viewer's language, as it loads one in the map's projection, unless
+  its content is in that language: the language of the alternate whose URL
+  is the layer's `src`, or, for inline content, the layer's `lang`. Content
+  in a known language is left for `x-default` or `en` as well; content in
+  an unknown one only for a match. A document already loaded in the
+  negotiation isn't loaded again.
 - A `tile`, `image`, `features` or `query` link is in view while it isn't
   `disabled`, the map's extent overlaps its `extent` and the map's zoom is
   within its `zoom`, `minZoom` to `maxZoom` (MapML.js `isVisible`). Each

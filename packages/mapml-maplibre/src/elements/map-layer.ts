@@ -12,6 +12,7 @@ import {
 } from '../core/crs';
 import { resolvedOuterHTML } from '../core/outerHTML';
 import { isMapmlProjection } from '../core/projection';
+import { languageTag, operatingLanguage, selectHreflang } from '../core/hreflang';
 import { wholeMapmlZoom } from '../core/zoomScale';
 import {
   parseExtentMeta,
@@ -2662,27 +2663,25 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
   #selectAlternate(currentSrc: string | null): boolean {
     const mapProj = this.viewer?.projection;
     const layerProj = this.#getContentProjection();
-    if (!mapProj || !layerProj || layerProj === mapProj) {
-      return false;
+    if (!mapProj) return false;
+    if (!layerProj || layerProj === mapProj) {
+      return this.#selectAlternateLanguage(currentSrc, mapProj);
     }
     // Look for a matching alternate directly under the content root
     // \u2014 the fetched doc's `<map-head>` shape, or the
-    // `<map-layer>`'s own children when it is authored inline.
-    let alternate: HTMLElement | null = null;
-    const root = this.contentRoot;
-    for (const child of root.children) {
-      if (child.tagName.toLowerCase() !== 'map-link') continue;
-      const rel = (child.getAttribute('rel') ?? '').toLowerCase();
-      // MapML uses space-separated rel token lists; upstream's
-      // selector is `[rel~="alternate"]`.
-      if (!rel.split(/\s+/).includes('alternate')) continue;
-      if (child.getAttribute('projection') !== mapProj) continue;
-      const href = child.getAttribute('href');
-      if (href) {
-        alternate = child as HTMLElement;
-        break;
-      }
-    }
+    // `<map-layer>`'s own children when it is authored inline. Of
+    // several, the one in the language that best suits the viewer's.
+    const alternates = this.#alternateLinks().filter(
+      (link) => link.getAttribute('projection') === mapProj
+    );
+    const lang = selectHreflang(
+      alternates.map((link) => link.getAttribute('hreflang')),
+      this.viewer ? operatingLanguage(this.viewer) : 'en'
+    );
+    const alternate: Element | null =
+      alternates.find(
+        (link) => !lang || languageTag(link.getAttribute('hreflang')) === lang
+      ) ?? null;
     if (alternate === null) {
       // MapML.js "Path B": the map's only layer, in another projection,
       // switches the map to its own (a link traversal that replaces every
@@ -2733,6 +2732,91 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
     // (mismatched alternate → same doc → same mismatch → …)
     // hits the ceiling.
     this.setAttribute('src', absoluteUrl);
+    return true;
+  }
+
+  /**
+   * The `<map-link rel="alternate" href>`s directly under the content
+   * root. MapML uses space-separated rel token lists; upstream's
+   * selector is `[rel~="alternate"]`.
+   */
+  #alternateLinks(): Element[] {
+    return Array.from(this.contentRoot.children).filter(
+      (child) =>
+        child.tagName.toLowerCase() === 'map-link' &&
+        (child.getAttribute('rel') ?? '')
+          .toLowerCase()
+          .split(/\s+/)
+          .includes('alternate') &&
+        !!child.getAttribute('href')
+    );
+  }
+
+  /**
+   * Documents visited while choosing an alternate by language, so
+   * documents that don't link to themselves can't lead back to one
+   * another; `null` once a choice is made.
+   */
+  #visitedAlternates: Set<string> | null = null;
+
+  /**
+   * Load the `rel="alternate"` document in the language that best
+   * suits the viewer's, if the content isn't in it. The content's
+   * language is that of the alternate that links to it or, inline,
+   * the layer's `lang` attribute. Content in an unknown language may
+   * be the default: it is only left for an alternate in the viewer's
+   * language, not for x-default or English. Ported from MapML.js
+   * layer.js `_selectAlternateLanguage`. Returns `true` when a
+   * re-fetch was kicked off.
+   */
+  #selectAlternateLanguage(currentSrc: string | null, mapProj: string): boolean {
+    const viewer = this.viewer;
+    if (!viewer) return false;
+    const language = operatingLanguage(viewer);
+    const contentUrl =
+      currentSrc === null ? null : new URL(currentSrc, this.baseURI).href;
+    const base = contentUrl ?? this.baseURI;
+    const url = (link: Element): string =>
+      new URL(link.getAttribute('href')!, base).href;
+    const alternates = this.#alternateLinks().filter(
+      (link) =>
+        link.hasAttribute('hreflang') &&
+        (!link.hasAttribute('projection') ||
+          link.getAttribute('projection') === mapProj)
+    );
+    const self = alternates.find((link) => url(link) === contentUrl);
+    const contentLang = self
+      ? self.getAttribute('hreflang')
+      : currentSrc === null
+        ? this.getAttribute('lang')
+        : null;
+    const lang = selectHreflang(
+      [contentLang, ...alternates.map((link) => link.getAttribute('hreflang'))],
+      language,
+      false
+    );
+    const inLanguage =
+      lang !== null &&
+      (lang.split('-')[0] ?? '') === (languageTag(language).split('-')[0] ?? '');
+    const visited = this.#visitedAlternates ?? new Set<string>();
+    if (contentUrl) visited.add(contentUrl);
+    const selected =
+      lang !== null && (contentLang || inLanguage) && languageTag(contentLang) !== lang
+        ? alternates.find(
+            (link) =>
+              languageTag(link.getAttribute('hreflang')) === lang &&
+              !visited.has(url(link))
+          )
+        : undefined;
+    if (!selected) {
+      this.#visitedAlternates = null;
+      return false;
+    }
+    this.#visitedAlternates = visited;
+    // Setting the attribute triggers `attributeChangedCallback`, which
+    // calls `#loadRemote()` for the alternate URL, as for an alternate
+    // in the map's projection.
+    this.setAttribute('src', url(selected));
     return true;
   }
 }

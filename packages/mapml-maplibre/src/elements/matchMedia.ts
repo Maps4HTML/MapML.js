@@ -15,7 +15,8 @@
  *   - `prefers-color-scheme` — delegated to `window.matchMedia`, so
  *     the same OS-level setting wins.
  *   - `prefers-lang`     — matches the primary subtag of
- *     `navigator.language`.
+ *     `navigator.language`. Deprecated: `<map-link hreflang>`
+ *     replaces it.
  *   - `prefers-map-content` — reads `M.options.contentPreference` (not
  *     wired in MapML-MapLibre yet; returns an empty list, matching
  *     upstream when the option is unset).
@@ -368,6 +369,8 @@ function getStringValue(featureNode: FeatureNode): string | undefined {
   return typeof v === 'string' ? v : undefined;
 }
 
+let warnedPrefersLang = false;
+
 /**
  * MapML-flavoured `matchMedia`, called with the viewer element as
  * `this`. Returns an `EventTarget`-based live matcher analogous to
@@ -380,6 +383,13 @@ export function matchMedia(
   this: MatchMediaMapContext,
   query: string
 ): MediaQueryList {
+  if (!warnedPrefersLang && /prefers-lang/i.test(query)) {
+    warnedPrefersLang = true;
+    console.warn(
+      'The prefers-lang media feature is deprecated. Offer alternatives in ' +
+        'different languages with <map-link hreflang> instead.'
+    );
+  }
   const parsedQuery = parseMediaQueryList(query);
   const ctx = this;
 

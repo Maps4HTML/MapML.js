@@ -21,6 +21,11 @@ import { Util } from './mapml/utils/Util.js';
 import { contentRoot, contentChildren } from './mapml/utils/contentRoot.js';
 import { toBounds as bounds } from './mapml/geometry/Bounds.js';
 
+// an hreflang value as Util.selectHreflang returns them
+const languageTag = (tag) => (tag || '').trim().toLowerCase();
+const alternateUrl = (link) =>
+  new URL(link.getAttribute('href'), link.getBase()).href;
+
 export class HTMLLayerElement extends HTMLElement {
   static get observedAttributes() {
     return ['label', 'checked', 'hidden', 'opacity', 'src', 'media'];
@@ -432,27 +437,87 @@ export class HTMLLayerElement extends HTMLElement {
   selectAlternateOrChangeProjection() {
     const mapml = contentRoot(this);
     const mapProjection = this.parentElement.projection;
-    const selectedAlternate =
-      this.getProjection() !== mapProjection &&
-      mapml?.querySelector(
-        `map-link[rel=alternate][projection=${mapProjection}][href]`
-      );
-    if (selectedAlternate) {
-      const url = new URL(
-        selectedAlternate.getAttribute('href'),
-        selectedAlternate.getBase()
-      ).href;
-      throw new Error('changeprojection', { cause: { href: url } });
-    }
+    const language = Util.getOperatingLanguage(this.parentElement);
     const contentProjection = this.getProjection();
-    if (
-      contentProjection !== mapProjection &&
-      this.parentElement.layers.length === 1
-    ) {
-      throw new Error('changeprojection', {
-        cause: { mapprojection: contentProjection }
-      });
+    if (contentProjection !== mapProjection) {
+      const alternates = Array.from(
+        mapml?.querySelectorAll(
+          `map-link[rel=alternate][projection=${mapProjection}][href]`
+        ) ?? []
+      );
+      // of several, the one in the language that best suits the viewer's
+      const lang = Util.selectHreflang(
+        alternates.map((link) => link.getAttribute('hreflang')),
+        language
+      );
+      const selectedAlternate = alternates.find(
+        (link) => !lang || languageTag(link.getAttribute('hreflang')) === lang
+      );
+      if (selectedAlternate) {
+        throw new Error('changeprojection', {
+          cause: { href: alternateUrl(selectedAlternate) }
+        });
+      }
+      if (this.parentElement.layers.length === 1) {
+        throw new Error('changeprojection', {
+          cause: { mapprojection: contentProjection }
+        });
+      }
+      return;
     }
+    this._selectAlternateLanguage(mapml, mapProjection, language);
+  }
+
+  // Load the rel=alternate document in the language that best suits the
+  // viewer's, if the content isn't in it. The content's language is that of
+  // the alternate that links to it or, inline, the layer's lang attribute.
+  // Ported from MapML.js layer.js.
+  _selectAlternateLanguage(mapml, mapProjection, language) {
+    const alternates = Array.from(
+      mapml?.querySelectorAll('map-link[rel=alternate][hreflang][href]') ?? []
+    ).filter(
+      (link) =>
+        !link.hasAttribute('projection') ||
+        link.getAttribute('projection') === mapProjection
+    );
+    const contentUrl = this.src ? new URL(this.src, this.baseURI).href : null;
+    const self = alternates.find((link) => alternateUrl(link) === contentUrl);
+    const contentLang = self
+      ? self.getAttribute('hreflang')
+      : this.src
+        ? null
+        : this.getAttribute('lang');
+    // fall back on x-default or English, but not on just any language
+    const lang = Util.selectHreflang(
+      [contentLang, ...alternates.map((link) => link.getAttribute('hreflang'))],
+      language,
+      false
+    );
+    // content in an unknown language may be the default: only leave it for
+    // an alternate in the viewer's language
+    const inLanguage =
+      lang && lang.split('-')[0] === languageTag(language).split('-')[0];
+    // documents that don't link to themselves can lead back to one another
+    const visited = this._visitedAlternates ?? new Set();
+    if (contentUrl) visited.add(contentUrl);
+    const selected =
+      lang &&
+      (contentLang || inLanguage) &&
+      languageTag(contentLang) !== lang &&
+      alternates.find(
+        (link) =>
+          languageTag(link.getAttribute('hreflang')) === lang &&
+          !visited.has(alternateUrl(link))
+      );
+    if (!selected) {
+      delete this._visitedAlternates;
+      return;
+    }
+    this._visitedAlternates = visited;
+    // the same change of src as for an alternate in the map's projection
+    throw new Error('changeprojection', {
+      cause: { href: alternateUrl(selected) }
+    });
   }
 
   // Act on a `changeprojection` throw from selectAlternateOrChangeProjection.

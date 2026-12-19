@@ -14,6 +14,10 @@ import { templatedFeaturesOrTilesLayer } from './mapml/layers/TemplatedFeaturesO
 import { templatedPMTilesLayer } from './mapml/layers/TemplatedPMTilesLayer.js';
 /* global M */
 
+// rel's link types, lowercased and in a set order, to compare rels by
+const normalizeRel = (rel) =>
+  (rel || '').toLowerCase().split(/\s+/).filter(Boolean).sort().join(' ');
+
 export class HTMLLinkElement extends HTMLElement {
   static get observedAttributes() {
     return [
@@ -221,11 +225,9 @@ export class HTMLLinkElement extends HTMLElement {
           }
           break;
         case 'hreflang':
-          // rel = *all*
-          // https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#hreflang
-          // idea is that we can have multiple map-links with different hreflang, and map-extent chooses a map-link that matches with user's lang. Not a priority. - create an use-case issue?
-          if (oldValue !== newValue) {
-            // handle side effects
+          if (oldValue !== newValue && this.isConnected) {
+            this._applyEnabledState();
+            this._refreshHreflangGroup(this.parentNode);
           }
           break;
         case 'tref':
@@ -268,6 +270,13 @@ export class HTMLLinkElement extends HTMLElement {
   }
   async connectedCallback() {
     if (Util.isFallbackMap(this.getMapEl())) return;
+    // before the link loads anything: the first time it connects, while
+    // #hasConnected is false, without the side effects of disabling it
+    if (this.hasAttribute('hreflang')) {
+      this._applyEnabledState();
+      this._refreshHreflangGroup(this.parentNode);
+    }
+    this._hreflangParent = this.parentNode;
     this.#hasConnected = true; /* jshint ignore:line */
     if (
       this.getLayerEl().hasAttribute('data-moving') ||
@@ -335,6 +344,13 @@ export class HTMLLinkElement extends HTMLElement {
     if (this._layerRegistry) {
       this._layerRegistry.clear();
     }
+    // the alternatives left may include a better one for the viewer's
+    // language; not so if the whole layer is being moved or removed
+    const formerParent = this._hreflangParent;
+    delete this._hreflangParent;
+    if (this.hasAttribute('hreflang') && formerParent?.isConnected) {
+      this._refreshHreflangGroup(formerParent);
+    }
     switch (this.rel.toLowerCase()) {
       case 'stylesheet':
         if (this._stylesheetHost) {
@@ -397,7 +413,7 @@ export class HTMLLinkElement extends HTMLElement {
     if (!this._changeHandler) {
       // Define and bind the change handler once
       this._changeHandler = () => {
-        this.disabled = !this._mql.matches;
+        this._applyEnabledState();
       };
     }
 
@@ -422,11 +438,53 @@ export class HTMLLinkElement extends HTMLElement {
       this._mql.removeEventListener('change', this._changeHandler);
       delete this._mql;
       // unlike map-layer.disabled, map-link.disabled is an observed attribute
-      this.disabled = false;
+      this._applyEnabledState();
+    }
+  }
+  // The media and hreflang attributes decide together whether the link is
+  // enabled, overriding the disabled attribute.
+  _applyEnabledState() {
+    const disabled =
+      (this._mql && !this._mql.matches) || !this._isHreflangSelected();
+    // setting it again would disable the link again, with side effects
+    if (this.disabled !== disabled) this.disabled = disabled;
+  }
+  // A link with hreflang is one of the alternatives its siblings of the same
+  // rel with hreflang offer in different languages: only those in the
+  // language that best suits the viewer's are enabled. rel=alternate links
+  // are left to their layer, which loads the document of the one it chooses.
+  _hreflangGroup(parent) {
+    const rel = normalizeRel(this.getAttribute('rel'));
+    if (!parent || rel === 'alternate') return [];
+    return Array.from(parent.children).filter(
+      (link) =>
+        link.nodeName === 'MAP-LINK' &&
+        link.hasAttribute('hreflang') &&
+        normalizeRel(link.getAttribute('rel')) === rel
+    );
+  }
+  _isHreflangSelected() {
+    if (!this.hasAttribute('hreflang')) return true;
+    const group = this._hreflangGroup(this.parentNode);
+    if (group.length === 0) return true;
+    const selected = Util.selectHreflang(
+      group.map((link) => link.getAttribute('hreflang')),
+      Util.getOperatingLanguage(this.getMapEl())
+    );
+    return this.getAttribute('hreflang').trim().toLowerCase() === selected;
+  }
+  // a link with hreflang joined or left the group, or changed language
+  _refreshHreflangGroup(parent) {
+    for (const link of this._hreflangGroup(parent)) {
+      // only links that have connected, and not this one
+      if (link !== this && link._hreflangParent === parent) {
+        link._applyEnabledState();
+      }
     }
   }
   _createAlternateLink(mapml) {
-    if (this.href && this.projection) this._alternate = true;
+    // an alternative in another projection, or in another language
+    if (this.href && (this.projection || this.hreflang)) this._alternate = true;
   }
   _createStylesheetLink() {
     // MIME type application/pmtiles+stylesheet is an invention of the requirement to get
@@ -1120,6 +1178,7 @@ export class HTMLLinkElement extends HTMLElement {
           } else {
             ready = '_stylesheetHost';
           }
+          if (this.disabled) resolve();
           break;
         case 'zoomin':
         case 'zoomout':

@@ -52,7 +52,7 @@
     "grunt-prettier": "^2.2.0",
     "leaflet": "^1.9.4",
     "leaflet.locatecontrol": "git+https://github.com/Maps4HTML/leaflet-locatecontrol.git#04001e9ecd4c842069920f3e85179f5b531c6718",
-    "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension.git#3b838e8809ae77cdfc551f7b7f80ac134a0ddb4f",
+    "mapml-extension": "git+https://github.com/Maps4HTML/mapml-extension.git#18f247896bd7090eee196acaab35abffbd6c8e59",
     "media-query-parser": "file:../../vendor/media-query-parser",
     "media-query-solver": "file:../../vendor/media-query-solver",
     "proj4": "^2.23.0",

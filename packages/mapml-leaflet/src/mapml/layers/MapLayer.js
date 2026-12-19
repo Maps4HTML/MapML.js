@@ -326,7 +326,11 @@ export var MapLayer = LayerGroup.extend({
       // `javascript:` / `data:` / etc. Leaflet's attribution control
       // still consumes an HTML string, so we serialise the fully-
       // formed element via `.outerHTML`.
-      var licenseLink = mapml.querySelector('map-link[rel=license]'),
+      // a disabled one, e.g. in another language than the map's (hreflang),
+      // isn't the layer's licence
+      var licenseLink = mapml.querySelector(
+          'map-link[rel=license]:not([disabled])'
+        ),
         attText;
       if (licenseLink) {
         var licenseTitle = (licenseLink.getAttribute('title') || '').trim();

@@ -1895,6 +1895,30 @@ inline content as well.
 
 ---
 
+#### Rm.10b `hreflang`: alternatives in different languages
+
+**Priority**: MUST
+**Given**: `<map-link>`s with the same `rel` and an `hreflang` in one
+parent (e.g. `rel="stylesheet" hreflang="en"` and `hreflang="fr"`), or
+a layer whose content links `<map-link rel="alternate" hreflang href>`s.
+**Then**: only the links whose `hreflang` best matches the viewer's
+language are enabled, the others `disabled` (and a disabled `license`
+link isn't attributed); a layer loads the `rel="alternate"` document in
+the viewer's language, unless its content is in it. The viewer's
+language is `fr`/`en` by `:lang()`, else the `<map-options>` locale's
+own `lang`, else `navigator.language`, else `en` (`operatingLanguage`).
+
+**Upstream reference**: MapML.js `Util.selectHreflang`,
+`Util.getOperatingLanguage`, `map-link.js` `_applyEnabledState`,
+`layer.js` `_selectAlternateLanguage`.
+
+**Status**:
+| Implementation | Coverage | Notes |
+|---|---|---|
+| MapML-MapLibre | covered | mapml-test `elements/map-link/map-link-hreflang.test.js`. [src/core/hreflang.ts](../src/core/hreflang.ts); `#applyEnabledState` in [src/elements/map-link.ts](../src/elements/map-link.ts) (groups by tag name: siblings later in the document may not be upgraded when a link connects); `#selectAlternateLanguage` in [src/elements/map-layer.ts](../src/elements/map-layer.ts), which `#selectAlternate` calls when the projections match. |
+
+---
+
 #### Rm.11 Query link `tref` resolves against the remote doc's URL
 
 **Priority**: MUST — **Slice C target**

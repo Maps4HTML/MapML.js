@@ -27,7 +27,7 @@ defines several uses of existing and new `rel` keyword values.
 | Value         | Description                                          	  |
 |--------------	|--------------------------------------------------------	|
 | `license`       | The `href` value links to a license description resource for the layer. The `title` attribute is used as the text to display for the link. The hyperlink is presented in the attribution control, at the lower right corner of the map viewport.
-| `alternate`     | The `alternate` rel value is used with the `projection` attribute to provide the link to an equivalent layer resource in a different projection than that provided by the current resource.  This can be very useful for providing an author-friendly experience, where a map document may be added as a layer to a map that declares a different projection than that of the layer.  The polyfill will automatically "redirect" to the alternate projection document that matches that of the map. |
+| `alternate`     | The `alternate` rel value is used with the `projection` attribute to provide the link to an equivalent layer resource in a different projection than that provided by the current resource.  This can be very useful for providing an author-friendly experience, where a map document may be added as a layer to a map that declares a different projection than that of the layer.  The polyfill will automatically "redirect" to the alternate projection document that matches that of the map. With the `hreflang` attribute instead of (or as well as) `projection`, it links to an equivalent layer resource in another language, and the polyfill loads the one in the map's language; see [`hreflang`](#hreflang). |
 | `self`       | The `self style` (or `style self`) link rel indicates that the current document is one of a set of named alternate styles for a layer.  Other members of the set are `<map-link>` elements tagged with the `style` link relation. Other members of the set of alternate / different styles for the layer are presented to the user as a set of mutually exclusive choices.  User selection of one of the choices replaces the current layer entirely. |
 | `style`      | The `style` link relation by itself designates that link as an alternate or different style of the current layer style. This is often used to switch between, for example, satellite and cartographic views of the same layer. When used in conjunction with the `self` link relation, i.e. `rel="self style"`, the current document is identified as a member of the set of alternate styles, and is selected in the layer control affordance for changing styles. |
 | `tile`       | This link relation is used in conjunction with the `tref="..."` attribute to define a URL template that identifies native (server) tile resources. Can be used in conjunction with the `type="..."` attribute to indicate the media type of the remote resource, for example: `type="text/mapml"` tells the polyfill to parse and render the fetched resource as map feature content. This link relation is used with standard Web Map Tile Services (WMTS), and its non-standard equivalents. |
@@ -70,7 +70,52 @@ The URL can be absolute or relative.
 ---
 ### `hreflang`
 
-Advisory [language designation](https://datatracker.ietf.org/doc/html/rfc5646) about remote resource.
+The [language](https://datatracker.ietf.org/doc/html/rfc5646) of the linked
+resource, e.g. `en`, `fr` or `fr-CA`. Use it to offer the same resource in
+several languages: the polyfill uses only the one in the language that suits
+the map best.
+
+- `<map-link>`s with the same `rel` (e.g. `stylesheet`, `tile`, `image`,
+  `features`, `query`, `license`) and an `hreflang`, in the same parent, are
+  alternatives: only those whose `hreflang` best matches the map's language
+  are enabled; the others are `disabled`. A `<map-link>` without `hreflang`
+  is not one of the alternatives, and is always used.
+- `<map-link rel="alternate" hreflang="..." href="...">`s in a layer link
+  documents that are the layer in other languages: the layer loads the one in
+  the map's language. A document should list itself among them (the
+  convention for HTML's `<link rel="alternate" hreflang>`), so its own
+  language is known; inline content says its language with the
+  `<map-layer lang>` attribute.
+
+The map's language is `fr` or `en` when the `<mapml-viewer>` or an ancestor (e.g.
+`<html>`) has `lang="fr"` or `lang="en"`; otherwise it is the browser's
+language: the one the MapML browser extension provides, else the browser's
+preferred language (`navigator.language`), else English. The
+best match is the same language tag, or its prefix (`fr` for `fr-CA`), or
+another tag with the same primary language (`fr-FR` for `fr-CA`); failing
+that, `hreflang="x-default"`, then English (`en`), then the first of the
+alternatives.
+
+`hreflang` replaces the deprecated `prefers-lang` media feature: don't use
+`media="(prefers-lang: fr)"` to choose between languages.
+
+```html
+<map-layer label="Canada Base Map - Transportation" checked>
+  <map-link rel="stylesheet" type="application/pmtiles+stylesheet" hreflang="en" href="cbmt-en.js"></map-link>
+  <map-link rel="stylesheet" type="application/pmtiles+stylesheet" hreflang="fr" href="cbmt-fr.js"></map-link>
+  <map-extent units="OSMTILE" checked hidden>
+    ...
+  </map-extent>
+</map-layer>
+```
+
+```html
+<!-- in cbmt-en.mapml; cbmt-fr.mapml lists the same two links -->
+<map-head>
+  <map-link rel="alternate" hreflang="en" href="cbmt-en.mapml"></map-link>
+  <map-link rel="alternate" hreflang="fr" href="cbmt-fr.mapml"></map-link>
+</map-head>
+```
 
 ---
 ### `tref`

@@ -44,7 +44,10 @@ export default function loadLocalePlugin() {
           }, {});
         };
 
+        // Each catalogue says its language (lang), but the default locale's
+        // is unknown: GlobalM.js gives localeEn, its copy, 'en'.
         const locale = transformMessages(enMessages);
+        delete locale.lang;
         const localeFr = transformMessages(frMessages);
 
         return `export const locale = ${JSON.stringify(locale)};

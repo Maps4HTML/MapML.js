@@ -479,6 +479,21 @@ still live in per-machine repo memory; this section is the committed state.
   inline layers, `src` set later); test/alternate-projection.test.js and its
   fixtures were deleted.
 
+### `hreflang`: alternatives in different languages (DONE)
+- Ported 1:1 from MapML.js: `Util.getOperatingLanguage`/`selectHreflang`,
+  map-link.js `_applyEnabledState`/`_hreflangGroup`/`_refreshHreflangGroup`
+  (media and hreflang decide `disabled` together; the first connect applies
+  it before `_hasConnected`, so nothing loads), map-layer.js
+  `_selectAlternateLanguage` (rel=alternate hreflang reuses Path A's
+  `changeprojection` src swap). A disabled `license` link isn't attributed
+  (license.js). The language is `fr`/`en` by `:lang()`, else
+  `M.options.locale.lang` (only a `<map-options>` locale has one: GlobalM.js
+  gives `localeEn` 'en' and doesn't let an injected locale inherit it), else
+  `navigator.language`, else 'en'. `prefers-lang` warns once, deprecated.
+- Group siblings by tag name, never `instanceof`: later siblings may not be
+  upgraded when a link connects (MapML-MapLibre had that bug).
+- Tests: mapml-test elements/map-link/map-link-hreflang.test.js.
+
 ### Phase 10 — top-left controls: Zoom, Reload, Fullscreen (DONE)
 - Ported MapML.js's `_createControls` top-left trio to OL. Order (spatial +
   tab) top-left: Zoom (anchor, mapmlOrder 0) → Reload (1) → Fullscreen (2);

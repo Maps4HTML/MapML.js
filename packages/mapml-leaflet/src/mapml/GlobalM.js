@@ -20,14 +20,21 @@ import Proj from 'proj4leaflet/src/proj4leaflet.js';
   M.options = Options;
   // make a DEEP copy of the default locale strings under a new name localeEn
   // to support gcds-map
-  M.options.localeEn = JSON.parse(JSON.stringify(Options.locale));
+  M.options.localeEn = Object.assign(
+    JSON.parse(JSON.stringify(Options.locale)),
+    { lang: 'en' }
+  );
   // if there's a locale field in mapOptions.innerHTML, it will overwrite the
   //field of the same name in M.options
   if (mapOptions) {
     let options = JSON.parse(mapOptions.innerHTML);
-    // a message the page's locale lacks keeps its English one
-    if (options.locale)
-      options.locale = Object.assign({}, M.options.localeEn, options.locale);
+    // a message the page's locale lacks keeps its English one, but not its
+    // language: the locale's is its own lang, if it has one
+    if (options.locale) {
+      const english = Object.assign({}, M.options.localeEn);
+      delete english.lang;
+      options.locale = Object.assign(english, options.locale);
+    }
     M.options = Object.assign(M.options, options);
   }
 

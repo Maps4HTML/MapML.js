@@ -28,8 +28,11 @@ function loadLocalePlugin() {
           }, {});
         };
 
-        // Generate locale objects
+        // Generate locale objects. Each catalogue says its language (lang),
+        // but the default locale's is unknown: GlobalM.js gives localeEn, its
+        // copy, 'en'.
         const locale = transformMessages(enMessages);
+        delete locale.lang;
         const localeFr = transformMessages(frMessages);
 
         // Export the transformed objects
