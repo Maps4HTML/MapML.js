@@ -577,6 +577,45 @@ test.describe('<mapml-viewer> localization tests', { tag: '@CBMTILE' }, () => {
         ).toBeVisible();
       });
 
+      // As in MapML.js (Util.geojson2mapml), GeoJSON's property tables, from
+      // a query response or the viewer's geojson2mapml(), are content, in
+      // M.options.locale (here the <map-options>'s Ukrainian), not in the
+      // viewer's locale.
+      test('GeoJSON property tables match M.options.locale', async ({
+        page
+      }) => {
+        const headings = [
+          browserLocale.popupPropName,
+          browserLocale.popupPropValue
+        ];
+        await expect(
+          viewer(page)
+            .locator('map-layer', { hasText: 'via map.geojson2mapml' })
+            .locator('map-properties thead th')
+        ).toHaveText(headings);
+
+        await page.route('**/localization.mapml', (route) =>
+          route.fulfill({
+            status: 200,
+            contentType: 'application/geo+json',
+            body: JSON.stringify({
+              type: 'Feature',
+              geometry: null,
+              properties: { name: 'A query result' }
+            })
+          })
+        );
+        await viewer(page).click({ position: { x: 380, y: 80 } });
+        await expect(
+          viewer(page)
+            .locator('.mapml-popup-content')
+            .filter({ visible: true })
+            .locator('iframe')
+            .contentFrame()
+            .locator('thead th')
+        ).toHaveText(headings);
+      });
+
       test('Keyboard feature messages in the attribution button match the locale key', async ({
         page
       }) => {

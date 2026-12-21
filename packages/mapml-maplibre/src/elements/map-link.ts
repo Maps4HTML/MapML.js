@@ -60,6 +60,7 @@ import { isWebMercatorProjection } from '../core/projection';
 import { compileMapStyle, type CompiledRule } from '../core/mapStyleCompiler';
 import { languageTag, normalizeRel, operatingLanguage, selectHreflang } from '../core/hreflang';
 import { compilePaintOverrides } from '../core/paintExpressions';
+import { M } from '../i18n/locale';
 
 let nextLinkId = 0;
 
@@ -2742,7 +2743,10 @@ export class MapLink extends HTMLElement implements MapTileRunOwner {
       e.lngLat.lng,
       e.lngLat.lat,
       extent.units,
-      viewer.locale,
+      // As in MapML.js (M.geojson2mapml), a GeoJSON response's property
+      // table is in M.options.locale (the page's or the user's, via
+      // <map-options>), not the viewer's lang-matched chrome locale.
+      M.options.locale,
       currentZoom,
       parseGeometryCS(extent.getMeta('cs')?.getAttribute('content'))
     );
