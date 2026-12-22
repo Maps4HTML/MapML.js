@@ -1493,6 +1493,9 @@ ${debugOverlayCss}`;
    * {@link geojsonToMapmlLayer} helper; the wrapper only supplies the
    * viewer's projection as the default (when the caller didn't
    * override it via `options.projection`) and appends the result.
+   * Its default label and property-table headings are in
+   * `M.options.locale`, not this viewer's `locale`, as in MapML.js
+   * (`Util.geojson2mapml`).
    *
    * @returns The appended `<map-layer>` element, so callers can chain
    *   further mutations (e.g. tweak the label, register listeners).
@@ -1503,7 +1506,7 @@ ${debugOverlayCss}`;
   ): HTMLElement {
     const opts: Geojson2MapmlOptions = { ...options };
     if (opts.projection === undefined) opts.projection = this.projection;
-    const layer = geojsonToMapmlLayer(json, opts, this.locale);
+    const layer = geojsonToMapmlLayer(json, opts);
     this.appendChild(layer);
     return layer;
   }
