@@ -17,7 +17,8 @@ import {
   languageTag,
   operatingLanguage,
   selectByLanguage,
-  selectHreflang
+  selectHreflang,
+  setRemoteLanguage
 } from '../core/hreflang';
 import { wholeMapmlZoom } from '../core/zoomScale';
 import {
@@ -316,13 +317,6 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
   #remoteLoadToken = 0;
 
   /**
-   * The `lang` of the fetched document's `<mapml->` element: the
-   * language of the content grafted into the shadow root, which leaves
-   * that element behind. Read by {@link label}.
-   */
-  #remoteLang: string | null = null;
-
-  /**
    * `true` when the last `#loadRemote` failed (network error, non-2xx,
    * parse error, or missing `<mapml->` root). Exposed only so tests
    * and callers can detect the error state without listening for the
@@ -513,7 +507,7 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
     );
     const title = selectByLanguage(
       titles,
-      (child) => languageOf(child, this.shadowRoot, this.#remoteLang),
+      (child) => languageOf(child),
       this.viewer ? operatingLanguage(this.viewer) : 'en'
     );
     if (title) return titleOf(title) as string;
@@ -2300,7 +2294,8 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
       // is inserted below (see method docblock).
       frag.appendChild(document.adoptNode(node));
     }
-    this.#remoteLang = mapmlRoot.getAttribute('lang');
+    // the language of the content, which leaves its <mapml-> behind
+    setRemoteLanguage(shadow, mapmlRoot.getAttribute('lang'));
     shadow.appendChild(frag);
 
     // Projection negotiation (Rm.10): if the remote doc declares a

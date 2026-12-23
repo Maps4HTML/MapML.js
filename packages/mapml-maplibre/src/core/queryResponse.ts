@@ -8,6 +8,7 @@ import {
   shapesToPcrsBounds
 } from './feature';
 import { geojson2mapml, type GeoJsonFeature, type GeoJsonInput } from './geojson2mapml';
+import { featureCaption } from './hreflang';
 import type { Locale } from '../i18n/locale';
 import { parseZoomMeta, type ZoomMeta } from './mapMeta';
 
@@ -143,7 +144,8 @@ export function parseQueryResponse(
   projection: AnyProjection,
   locale: Locale,
   currentZoom: number,
-  fallbackCs: 'gcrs' | 'pcrs' | null = null
+  fallbackCs: 'gcrs' | 'pcrs' | null = null,
+  language = 'en'
 ): QueryFeatureProperties[] {
   const ct = (contentType.split(';')[0] ?? '').trim().toLowerCase();
   const trimmed = body.trim();
@@ -156,7 +158,8 @@ export function parseQueryResponse(
       currentZoom,
       clickLng,
       clickLat,
-      fallbackCs
+      fallbackCs,
+      language
     );
     if (features !== null) return features;
     // Malformed XML: fall through to the iframe.
@@ -221,7 +224,8 @@ function parseMapmlFeatures(
   currentZoom: number,
   clickLng: number,
   clickLat: number,
-  fallbackCs: 'gcrs' | 'pcrs' | null
+  fallbackCs: 'gcrs' | 'pcrs' | null,
+  language: string
 ): QueryFeatureProperties[] | null {
   let doc: Document;
   try {
@@ -267,7 +271,8 @@ function parseMapmlFeatures(
       defaultCs,
       clickLng,
       clickLat,
-      zoomMeta
+      zoomMeta,
+      language
     )
   );
 }
@@ -305,9 +310,12 @@ function mapFeatureElementToQueryProperties(
   defaultCs: FeatureCS,
   clickLng: number,
   clickLat: number,
-  zoomMeta: ZoomMeta | null = null
+  zoomMeta: ZoomMeta | null = null,
+  language = 'en'
 ): QueryFeatureProperties {
-  const captionEl = featureEl.querySelector('map-featurecaption');
+  // of several captions, the one in the map's language (MapML.js
+  // Util.featureCaption); the response's <mapml- lang> is inherited
+  const captionEl = featureCaption(featureEl, language);
   const propertiesEl = featureEl.querySelector('map-properties');
   const geometryEl = featureEl.querySelector('map-geometry');
   const caption = captionEl?.textContent?.trim() ?? '';

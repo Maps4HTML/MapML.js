@@ -1805,17 +1805,18 @@ export const Util = {
     );
   },
   // An element's language, as HTML defines it: its lang attribute or its
-  // nearest ancestor's, past shadow roots to their hosts, but not past
-  // remote, a layer's shadow root, which holds a remote MapML document: its
-  // language is remoteLang, its <mapml-> element's. '' if unknown.
-  languageOf(el, remote = null, remoteLang = '') {
+  // nearest ancestor's, past shadow roots to their hosts, but not past a
+  // remote layer's shadow root, which holds a MapML document's content: its
+  // language is that document's (its <mapml-> element's lang, which the
+  // layer keeps as _remoteLang). '' if unknown.
+  languageOf(el) {
     let node = el;
     while (node) {
       if (node.nodeType === Node.ELEMENT_NODE && node.hasAttribute('lang')) {
         return node.getAttribute('lang');
       }
       if (node instanceof ShadowRoot) {
-        if (node === remote) return remoteLang || '';
+        if ('_remoteLang' in node.host) return node.host._remoteLang || '';
         node = node.host;
       } else {
         node = node.parentNode;
@@ -1840,6 +1841,18 @@ export const Util = {
     return (
       Util.selectByLanguage(
         Array.from(mapEl.querySelectorAll(':scope > map-caption')),
+        (el) => Util.languageOf(el),
+        Util.getOperatingLanguage(mapEl)
+      ) ?? null
+    );
+  },
+  // The <map-featurecaption> that names a feature: of its own, the one in the
+  // language that best suits the map's (as for a layer's <map-title>), or
+  // null.
+  featureCaption(feature, mapEl) {
+    return (
+      Util.selectByLanguage(
+        Array.from(feature.querySelectorAll(':scope > map-featurecaption')),
         (el) => Util.languageOf(el),
         Util.getOperatingLanguage(mapEl)
       ) ?? null

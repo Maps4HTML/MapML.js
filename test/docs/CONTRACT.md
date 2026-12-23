@@ -927,7 +927,13 @@ The stops are, in order of distance from the map centre:
 
 A stop is in view when its location is inside the map's extent. A feature's
 stop has an `aria-label` that is its `<map-featurecaption>`, or the locale's
-`dfFeatureCaption` ("Feature") when it has none; it is a link
+`dfFeatureCaption` ("Feature") when it has none. Of a feature's own
+`<map-featurecaption>`s in different languages, it is the one whose language
+suits the map's best, chosen as a layer's `<map-title>` is (see "Layer
+control"; MapML.js `Util.featureCaption`): a caption's language is its
+`lang` or its nearest ancestor's, which for a feature in a remote layer's
+document, or in a query response, is that document's `<mapml->`'s. The
+stop is a link
 (`role="link"`) when the feature is linked, else a button (`role="button"`,
 or a `<button>`) when it has a popup (`<map-properties>`), else neither (MapML.js
 gives its `<g>` an `aria-label` and no role). A sub-part's stop has the

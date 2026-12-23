@@ -502,8 +502,10 @@ still live in per-machine repo memory; this section is the committed state.
 - A title's language is inherited as in HTML. A remote document's titles
   are chosen in `_loadRemoteContent` BEFORE `_copyRemoteContentToShadowRoot`,
   while they are still in the parsed document, so they inherit its
-  `<mapml- lang>` without more ado (MapML.js and MapML-MapLibre graft first,
-  and keep that `lang` aside).
+  `<mapml- lang>` without more ado. Everything else in a remote layer's
+  shadow root (its features' captions) gets it from `_remoteLang`, which
+  `_copyRemoteContentToShadowRoot` keeps on the layer and `Util.languageOf`
+  returns on reaching the shadow root, as in MapML.js.
 - Tests: mapml-test elements/map-layer/map-layer-title-lang.test.js.
 
 ### `<map-caption lang>`: captions in different languages (DONE)
@@ -514,6 +516,15 @@ still live in per-machine repo memory; this section is the committed state.
   removes `aria-label` when THAT caption leaves the viewer, not when the
   first caption changes: a caption added later must not unname the map).
 - Tests: mapml-test mapml-viewer/mapml-viewer-caption-lang.test.js.
+
+### `<map-featurecaption lang>`: feature captions in different languages (DONE)
+- Ported 1:1 from MapML.js: `Util.featureCaption(featureEl, viewer)` picks,
+  among the feature's CHILD `<map-featurecaption>`s, the one in the map's
+  language; FeatureIndex.js and FeatureInteraction.js `_featureCaption` (the
+  stop's `aria-label`, the tooltip) use it. A feature in a remote layer
+  inherits the document's `<mapml- lang>` via `_remoteLang` (see map-title
+  lang above); one in a query response, from its parsed document.
+- Tests: mapml-test elements/map-feature/map-featurecaption-lang.test.js.
 
 ### Phase 10 — top-left controls: Zoom, Reload, Fullscreen (DONE)
 - Ported MapML.js's `_createControls` top-left trio to OL. Order (spatial +

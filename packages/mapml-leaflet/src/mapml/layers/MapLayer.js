@@ -310,11 +310,10 @@ export var MapLayer = LayerGroup.extend({
     // local functions
     function setLayerTitle() {
       // of several, the one in the language that best suits the map's
-      const layerEl = layer._layerEl;
       const title = Util.selectByLanguage(
         Array.from(mapml.querySelectorAll('map-title')),
-        (el) => Util.languageOf(el, layerEl.shadowRoot, layerEl._remoteLang),
-        Util.getOperatingLanguage(layerEl.parentElement)
+        (el) => Util.languageOf(el),
+        Util.getOperatingLanguage(layer._layerEl.parentElement)
       );
       if (title) {
         layer._title = title.textContent.trim();

@@ -2748,7 +2748,8 @@ export class MapLink extends HTMLElement implements MapTileRunOwner {
       // <map-options>), not the viewer's lang-matched chrome locale.
       M.options.locale,
       currentZoom,
-      parseGeometryCS(extent.getMeta('cs')?.getAttribute('content'))
+      parseGeometryCS(extent.getMeta('cs')?.getAttribute('content')),
+      operatingLanguage(viewer)
     );
     for (const f of features) {
       if (f.zoom !== undefined) f.zoom = this.#queryZoomToZoom(f, f.zoom, viewer);
