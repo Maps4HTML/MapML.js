@@ -12,7 +12,13 @@ import {
 } from '../core/crs';
 import { resolvedOuterHTML } from '../core/outerHTML';
 import { isMapmlProjection } from '../core/projection';
-import { languageTag, operatingLanguage, selectHreflang } from '../core/hreflang';
+import {
+  languageOf,
+  languageTag,
+  operatingLanguage,
+  selectByLanguage,
+  selectHreflang
+} from '../core/hreflang';
 import { wholeMapmlZoom } from '../core/zoomScale';
 import {
   parseExtentMeta,
@@ -310,6 +316,13 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
   #remoteLoadToken = 0;
 
   /**
+   * The `lang` of the fetched document's `<mapml->` element: the
+   * language of the content grafted into the shadow root, which leaves
+   * that element behind. Read by {@link label}.
+   */
+  #remoteLang: string | null = null;
+
+  /**
    * `true` when the last `#loadRemote` failed (network error, non-2xx,
    * parse error, or missing `<mapml->` root). Exposed only so tests
    * and callers can detect the error state without listening for the
@@ -478,25 +491,32 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
     // author's `label` attribute — matches MapML.js's precedence:
     // remote-doc `<map-title>` → `label` attr → locale default.
     // Applies uniformly to inline authoring (unusual) and to remote
-    // content (typical).
+    // content (typical). Of several, the one in the language that
+    // best suits the viewer's (MapML.js `setLayerTitle`).
     //
     // Walk children directly instead of using `:scope > map-title`;
     // `ShadowRoot.querySelector(':scope > …')` isn't universally
     // supported (the spec's `:scope` reference-node semantics for
     // shadow roots are underspecified in some engines) whereas
     // `.children` iteration is safe.
-    for (const child of this.contentRoot.children) {
-      if (child.tagName.toLowerCase() !== 'map-title') continue;
-      if (child instanceof MapTitle) {
-        const v = child.value;
-        if (v !== null) return v;
-      }
-      // Fallback for the pre-upgrade window: read `textContent`
-      // directly. Rare (customElement upgrade normally beats the
-      // first `label` read) but the guard is cheap.
-      const raw = child.textContent?.trim();
-      if (raw !== undefined && raw.length > 0) return raw;
-    }
+    //
+    // Read `textContent` directly in the pre-upgrade window, which is
+    // rare (customElement upgrade normally beats the first `label`
+    // read) but the guard is cheap.
+    const titleOf = (child: Element): string | null =>
+      child instanceof MapTitle
+        ? child.value
+        : child.textContent?.trim() || null;
+    const titles = Array.from(this.contentRoot.children).filter(
+      (child) =>
+        child.tagName.toLowerCase() === 'map-title' && titleOf(child) !== null
+    );
+    const title = selectByLanguage(
+      titles,
+      (child) => languageOf(child, this.shadowRoot, this.#remoteLang),
+      this.viewer ? operatingLanguage(this.viewer) : 'en'
+    );
+    if (title) return titleOf(title) as string;
     // Fall back to the localized default (`dfLayer`) so authors who omit
     // `label` see the same string MapML.js would show. `viewer` is null
     // between construction and connectedCallback, in which case we
@@ -2280,6 +2300,7 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
       // is inserted below (see method docblock).
       frag.appendChild(document.adoptNode(node));
     }
+    this.#remoteLang = mapmlRoot.getAttribute('lang');
     shadow.appendChild(frag);
 
     // Projection negotiation (Rm.10): if the remote doc declares a

@@ -58,7 +58,8 @@ The `<map-head>` element is the first child of the `<mapml->` element. It contai
 
 #### Child Elements
   - `<map-title>`
-    - The title element should exist as the one and only title element in the head element. Its content should be a text string describing the document. It is conceivably used as a bookmark title.
+    - The title element should exist as the one and only title element in the head element, unless there are several in different languages. Its content should be a text string describing the document. It is conceivably used as a bookmark title.
+    - Titles in different languages each have a `lang` attribute (one may instead inherit the `<mapml- lang>`): the one in the language that best suits the map's names the layer, as described for `<map-layer>`'s `label`.
   - `<map-base>`
     - The base element is used to identify a URL to be used to act as a base URL in order to resolve relative URLs later in the document.
     - There must be only one `<map-base>` element in a MapML document, and it must be in the content of the `<map-head>` element, before any MapML elements which potentially carry a URL for resolution, notably the `<map-link>` element.

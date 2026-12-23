@@ -309,8 +309,15 @@ export var MapLayer = LayerGroup.extend({
     }
     // local functions
     function setLayerTitle() {
-      if (mapml.querySelector('map-title')) {
-        layer._title = mapml.querySelector('map-title').textContent.trim();
+      // of several, the one in the language that best suits the map's
+      const layerEl = layer._layerEl;
+      const title = Util.selectByLanguage(
+        Array.from(mapml.querySelectorAll('map-title')),
+        (el) => Util.languageOf(el, layerEl.shadowRoot, layerEl._remoteLang),
+        Util.getOperatingLanguage(layerEl.parentElement)
+      );
+      if (title) {
+        layer._title = title.textContent.trim();
         layer._titleIsReadOnly = true;
       } else if (layer._layerEl && layer._layerEl.hasAttribute('label')) {
         layer._title = layer._layerEl.getAttribute('label').trim();

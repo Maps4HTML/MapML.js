@@ -1919,6 +1919,28 @@ own `lang`, else `navigator.language`, else `en` (`operatingLanguage`).
 
 ---
 
+#### Rm.10c `<map-title lang>`: titles in different languages
+
+**Priority**: MUST
+**Given**: a layer with several `<map-title>`s (inline, or in its
+remote document's `<map-head>`), e.g. `lang="en"` and `lang="fr"`.
+**Then**: the layer's `label` (and its name in the layer control) is the
+title whose language best matches the viewer's, as for Rm.10b, a title
+in no language counting as `x-default`; of several in that language, the
+first. A title's language is its `lang` or its nearest ancestor's, as
+in HTML; in a remote document, its `<mapml->`'s, never the page's. A
+`<map-title>` still names the layer over its `label` attribute.
+
+**Upstream reference**: MapML.js `MapLayer.js` `setLayerTitle`,
+`Util.selectByLanguage`, `Util.languageOf`.
+
+**Status**:
+| Implementation | Coverage | Notes |
+|---|---|---|
+| MapML-MapLibre | covered | mapml-test `elements/map-layer/map-layer-title-lang.test.js`. `selectByLanguage`/`languageOf` in [src/core/hreflang.ts](../src/core/hreflang.ts); the `label` getter in [src/elements/map-layer.ts](../src/elements/map-layer.ts), with `#remoteLang`, the fetched `<mapml->`'s `lang`, kept as its children are grafted. |
+
+---
+
 #### Rm.11 Query link `tref` resolves against the remote doc's URL
 
 **Priority**: MUST — **Slice C target**

@@ -533,6 +533,8 @@ export class BaseLayerElement extends HTMLElement {
 
   copyRemoteContentToShadowRoot(mapml) {
     let shadowRoot = this.shadowRoot;
+    // the language of the content, which leaves its <mapml-> element behind
+    this._remoteLang = mapml.getAttribute('lang');
     // get the map-meta[name=projection/cs/extent/zoom] from map-head of remote mapml, attach them to the shadowroot
     let frag = document.createDocumentFragment();
     let elements = mapml.querySelectorAll('map-head > *, map-body > *');
