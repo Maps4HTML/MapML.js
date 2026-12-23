@@ -1,7 +1,9 @@
 /**
  * `<map-caption>` — human-readable caption for a `<mapml-viewer>`.
  *
- * The first `<map-caption>` descendant of a viewer contributes an
+ * The viewer's first child `<map-caption>` — of several in different
+ * languages, the one in the map's language (`mapCaption` in
+ * `core/hreflang.ts`) — contributes an
  * `aria-label` on the viewer host so assistive technology has a name
  * for the interactive map region (screen readers otherwise announce
  * only the generic role). The caption element itself has no visible

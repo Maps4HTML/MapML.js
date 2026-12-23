@@ -2,6 +2,8 @@
 implemented for both mapml-viewer and web-map; however web-map does not focus on map element in the browser resulting in NVDA 
 not being able to read out map-caption and stating that it's an interactive map region
 */
+import { Util } from './mapml/utils/Util.js';
+
 export class HTMLMapCaptionElement extends HTMLElement {
   constructor() {
     super();
@@ -14,27 +16,20 @@ export class HTMLMapCaptionElement extends HTMLElement {
       this.parentElement.nodeName === 'MAP'
     ) {
       setTimeout(() => {
-        // Only the first map-caption child should manage the aria-label
-        const firstMapCaption = this.parentElement.querySelector('map-caption');
-        const isFirstCaption = firstMapCaption === this;
-
-        if (!isFirstCaption) {
+        // Only the map's caption should manage the aria-label: the first, or
+        // of several in different languages, the one in the map's language
+        if (Util.mapCaption(this.parentElement) !== this) {
           return;
         }
 
         // calls MutationObserver; needed to observe changes to content between <map-caption> tags and update to aria-label
-        let mapcaption =
-          this.parentElement.querySelector('map-caption').textContent;
+        let mapcaption = this.textContent;
 
         this.observer = new MutationObserver(() => {
-          let mapcaptionupdate =
-            this.parentElement.querySelector('map-caption').textContent;
+          let mapcaptionupdate = this.textContent;
 
           if (mapcaptionupdate !== mapcaption) {
-            this.parentElement.setAttribute(
-              'aria-label',
-              this.parentElement.querySelector('map-caption').textContent
-            );
+            this.parentElement.setAttribute('aria-label', this.textContent);
           }
         });
 

@@ -1625,6 +1625,18 @@ export const Util = {
     );
     return elements[tags.indexOf(Util.selectHreflang(tags, lang))];
   },
+  // The <map-caption> that names a viewer: of its own, the one in the
+  // language that best suits the map's (as for a layer's <map-title>), or
+  // null. Ported from MapML.js Util.js.
+  mapCaption(mapEl) {
+    return (
+      Util.selectByLanguage(
+        Array.from(mapEl.querySelectorAll(':scope > map-caption')),
+        (el) => Util.languageOf(el),
+        Util.getOperatingLanguage(mapEl)
+      ) ?? null
+    );
+  },
   getClosest(node, selector) {
     if (!node) {
       return null;

@@ -109,3 +109,23 @@ export function selectByLanguage<T>(
   const selected = selectHreflang(tags, lang);
   return selected === null ? undefined : elements[tags.indexOf(selected)];
 }
+
+/**
+ * The `<map-caption>` that names a viewer: of its own (its child
+ * `<map-caption>`s), the one in the language that best suits the
+ * map's, as for a layer's `<map-title>`. `null` when it has none.
+ *
+ * Ported from MapML.js `Util.mapCaption`.
+ */
+export function mapCaption(viewer: Element): Element | null {
+  const captions = Array.from(viewer.children).filter(
+    (child) => child.tagName.toLowerCase() === 'map-caption'
+  );
+  return (
+    selectByLanguage(
+      captions,
+      (el) => languageOf(el),
+      operatingLanguage(viewer)
+    ) ?? null
+  );
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>mapml-viewer-caption-lang.html</title>
+    <script>
+      // ?locale=xx: the browser's language, given as mapml-extension gives
+      // it, in the locale of a <map-options>, before the viewers connect.
+      const locale = new URLSearchParams(location.search).get('locale');
+      if (locale) {
+        const options = document.createElement('map-options');
+        options.textContent = JSON.stringify({ locale: { lang: locale } });
+        document.head.appendChild(options);
+      }
+    </script>
+    <script type="module" src="mapml.js"></script>
+  </head>
+  <body>
+    <!-- For mapml-viewer-caption-lang.test.js: viewers with <map-caption>s
+         in different languages. The page is in English; ?lang=xx gives the
+         viewers another language. -->
+    <mapml-viewer projection="OSMTILE" zoom="2" lat="30" lon="0" width="400" height="300">
+      <map-caption lang="en">Canada's capitals</map-caption>
+      <map-caption lang="fr">Les capitales du Canada</map-caption>
+      <map-caption lang="es">Las capitales de Canadá</map-caption>
+    </mapml-viewer>
+    <map is="web-map" projection="OSMTILE" zoom="2" lat="30" lon="0" style="width: 400px; height: 300px">
+      <map-caption lang="en">Canada's capitals</map-caption>
+      <map-caption lang="fr">Les capitales du Canada</map-caption>
+      <map-caption lang="es">Las capitales de Canadá</map-caption>
+    </map>
+    <script>
+      // ?lang=xx: the viewers' lang
+      const lang = new URLSearchParams(location.search).get('lang');
+      if (lang) {
+        for (const v of document.querySelectorAll('mapml-viewer, map')) {
+          v.setAttribute('lang', lang);
+        }
+      }
+    </script>
+  </body>
+</html>
