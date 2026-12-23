@@ -305,6 +305,11 @@ export class HTMLFeatureElement extends HTMLElement {
       if (this._featureLayer && this._featureLayer._features.length === 0) {
         this._parentEl._removeContentLayer(this._featureLayer);
       }
+      // Forget the run's layer: a feature that moves with its layer (e.g.
+      // the layer appended again) would otherwise be put back by
+      // `reposition` into the layer just dropped, whose style container is
+      // gone, and drawn unstyled. It finds or makes a layer as it connects.
+      delete this._featureLayer;
       repositionContent(this._parentEl);
     }
   }

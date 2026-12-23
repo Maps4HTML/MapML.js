@@ -1941,6 +1941,34 @@ in HTML; in a remote document, its `<mapml->`'s, never the page's. A
 
 ---
 
+#### Rm.10d `<map-layer srclang>`, `<map-layer lang>`: layers in different languages
+
+**Priority**: MUST
+**Given**: a viewer's `<map-layer>`s with `src` and `srclang`, or
+without `src` and with a `lang` of their own, in different languages
+(e.g. `srclang="en"` and `srclang="fr"`).
+**Then**: of their languages, the one that best matches the viewer's, as
+for Rm.10b (falling back on the first), is chosen, and only the layers
+in it are used; the others aren't fetched, painted or in the layer
+control, whatever their `checked`, `media` or `src`, their `whenReady()`
+rejects, and they aren't `disabled`. Chosen as each layer connects,
+against the viewer's layers then, and for good: a later change of the
+map's language doesn't choose again. A layer without either attribute,
+or with an empty one, is always used. A document that doesn't list
+itself among its `rel="alternate" hreflang` links is in its layer's
+`srclang` (Rm.10b).
+
+**Upstream reference**: MapML.js `layer.js` `connectedCallback`,
+`_selectAlternateLanguage`, `Util.layerLanguage`,
+`Util.isLayerLanguageExcluded`.
+
+**Status**:
+| Implementation | Coverage | Notes |
+|---|---|---|
+| MapML-MapLibre | covered | mapml-test `elements/map-layer/map-layer-srclang.test.js`. `layerLanguage`/`isLayerLanguageExcluded` in [src/core/hreflang.ts](../src/core/hreflang.ts). `connectedCallback` in [src/elements/map-layer.ts](../src/elements/map-layer.ts) registers and loads at once, unlike MapML.js, which waits for the viewer: a layer in a language waits for `viewer.whenReady()` (when a page's layers have all connected) with its group un-rendered (`#languagePending`), then runs the rest (`#connect`) or stays out (`#languageExcluded`); `validateDisabled`, `attributeChangedCallback` and `whenReady` honour both. |
+
+---
+
 #### Rm.11 Query link `tref` resolves against the remote doc's URL
 
 **Priority**: MUST — **Slice C target**

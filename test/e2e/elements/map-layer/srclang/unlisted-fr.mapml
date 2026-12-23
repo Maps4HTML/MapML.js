@@ -1,0 +1,9 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml">
+  <map-head>
+    <map-title>Français, pas listé</map-title>
+    <map-meta name="projection" content="OSMTILE"></map-meta>
+    <!-- lists its English alternate, but not itself -->
+    <map-link rel="alternate" hreflang="en" href="unlisted-en.mapml"></map-link>
+  </map-head>
+  <map-body></map-body>
+</mapml->

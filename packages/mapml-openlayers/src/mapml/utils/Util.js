@@ -1595,6 +1595,28 @@ export const Util = {
       null
     );
   },
+  // The language a <map-layer> is an alternative in, lowercased: with src,
+  // its srclang; without, its own lang (not one it inherits). '' if it has
+  // none: the layer is then no alternative, and always used. Ported from
+  // MapML.js Util.js.
+  layerLanguage(layer) {
+    const tag = layer.getAttribute('src')
+      ? layer.getAttribute('srclang')
+      : layer.getAttribute('lang');
+    return (tag || '').trim().toLowerCase();
+  },
+  // Whether a <map-layer> is left out of its map for its language: of the
+  // languages of the viewer's layers (layerLanguage), selectHreflang chooses
+  // the one that suits the map's best, and the layer isn't in it. Ported
+  // from MapML.js Util.js.
+  isLayerLanguageExcluded(layer, mapEl) {
+    const own = Util.layerLanguage(layer);
+    if (!own || !mapEl) return false;
+    const tags = Array.from(mapEl.children)
+      .filter((el) => el.localName === 'map-layer')
+      .map((el) => Util.layerLanguage(el));
+    return Util.selectHreflang(tags, Util.getOperatingLanguage(mapEl)) !== own;
+  },
   // An element's language, as HTML defines it: its lang attribute or its
   // nearest ancestor's, past shadow roots to their hosts, but not past a
   // remote layer's shadow root, which holds a MapML document's content: its
