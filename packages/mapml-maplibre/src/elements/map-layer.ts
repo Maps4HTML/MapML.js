@@ -13,8 +13,10 @@ import {
 import { resolvedOuterHTML } from '../core/outerHTML';
 import { isMapmlProjection } from '../core/projection';
 import {
+  isLayerLanguageExcluded,
   languageOf,
   languageTag,
+  layerLanguage,
   operatingLanguage,
   selectByLanguage,
   selectHreflang,
@@ -257,6 +259,18 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
   #mediaDeactivated = false;
 
   /**
+   * `true` while a layer in a language (`srclang`, or an inline
+   * layer's own `lang`) waits for its viewer to be ready, to be chosen
+   * or not ({@link connectedCallback}); `#languageExcluded` once it
+   * isn't: it then never registers, loads or paints, whatever its
+   * attributes, until it connects again. `#languageToken` drops a
+   * decision that a disconnect overtook.
+   */
+  #languagePending = false;
+  #languageExcluded = false;
+  #languageToken = 0;
+
+  /**
    * Direct `<map-feature>` children currently tracked for the layer's
    * aggregated GeoJSON source. `<map-feature>` calls
    * {@link registerFeature} on connect and {@link unregisterFeature}
@@ -478,6 +492,19 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
     } else {
       this.setAttribute('media', value);
     }
+  }
+
+  /**
+   * The language of the document at `src`, as `<track srclang>`: of
+   * the viewer's layers in different languages, only those in the one
+   * that suits the map's are used ({@link isLayerLanguageExcluded}).
+   * Reflects the attribute, `''` without it. MapML.js layer.js.
+   */
+  get srclang(): string {
+    return this.getAttribute('srclang') ?? '';
+  }
+  set srclang(value: string) {
+    this.setAttribute('srclang', value);
   }
 
   get label(): string {
@@ -1468,8 +1495,16 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
     const ready = (): boolean =>
       this.isConnected &&
       this.viewer !== null &&
+      !this.#languagePending &&
+      !this.#languageExcluded &&
       (!this.hasAttribute('src') || this.#remoteLoaded);
+    const notInLanguage = (): Error =>
+      new Error("Layer not in the map's language");
     return new Promise((resolve, reject) => {
+      if (this.#languageExcluded) {
+        reject(notInLanguage());
+        return;
+      }
       if (ready()) {
         resolve();
         return;
@@ -1485,6 +1520,9 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
         } else if (this.#fetchError) {
           done();
           reject(new Error('Error fetching layer content'));
+        } else if (this.#languageExcluded) {
+          done();
+          reject(notInLanguage());
         }
       }, 200);
       const timer = setTimeout(() => {
@@ -1533,7 +1571,37 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
     // renderer layers stay attached across the DOM move — matches the
     // MapML.js `data-moving` contract in `src/layer.js`.
     if (this.hasAttribute('data-moving')) return;
-    if (isFallbackMap(this.closest(VIEWER_SELECTOR))) return;
+    const viewer = this.closest(VIEWER_SELECTOR) as MapmlViewer | null;
+    if (isFallbackMap(viewer)) return;
+    if (viewer === null || layerLanguage(this) === '') {
+      this.#connect();
+      return;
+    }
+    // Of the viewer's layers in different languages (`srclang`, or an
+    // inline layer's own `lang`), only those in the one that suits the
+    // map's are used: chosen once the viewer is ready, when all the
+    // page's layers have connected, and for good. Until then the layer
+    // neither registers nor loads, and its content, which connects
+    // meanwhile, doesn't paint. MapML.js layer.js connectedCallback.
+    this.#languagePending = true;
+    this.#group.setRendered(false);
+    const token = ++this.#languageToken;
+    viewer
+      .whenReady()
+      .then(() => {
+        if (token !== this.#languageToken || !this.isConnected) return;
+        this.#languagePending = false;
+        if (isLayerLanguageExcluded(this, viewer)) {
+          this.#languageExcluded = true;
+          return;
+        }
+        this.#group.setRendered(true);
+        this.#connect();
+      })
+      .catch(() => undefined);
+  }
+
+  #connect(): void {
     this.#hasConnected = true;
     this.#owningViewer = this.closest(VIEWER_SELECTOR) as MapmlViewer | null;
     this.#owningViewer?.registerLayer(this);
@@ -1603,6 +1671,10 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
     // See connectedCallback: skip unregister when the layer is only
     // being re-parented as part of a drag-to-reorder DOM shuffle.
     if (this.hasAttribute('data-moving')) return;
+    // Chosen again, against the layers then, if it connects again.
+    this.#languageToken += 1;
+    this.#languagePending = false;
+    this.#languageExcluded = false;
     // Drop the media-query subscription first so a resolving async
     // registration can't race the rest of the teardown.
     this.#teardownMediaQuery();
@@ -1656,11 +1728,13 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
     _oldValue: string | null,
     newValue: string | null
   ): void {
+    // A layer left out for its language stays out (connectedCallback).
+    if (this.#languageExcluded) return;
     if (name === 'media') {
       // Media changes route through the media-query pipeline. The
       // pre-connect burst is a no-op — `connectedCallback` runs the
       // initial registration itself.
-      if (!this.isConnected) return;
+      if (!this.isConnected || this.#languagePending) return;
       void this.#registerMediaQuery(newValue ?? '');
       return;
     }
@@ -1669,7 +1743,8 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
       // attribute (before `connectedCallback`, connected or not when
       // the element upgrades) and for later mutations. The initial
       // one is a no-op: `connectedCallback` runs the initial load.
-      if (!this.isConnected || !this.#hasConnected) return;
+      if (!this.isConnected || !this.#hasConnected || this.#languagePending)
+        return;
       // Media-deactivated: don't spin up a fetch while the layer is
       // supposed to be REALLY disabled. The pending `src` value is
       // preserved as an attribute; the `#activateForMedia` path
@@ -1760,6 +1835,9 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
    * defined state.
    */
   validateDisabled(): boolean {
+    // Not yet chosen for its language, or left out: nothing to tally,
+    // and no projection to negotiate (connectedCallback).
+    if (this.#languagePending || this.#languageExcluded) return false;
     // Every `<map-extent>` calls this as it connects, which makes it
     // the point at which inline content is known to have grown a new
     // child; re-arm the negotiation pass so it runs once, after the
@@ -2778,8 +2856,9 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
   /**
    * Load the `rel="alternate"` document in the language that best
    * suits the viewer's, if the content isn't in it. The content's
-   * language is that of the alternate that links to it or, inline,
-   * the layer's `lang` attribute. Content in an unknown language may
+   * language is that of the alternate that links to it, else the
+   * layer's `srclang` or, inline, its `lang` attribute. Content in an
+   * unknown language may
    * be the default: it is only left for an alternate in the viewer's
    * language, not for x-default or English. Ported from MapML.js
    * layer.js `_selectAlternateLanguage`. Returns `true` when a
@@ -2805,7 +2884,7 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
       ? self.getAttribute('hreflang')
       : currentSrc === null
         ? this.getAttribute('lang')
-        : null;
+        : this.getAttribute('srclang') || null;
     const lang = selectHreflang(
       [contentLang, ...alternates.map((link) => link.getAttribute('hreflang'))],
       language,

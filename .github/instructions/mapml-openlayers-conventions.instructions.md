@@ -526,6 +526,22 @@ still live in per-machine repo memory; this section is the committed state.
   lang above); one in a query response, from its parsed document.
 - Tests: mapml-test elements/map-feature/map-featurecaption-lang.test.js.
 
+### `<map-layer srclang>`, `<map-layer lang>`: layers in different languages (DONE)
+- Ported 1:1 from MapML.js: `Util.layerLanguage`/`isLayerLanguageExcluded`,
+  used by map-layer.js `connectedCallback` after `viewer.whenReady()`, before
+  `media`. A layer left out sets `_languageExcluded`, calls `_onRemove()` (its
+  inline content may already have attached the group), rejects `whenReady`
+  and never runs `_onAdd`; `attributeChangedCallback` ignores it,
+  `getLayerGroup` doesn't attach its group to the map, and LayerControl.js
+  `_rebuildList` skips it. `disconnectedCallback` clears the flag and arms a
+  fresh ready promise, so a layer appended again is chosen again.
+- `_selectAlternateLanguage`: a document that doesn't list itself is in the
+  layer's `srclang`.
+- An inline `<map-feature>` forgets its run's layer on disconnect: moved with
+  its layer, it was put back by `reposition` into the run's dropped layer,
+  whose style container was gone, and drawn unstyled.
+- Tests: mapml-test elements/map-layer/map-layer-srclang.test.js.
+
 ### Phase 10 — top-left controls: Zoom, Reload, Fullscreen (DONE)
 - Ported MapML.js's `_createControls` top-left trio to OL. Order (spatial +
   tab) top-left: Zoom (anchor, mapmlOrder 0) → Reload (1) → Fullscreen (2);

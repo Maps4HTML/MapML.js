@@ -63,6 +63,42 @@ export function selectHreflang(
 }
 
 /**
+ * The language a `<map-layer>` is an alternative in, lowercased: with
+ * `src`, its `srclang`; without, its own `lang` (not one it inherits).
+ * `''` if it has none: the layer is then no alternative, and always
+ * used.
+ *
+ * Ported from MapML.js `Util.layerLanguage`.
+ */
+export function layerLanguage(layer: Element): string {
+  return languageTag(
+    layer.getAttribute('src')
+      ? layer.getAttribute('srclang')
+      : layer.getAttribute('lang')
+  );
+}
+
+/**
+ * Whether a `<map-layer>` is left out of its map for its language: of
+ * the languages of the viewer's layers ({@link layerLanguage}),
+ * {@link selectHreflang} chooses the one that suits the map's best, and
+ * the layer isn't in it.
+ *
+ * Ported from MapML.js `Util.isLayerLanguageExcluded`.
+ */
+export function isLayerLanguageExcluded(
+  layer: Element,
+  viewer: Element | null
+): boolean {
+  const own = layerLanguage(layer);
+  if (!own || !viewer) return false;
+  const tags = Array.from(viewer.children)
+    .filter((el) => el.localName === 'map-layer')
+    .map(layerLanguage);
+  return selectHreflang(tags, operatingLanguage(viewer)) !== own;
+}
+
+/**
  * The languages of remote layers' content: for each `<map-layer src>`'s
  * shadow root, the `lang` of the `<mapml->` element its document's
  * content was grafted from (which it leaves behind). Set by

@@ -164,10 +164,23 @@ export class HTMLLayerElement extends HTMLElement {
     this.setAttribute('media', val);
   }
 
+  // The language of the document at src, as <track srclang>: of the viewer's
+  // layers in different languages, only those in the one that suits the
+  // map's are used (Util.isLayerLanguageExcluded). Ported from MapML.js
+  // layer.js.
+  get srclang() {
+    return this.getAttribute('srclang') ?? '';
+  }
+  set srclang(val) {
+    this.setAttribute('srclang', val);
+  }
+
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue) {
       return;
     }
+    // a layer left out for its language stays out (connectedCallback)
+    if (this._languageExcluded) return;
     if (name === 'label') {
       // Ignore the initial attribute upgrade; `_setLayerTitle` resolves the
       // name once, then runtime writes flow through `setName`.
@@ -279,6 +292,19 @@ export class HTMLLayerElement extends HTMLElement {
     if (!this.isConnected) {
       return;
     }
+    // Of the viewer's layers in different languages (srclang, or an inline
+    // layer's own lang), only those in the one that suits the map's are
+    // used: chosen as the layer connects, once all the page's layers have,
+    // and for good. Before media, which only applies to a layer that is
+    // used. Ported from MapML.js layer.js connectedCallback.
+    if (Util.isLayerLanguageExcluded(this, this._viewer)) {
+      this._languageExcluded = true;
+      // inline content may have attached the layer's group already
+      this._onRemove();
+      this._readyReject(new Error("Layer not in the map's language"));
+      this._notifyLayersChanged();
+      return;
+    }
     // Mark connected up front (matches MapML.js layer.js `#hasConnected`) so
     // runtime attribute changes (notably `src` from an alternate-style pick)
     // act even while the initial remote content is still loading.
@@ -357,6 +383,7 @@ export class HTMLLayerElement extends HTMLElement {
   // connectedCallback and the runtime `src` reload. Ported from MapML.js
   // layer.js `_onAdd`.
   async _onAdd() {
+    if (this._languageExcluded) return;
     this.getLayerGroup();
     this._attachLayerGroup();
     // `_onRemove` starts a new generation: a load still in flight when the
@@ -470,8 +497,8 @@ export class HTMLLayerElement extends HTMLElement {
 
   // Load the rel=alternate document in the language that best suits the
   // viewer's, if the content isn't in it. The content's language is that of
-  // the alternate that links to it or, inline, the layer's lang attribute.
-  // Ported from MapML.js layer.js.
+  // the alternate that links to it, else the layer's srclang or, inline, its
+  // lang attribute. Ported from MapML.js layer.js.
   _selectAlternateLanguage(mapml, mapProjection, language) {
     const alternates = Array.from(
       mapml?.querySelectorAll('map-link[rel=alternate][hreflang][href]') ?? []
@@ -485,7 +512,7 @@ export class HTMLLayerElement extends HTMLElement {
     const contentLang = self
       ? self.getAttribute('hreflang')
       : this.src
-        ? null
+        ? this.getAttribute('srclang') || null
         : this.getAttribute('lang');
     // fall back on x-default or English, but not on just any language
     const lang = Util.selectHreflang(
@@ -743,6 +770,11 @@ export class HTMLLayerElement extends HTMLElement {
       this._mql.removeEventListener('change', this._changeHandler);
       delete this._mql;
     }
+    // chosen again, against the layers then, if it connects again
+    if (this._languageExcluded) {
+      delete this._languageExcluded;
+      this._createReadyPromise();
+    }
     this._notifyLayersChanged();
   }
 
@@ -771,7 +803,8 @@ export class HTMLLayerElement extends HTMLElement {
     // Leaflet MapLayer has (`_layerEl`); the viewer uses it to tell <map-layer>
     // groups apart from other layers when its layer collection changes.
     this._layerGroup._layerEl = this;
-    this._addLayerGroupInOrder();
+    // a layer left out for its language draws nothing
+    if (!this._languageExcluded) this._addLayerGroupInOrder();
     return this._layerGroup;
   }
 

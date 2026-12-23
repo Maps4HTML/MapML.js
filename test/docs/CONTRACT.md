@@ -1330,6 +1330,33 @@ The layer control lists each layer as a group named with the layer's
 | MapML-OpenLayers | yes                                                                                                                                                                                                                                                                                                                                                                                                        |
 | MapML-MapLibre   | yes, since its `cross-port: elements/map-layer/map-layer-media` commit (an inline `<map-extent>`'s tiles kept painting while the query didn't match)                                                                                                                                                                                                                                                       |
 
+## Layer languages: `<map-layer srclang>`, `<map-layer lang>`
+
+As in MapML.js (`layer.js` `connectedCallback`, `Util.layerLanguage`,
+`Util.isLayerLanguageExcluded`), a viewer's `<map-layer>`s with `src` and
+`srclang`, and those without `src` with a `lang` of their own, are
+alternatives in different languages:
+
+- Of their languages, the one `Util.selectHreflang` picks for the viewer's
+  language is chosen (see "Link elements", `hreflang`: the language's tag
+  or its prefix, else the same primary language, else `x-default`, else
+  `en`, else the first), and only the layers in it are used. The others
+  aren't fetched, draw nothing (their inline content, tiles included,
+  fetches nothing either), aren't in the layer control, and their
+  `whenReady()` rejects at once. They aren't `disabled`. Their `checked`,
+  `media` and `src` changing does nothing; `media` only applies to a layer
+  that is used.
+- A layer is chosen or not when it connects, against the viewer's child
+  `<map-layer>`s then (for a page's markup, all of them), and for good: a
+  change of the map's language, or of another layer, doesn't choose again.
+  A layer that connects again (e.g. appended again) is chosen again.
+- A layer without `srclang` (with `src`) or a `lang` of its own (without),
+  or whose value is empty, is an alternative to nothing, and always used.
+- `srclang` reflects the attribute (`''` without it).
+- A document that doesn't link to itself among its `<map-link
+  rel="alternate" hreflang>`s is in its layer's `srclang`, for the choice
+  of an alternate in the viewer's language (see "Link elements").
+
 ## Extent elements: `<map-extent>`
 
 As in MapML.js (`map-extent.js`), for an inline `<map-extent>` and for one
@@ -1543,10 +1570,10 @@ As in MapML.js (`map-link.js`):
   (with no `projection`, or the map's) loads the document of the one in
   the viewer's language, as it loads one in the map's projection, unless
   its content is in that language: the language of the alternate whose URL
-  is the layer's `src`, or, for inline content, the layer's `lang`. Content
-  in a known language is left for `x-default` or `en` as well; content in
-  an unknown one only for a match. A document already loaded in the
-  negotiation isn't loaded again.
+  is the layer's `src`, else the layer's `srclang`, or, for inline content,
+  the layer's `lang`. Content in a known language is left for `x-default` or
+  `en` as well; content in an unknown one only for a match. A document
+  already loaded in the negotiation isn't loaded again.
 - A `tile`, `image`, `features` or `query` link is in view while it isn't
   `disabled`, the map's extent overlaps its `extent` and the map's zoom is
   within its `zoom`, `minZoom` to `maxZoom` (MapML.js `isVisible`). Each
