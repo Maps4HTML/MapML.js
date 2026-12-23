@@ -506,6 +506,15 @@ still live in per-machine repo memory; this section is the committed state.
   and keep that `lang` aside).
 - Tests: mapml-test elements/map-layer/map-layer-title-lang.test.js.
 
+### `<map-caption lang>`: captions in different languages (DONE)
+- Ported 1:1 from MapML.js: `Util.mapCaption(viewer)` picks, among the
+  viewer's CHILD `<map-caption>`s, the one in the map's language
+  (`selectByLanguage`), used by map-caption.js (only that caption sets and
+  follows `aria-label`) and mapml-viewer.js `_observeMapCaption` (which
+  removes `aria-label` when THAT caption leaves the viewer, not when the
+  first caption changes: a caption added later must not unname the map).
+- Tests: mapml-test mapml-viewer/mapml-viewer-caption-lang.test.js.
+
 ### Phase 10 — top-left controls: Zoom, Reload, Fullscreen (DONE)
 - Ported MapML.js's `_createControls` top-left trio to OL. Order (spatial +
   tab) top-left: Zoom (anchor, mapmlOrder 0) → Reload (1) → Fullscreen (2);

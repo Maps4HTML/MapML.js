@@ -72,9 +72,9 @@ import type { MapLayer } from './map-layer';
 import type { MapExtent } from './map-extent';
 import type { MapLink } from './map-link';
 import type { MapMeta } from './map-meta';
-import type { MapCaption } from './map-caption';
 import { matchMedia as viewerMatchMedia } from './matchMedia';
 import { wholeMapmlZoom } from '../core/zoomScale';
+import { mapCaption } from '../core/hreflang';
 
 /**
  * Attribution prefix inserted into every viewer's attribution popover.
@@ -414,7 +414,7 @@ class extends Base {
    * MapML.js's behaviour is to abandon aria-label when the originally
    * adopted caption is removed, even if a sibling caption remains.
    */
-  #trackedCaption: MapCaption | null = null;
+  #trackedCaption: Element | null = null;
   /**
    * The last `aria-label` value we wrote. Used to detect author
    * overrides: if `getAttribute('aria-label')` differs from this,
@@ -3350,10 +3350,10 @@ ${debugOverlayCss}`;
    *     differs from what we last wrote), release management and
    *     never touch aria-label again unless it's cleared.
    *
-   * "First" means the first descendant in tree order — same as
-   * MapML.js's `this.querySelector('map-caption')`. Nested captions
-   * inside `<map-layer>` are eligible if they precede any top-level
-   * caption, matching MapML.js.
+   * "First" means the viewer's own (child) `<map-caption>` that
+   * `mapCaption` picks: the first, or of several in different
+   * languages, the one in the map's language (MapML.js
+   * `Util.mapCaption`). A caption inside a `<map-layer>` isn't one.
    */
   #syncCaptionAriaLabel(): void {
     const currentAria = this.getAttribute('aria-label');
@@ -3386,11 +3386,11 @@ ${debugOverlayCss}`;
 
     // Not managing. Only adopt if aria-label is absent (respect the author).
     if (currentAria !== null) return;
-    const firstCaption = this.querySelector<MapCaption>('map-caption');
-    if (firstCaption === null) return;
-    const text = firstCaption.textContent ?? '';
+    const caption = mapCaption(this);
+    if (caption === null) return;
+    const text = caption.textContent ?? '';
     this.setAttribute('aria-label', text);
-    this.#trackedCaption = firstCaption;
+    this.#trackedCaption = caption;
     this.#lastWrittenAriaLabel = text;
   }
 

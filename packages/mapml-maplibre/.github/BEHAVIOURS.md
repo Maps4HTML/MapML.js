@@ -2108,7 +2108,7 @@ them for the "slice-completeness gate" methodology:
 |---|---|---|
 | A. | Attribution control | TBD |
 | C. | ContextMenu (map + layer + extent) | TBD |
-| Cap. | `<map-caption>` → viewer aria-label | TBD |
+| Cap. | `<map-caption>` → viewer aria-label | **seeded below** (Cap.1) |
 | Ctl. | `controls` / `controlslist` attribute | TBD |
 | E. | `<map-extent>` / `<map-input>` templating (non-query rels) | TBD |
 | F. | `<map-feature>` static rendering + popups + keyboard focus | TBD |
@@ -2133,6 +2133,28 @@ Adding a section: create a new prefix, follow the Q.* pattern, seed
 from the corresponding upstream test files, and enumerate each
 observed behaviour with Given/When/Then + upstream refs + status
 per implementation.
+
+### Cap. `<map-caption>` → viewer aria-label
+
+#### Cap.1 `<map-caption lang>`: captions in different languages
+
+**Priority**: MUST
+**Given**: a viewer with several child `<map-caption>`s, e.g.
+`lang="en"` and `lang="fr"`, and no author `aria-label`.
+**Then**: the viewer's `aria-label` is the text of the caption whose
+language best matches the viewer's, chosen as for a layer's
+`<map-title>` (Rm.10c); of several in that language, the first.
+Editing that caption renames the map, editing another doesn't;
+removing it removes `aria-label`, removing another doesn't; a caption
+added later doesn't rename the map.
+
+**Upstream reference**: MapML.js `Util.mapCaption`, `map-caption.js`,
+`mapml-viewer.js` `mapCaptionObserver`.
+
+**Status**:
+| Implementation | Coverage | Notes |
+|---|---|---|
+| MapML-MapLibre | covered | mapml-test `mapml-viewer/mapml-viewer-caption-lang.test.js`. `mapCaption` in [src/core/hreflang.ts](../src/core/hreflang.ts); `#syncCaptionAriaLabel` in [src/elements/mapml-viewer.ts](../src/elements/mapml-viewer.ts). |
 
 ## Contributing
 

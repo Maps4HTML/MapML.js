@@ -380,6 +380,19 @@ feature from `geojson2mapml()`, the viewer's or `M`'s.
 | MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/localization` commit (see "Keyboard shortcuts dialog") and its `cross-port: mapml-viewer/localization — chrome messages` commit (likewise, bar the map's name: its container has none) and its `cross-port: mapml-viewer/localization — English fallback` commit (the Community Group link's text was English in every locale; a `<map-options>` locale without a key showed `undefined` for it)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/localization` commit (the location marker's tooltip never showed: MapLibre 6's `geolocate` event has no `coords`) and its `cross-port: mapml-viewer/localization — no English` commit (the map was named "Map", MapLibre's default; `localeEn`/`localeFr` held only the keys it reads; it built in `ja`, `sv` and `uk` too, matched by `:lang()`, and took `M.options.locale` from `navigator.language`) and its `cross-port: mapml-viewer/localization — chrome messages` commit (likewise; the popup's close button was MapLibre's default, "Close popup") and its `cross-port: mapml-viewer/localization — English fallback` commit (the Community Group link's text was English in every locale; a `<map-options>` locale without a key showed `undefined` for it) and its `cross-port: mapml-viewer/localization — GeoJSON tables` commit (the headings of a GeoJSON query response's property table, and of one from the viewer's `geojson2mapml()`, were in the viewer's locale, not `M.options.locale`) |
 
+## Captions: `<map-caption>`
+
+As in MapML.js (`map-caption.js`, the viewer's `mapCaptionObserver`), a
+viewer's `<map-caption>` names the map: its text is the viewer's
+`aria-label`, unless the author gave one, which is never replaced nor
+removed. The caption is one of the viewer's own (child) `<map-caption>`s:
+the first or, of several in different languages, the one whose language
+suits the map's best, chosen as a layer's `<map-title>` is (see "Layer
+control"; MapML.js `Util.mapCaption`). Editing its text renames the map;
+editing another caption doesn't. Removing it removes the `aria-label`, even
+if other captions are left; removing another doesn't. A caption added later
+doesn't rename the map, even one whose language would have been chosen.
+
 ## Context menus: `data-id`
 
 Each menu item is a `<button>` with a `data-id`. The menus keep MapML.js's

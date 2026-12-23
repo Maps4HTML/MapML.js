@@ -231,11 +231,12 @@ export class HTMLWebMapElement extends HTMLMapElement {
         this._toggleStatic();
 
         /*
-      1. only deletes aria-label when the last (only remaining) map caption is removed
+      1. only deletes aria-label when the map caption that set it (Util.mapCaption:
+         of several in different languages, the one in the map's) is removed
       2. only deletes aria-label if the aria-label was defined by the map caption element itself
     */
 
-        let mapcaption = this.querySelector('map-caption');
+        let mapcaption = Util.mapCaption(this);
 
         if (mapcaption !== null) {
           setTimeout(() => {
@@ -243,8 +244,7 @@ export class HTMLWebMapElement extends HTMLMapElement {
 
             if (ariaupdate === mapcaption.innerHTML) {
               this.mapCaptionObserver = new MutationObserver((m) => {
-                let mapcaptionupdate = this.querySelector('map-caption');
-                if (mapcaptionupdate !== mapcaption) {
+                if (mapcaption.parentNode !== this) {
                   this.removeAttribute('aria-label');
                 }
               });
