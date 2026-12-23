@@ -25,6 +25,7 @@ import {
   type Mapml2GeojsonOptions
 } from '../core/mapml2geojson';
 import { featureLinkFromElement } from '../core/featureLinks';
+import { featureCaption, operatingLanguage } from '../core/hreflang';
 import { parseMetaContent, parseZoomMeta } from '../core/mapMeta';
 import {
   findAncestorMeta,
@@ -190,9 +191,16 @@ export class MapFeature extends HTMLElement {
     return this.querySelector(':scope > map-geometry');
   }
 
-  /** Accessible name from the direct-child `<map-featurecaption>`, trimmed. */
+  /**
+   * Accessible name from the direct-child `<map-featurecaption>`,
+   * trimmed: of several, the one in the language that best suits the
+   * viewer's (MapML.js `Util.featureCaption`).
+   */
   get featureCaption(): string {
-    const el = this.querySelector(':scope > map-featurecaption');
+    const el = featureCaption(
+      this,
+      this.viewer ? operatingLanguage(this.viewer) : 'en'
+    );
     return el?.textContent?.trim() ?? '';
   }
 

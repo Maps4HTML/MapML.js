@@ -702,6 +702,8 @@ export class HTMLLayerElement extends HTMLElement {
   // upgrade on insertion). Ported from MapML.js layer.js
   // copyRemoteContentToShadowRoot.
   _copyRemoteContentToShadowRoot(mapml) {
+    // the language of the content, which leaves its <mapml-> element behind
+    this._remoteLang = mapml.getAttribute('lang');
     const frag = document.createDocumentFragment();
     const elements = mapml.querySelectorAll('map-head > *, map-body > *');
     for (let i = 0; i < elements.length; i++) {

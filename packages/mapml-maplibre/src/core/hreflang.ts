@@ -63,26 +63,35 @@ export function selectHreflang(
 }
 
 /**
+ * The languages of remote layers' content: for each `<map-layer src>`'s
+ * shadow root, the `lang` of the `<mapml->` element its document's
+ * content was grafted from (which it leaves behind). Set by
+ * `<map-layer>` as it grafts a document.
+ */
+const remoteLanguages = new WeakMap<ShadowRoot, string | null>();
+
+/** Record `lang` as the language of the content of `root`, a remote layer's shadow root. */
+export function setRemoteLanguage(root: ShadowRoot, lang: string | null): void {
+  remoteLanguages.set(root, lang);
+}
+
+/**
  * An element's language, as HTML defines it: its `lang` attribute or
  * its nearest ancestor's, past shadow roots to their hosts, but not
- * past `remote`, a layer's shadow root, which holds a remote MapML
- * document: its language is `remoteLang`, its `<mapml->` element's.
- * `''` if unknown.
+ * past a remote layer's shadow root, which holds a MapML document's
+ * content: its language is that document's (see
+ * {@link setRemoteLanguage}). `''` if unknown.
  *
  * Ported from MapML.js `Util.languageOf`.
  */
-export function languageOf(
-  el: Node,
-  remote: ShadowRoot | null = null,
-  remoteLang: string | null = ''
-): string {
+export function languageOf(el: Node): string {
   let node: Node | null = el;
   while (node) {
     if (node instanceof Element && node.hasAttribute('lang')) {
       return node.getAttribute('lang') ?? '';
     }
     if (node instanceof ShadowRoot) {
-      if (node === remote) return remoteLang ?? '';
+      if (remoteLanguages.has(node)) return remoteLanguages.get(node) ?? '';
       node = node.host;
     } else {
       node = node.parentNode;
@@ -128,4 +137,20 @@ export function mapCaption(viewer: Element): Element | null {
       operatingLanguage(viewer)
     ) ?? null
   );
+}
+
+/**
+ * The `<map-featurecaption>` that names a feature: of its own (its
+ * child `<map-featurecaption>`s), the one in the language that best
+ * suits `lang`, the map's, as for a layer's `<map-title>`. `null` when
+ * it has none. Works on a feature in an XML document (a query
+ * response's, a tile's) as on one in the page.
+ *
+ * Ported from MapML.js `Util.featureCaption`.
+ */
+export function featureCaption(feature: Element, lang: string): Element | null {
+  const captions = Array.from(feature.children).filter(
+    (child) => child.tagName.toLowerCase() === 'map-featurecaption'
+  );
+  return selectByLanguage(captions, (el) => languageOf(el), lang) ?? null;
 }
