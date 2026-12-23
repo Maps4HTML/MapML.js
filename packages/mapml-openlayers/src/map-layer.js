@@ -629,11 +629,17 @@ export class HTMLLayerElement extends HTMLElement {
   }
 
   // Set the layer's accessible name from a `<map-title>` (inline child or
-  // remote document), marking it read-only so the `label` attribute can't
-  // override it; otherwise fall back to the `label` attribute. Ported from
-  // MapML.js MapLayer.js setLayerTitle.
+  // remote document; of several, the one in the language that best suits the
+  // map's), marking it read-only so the `label` attribute can't override it;
+  // otherwise fall back to the `label` attribute. A remote document's titles
+  // are read before they leave its `<mapml->`, so they still inherit its
+  // `lang`. Ported from MapML.js MapLayer.js setLayerTitle.
   _setLayerTitle(content) {
-    const title = content.querySelector('map-title');
+    const title = Util.selectByLanguage(
+      Array.from(content.querySelectorAll('map-title')),
+      (el) => Util.languageOf(el),
+      Util.getOperatingLanguage(this.parentElement)
+    );
     if (title) {
       this._title = title.textContent.trim();
       this._titleIsReadOnly = true;

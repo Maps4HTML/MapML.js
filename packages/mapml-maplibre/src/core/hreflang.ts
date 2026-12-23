@@ -61,3 +61,51 @@ export function selectHreflang(
     null
   );
 }
+
+/**
+ * An element's language, as HTML defines it: its `lang` attribute or
+ * its nearest ancestor's, past shadow roots to their hosts, but not
+ * past `remote`, a layer's shadow root, which holds a remote MapML
+ * document: its language is `remoteLang`, its `<mapml->` element's.
+ * `''` if unknown.
+ *
+ * Ported from MapML.js `Util.languageOf`.
+ */
+export function languageOf(
+  el: Node,
+  remote: ShadowRoot | null = null,
+  remoteLang: string | null = ''
+): string {
+  let node: Node | null = el;
+  while (node) {
+    if (node instanceof Element && node.hasAttribute('lang')) {
+      return node.getAttribute('lang') ?? '';
+    }
+    if (node instanceof ShadowRoot) {
+      if (node === remote) return remoteLang ?? '';
+      node = node.host;
+    } else {
+      node = node.parentNode;
+    }
+  }
+  return '';
+}
+
+/**
+ * Of `elements` that are alternatives in different languages, the one
+ * whose language (`language(element)`) suits `lang` best, as
+ * {@link selectHreflang} chooses: one without a language is the
+ * default, as `x-default` is, and of several in the chosen language,
+ * the first. `undefined` when there are none.
+ *
+ * Ported from MapML.js `Util.selectByLanguage`.
+ */
+export function selectByLanguage<T>(
+  elements: ReadonlyArray<T>,
+  language: (element: T) => string,
+  lang: string
+): T | undefined {
+  const tags = elements.map((el) => languageTag(language(el)) || 'x-default');
+  const selected = selectHreflang(tags, lang);
+  return selected === null ? undefined : elements[tags.indexOf(selected)];
+}

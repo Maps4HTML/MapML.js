@@ -1,0 +1,8 @@
+<mapml- xmlns="http://www.w3.org/1999/xhtml" lang="fr">
+  <map-head>
+    <map-title lang="es">Carreteras</map-title>
+    <map-title>Routes</map-title>
+    <map-meta name="projection" content="OSMTILE"></map-meta>
+  </map-head>
+  <map-body></map-body>
+</mapml->

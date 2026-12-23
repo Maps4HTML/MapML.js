@@ -494,6 +494,18 @@ still live in per-machine repo memory; this section is the committed state.
   upgraded when a link connects (MapML-MapLibre had that bug).
 - Tests: mapml-test elements/map-link/map-link-hreflang.test.js.
 
+### `<map-title lang>`: titles in different languages (DONE)
+- Ported 1:1 from MapML.js: `Util.languageOf`/`selectByLanguage`, used by
+  map-layer.js `_setLayerTitle` (MapML.js MapLayer.js `setLayerTitle`). Of
+  several titles, the one whose language suits the map's, by
+  `selectHreflang`, a title in no language counting as `x-default`.
+- A title's language is inherited as in HTML. A remote document's titles
+  are chosen in `_loadRemoteContent` BEFORE `_copyRemoteContentToShadowRoot`,
+  while they are still in the parsed document, so they inherit its
+  `<mapml- lang>` without more ado (MapML.js and MapML-MapLibre graft first,
+  and keep that `lang` aside).
+- Tests: mapml-test elements/map-layer/map-layer-title-lang.test.js.
+
 ### Phase 10 — top-left controls: Zoom, Reload, Fullscreen (DONE)
 - Ported MapML.js's `_createControls` top-left trio to OL. Order (spatial +
   tab) top-left: Zoom (anchor, mapmlOrder 0) → Reload (1) → Fullscreen (2);

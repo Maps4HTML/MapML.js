@@ -212,6 +212,15 @@ As in MapML.js (`LayerControl.js`, `createLayerControlForLayer.js`):
   its `label` its viewer's locale's `dfLayer` ("Layer"; "Couche" in a
   `lang="fr"` viewer), from the time it is ready (MapML.js `layer.js`
   `_setLocalizedDefaultLabel`).
+- A layer with `<map-title>`s (inline, or in its remote document) is named
+  by one of them, never by its `label`. Of several, the one whose language
+  suits the viewer's best, as `Util.selectHreflang` picks an `hreflang`
+  (see "Link elements"), a title in no language counting as `x-default`;
+  of several in that language, the first (MapML.js `MapLayer.js`
+  `setLayerTitle`, `Util.selectByLanguage`). A title's language is, as in
+  HTML, its `lang` or its nearest ancestor's (`Util.languageOf`): inline,
+  the layer's, the viewer's or the page's; in a remote document, its
+  `<mapml->`'s, never the page's.
 - Enter on the control's toggle opens it and moves focus to the first
   layer's checkbox (MapML.js does so a task later). Hovering the control
   opens it and leaves focus where it is, so the map, if it had focus,

@@ -57,7 +57,33 @@ the layer is hidden in the layer control.
 
 The `label` attribute is used by inline content as the displayed text label of the
 layer in the layer control.  In fetched content, the `label` attribute is ignored,
-and the fetched `<map-title>` element is used.
+and the fetched `<map-title>` element is used. Inline content may name the layer
+with a child `<map-title>` too, which takes precedence over `label`.
+
+#### Titles in different languages
+
+A layer may have several `<map-title>`s in different languages, marked by their
+`lang` attribute. The one in the language that best suits the map's names the
+layer (the map's language is that of the viewer's UI: `lang="fr"` or `lang="en"`
+on the viewer or an ancestor, else the browser's). The best match is the same
+language tag or its prefix (`fr` for `fr-CA`), else another tag of the same
+language, else a title in no language, else English, else the first title.
+
+A `<map-title>` without `lang` has the language of its nearest ancestor with one,
+as in HTML: for inline content, the `<map-layer>`'s, the viewer's or the page's;
+in a fetched document, its `<mapml- lang>`. So mark _every_ title's language
+when the page's might not be the default title's:
+
+```html
+<map-layer checked>
+  <map-title lang="en">Roads</map-title>
+  <map-title lang="fr">Routes</map-title>
+  ...layer content goes here...
+</map-layer>
+```
+
+In a French page, a `<map-title>Roads</map-title>` without `lang` would be taken
+to be French, as would its French sibling, and the first of them would be used.
 
 ---
 

@@ -1804,6 +1804,35 @@ export const Util = {
       null
     );
   },
+  // An element's language, as HTML defines it: its lang attribute or its
+  // nearest ancestor's, past shadow roots to their hosts, but not past
+  // remote, a layer's shadow root, which holds a remote MapML document: its
+  // language is remoteLang, its <mapml-> element's. '' if unknown.
+  languageOf(el, remote = null, remoteLang = '') {
+    let node = el;
+    while (node) {
+      if (node.nodeType === Node.ELEMENT_NODE && node.hasAttribute('lang')) {
+        return node.getAttribute('lang');
+      }
+      if (node instanceof ShadowRoot) {
+        if (node === remote) return remoteLang || '';
+        node = node.host;
+      } else {
+        node = node.parentNode;
+      }
+    }
+    return '';
+  },
+  // Of elements that are alternatives in different languages, the one whose
+  // language (languageOf(element)) suits lang best, as selectHreflang
+  // chooses: one without a language is the default, as x-default is, and of
+  // several in the chosen language, the first.
+  selectByLanguage(elements, languageOf, lang) {
+    const tags = elements.map(
+      (el) => (languageOf(el) || '').trim().toLowerCase() || 'x-default'
+    );
+    return elements[tags.indexOf(Util.selectHreflang(tags, lang))];
+  },
   getClosest(node, selector) {
     if (!node) {
       return null;

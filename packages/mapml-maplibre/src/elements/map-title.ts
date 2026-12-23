@@ -6,7 +6,9 @@
  * layer is loaded from a remote MapML doc — the fetched document's
  * `<map-head><map-title>…</map-title></map-head>` is grafted into the
  * layer's shadow root, and the layer's label reflects it) above the
- * host's own `label` attribute.
+ * host's own `label` attribute. Of several, it promotes the one in the
+ * language that best suits the viewer's (see `selectByLanguage` in
+ * `core/hreflang.ts`).
  *
  * Mirrors MapML.js's `<map-title>` in `src/mapml/layers/MapLayer.js`
  * `_initialize`, which reads the title from the fetched doc and marks
