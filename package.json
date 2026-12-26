@@ -49,7 +49,9 @@
     "test:unit": "npm run test:unit --workspaces --if-present",
     "test:packages": "npm run test:unit --workspaces --if-present && npm run test:e2e --workspaces --if-present",
     "experiments": "node scripts/experiments.mjs",
-    "experiments:copy": "node scripts/experiments.mjs --no-build"
+    "experiments:copy": "node scripts/experiments.mjs --no-build",
+    "geoserver": "node scripts/geoserver.mjs",
+    "geoserver:copy": "node scripts/geoserver.mjs --no-build"
   },
   "engines": {
     "node": ">=22.22.2"
