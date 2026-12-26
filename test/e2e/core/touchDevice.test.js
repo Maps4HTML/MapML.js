@@ -119,6 +119,9 @@ test.describe('Touch devices', () => {
     // Three cycles: tapping the closed control hides what was tapped, and
     // the browser used to retarget the tap's emulated click to the settings
     // button that took its place, toggling the settings on every cycle.
+    // Each cycle taps the map somewhere else: two quick taps on the same
+    // spot are a double tap, which zooms the map, and a zoom that starts
+    // after the next tap opened the control closes it again.
     for (let i = 0; i < 3; i++) {
       await layerControl(page).tap();
       await expect(layerGroup(page)).toBeVisible();
@@ -130,7 +133,7 @@ test.describe('Touch devices', () => {
       ).toHaveCount(0);
       await expect(layerGroup(page).getByRole('slider')).toBeHidden();
 
-      await viewer(page).tap({ position: { x: 150, y: 150 } });
+      await viewer(page).tap({ position: { x: 150, y: 150 + 100 * i } });
       await expect(layerGroup(page)).toBeHidden();
     }
     await expectNoMenu(page);
