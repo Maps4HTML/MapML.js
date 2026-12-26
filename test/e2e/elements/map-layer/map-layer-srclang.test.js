@@ -269,6 +269,47 @@ test.describe('<map-layer srclang> and <map-layer lang>', { tag: '@OSMTILE' }, (
       await page.mouse.move(0, 0);
       await expect.poll(() => colourCount(page, 'en')).toBeGreaterThan(0);
     });
+
+    // MapML.js's drop, ordering the viewer's layers, failed on those left
+    // out: the layer stayed stuck to the pointer, moving on after the drop.
+    test('A layer is moved in the layer control past the layers left out', async ({
+      page
+    }) => {
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await open(page, FILE, { lang: 'fr' });
+      await expectUsed(page, 'fr');
+      const names = [...NAMES.fr, ...ALWAYS];
+      const listed = async () => {
+        const tops = {};
+        for (const name of names) {
+          tops[name] = (await group(page, name).boundingBox()).y;
+        }
+        return [...names].sort((a, b) => tops[a] - tops[b]);
+      };
+      await layerControl(page).hover();
+      const before = await listed();
+      const [top, next] = before;
+      // its name: the middle of a narrow layer's row is a button
+      const box = await group(page, top)
+        .getByText(top, { exact: true })
+        .boundingBox();
+      const passed = (await group(page, next).boundingBox()).height;
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x, y + passed * 1.1);
+      await page.mouse.up();
+      const moved = [next, top, ...before.slice(2)];
+      await expect.poll(listed).toEqual(moved);
+
+      // dropped: moving on doesn't move it
+      const last = await group(page, before.at(-1)).boundingBox();
+      await page.mouse.move(x, last.y + last.height / 2, { steps: 5 });
+      expect(await listed()).toEqual(moved);
+      expect(errors).toEqual([]);
+    });
   });
 
   test.describe("A document's srclang", () => {
