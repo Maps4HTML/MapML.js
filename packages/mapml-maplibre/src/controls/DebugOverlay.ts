@@ -75,6 +75,7 @@ export class DebugOverlay {
   #grid: HTMLDivElement | null = null;
   #enabled = false;
   #rendererReady = false;
+  #awaitingIdle = false;
 
   #onMouseMove: (e: maplibregl.MapMouseEvent) => void;
   #onMove: () => void;
@@ -171,15 +172,24 @@ export class DebugOverlay {
       });
       return;
     }
-    if (!map.isStyleLoaded()) {
-      map.once('idle', () => this.#refreshBounds());
+    const existing = map.getSource(VECTORS_SOURCE) as
+      | maplibregl.GeoJSONSource
+      | undefined;
+    // Once added, the boxes follow the layers at once: `isStyleLoaded()`
+    // is also false while any source loads its tiles, as after a move,
+    // and waiting for `idle` then left a layer's box out for as long.
+    if (!existing && !map.isStyleLoaded()) {
+      if (!this.#awaitingIdle) {
+        this.#awaitingIdle = true;
+        map.once('idle', () => {
+          this.#awaitingIdle = false;
+          this.#refreshBounds();
+        });
+      }
       return;
     }
 
     const data = this.#buildBoundsFeatures();
-    const existing = map.getSource(VECTORS_SOURCE) as
-      | maplibregl.GeoJSONSource
-      | undefined;
     if (existing) {
       existing.setData(data);
       // Layers added since the overlay was enabled (a newly checked
