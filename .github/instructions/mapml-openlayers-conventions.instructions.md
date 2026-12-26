@@ -494,6 +494,54 @@ still live in per-machine repo memory; this section is the committed state.
   upgraded when a link connects (MapML-MapLibre had that bug).
 - Tests: mapml-test elements/map-link/map-link-hreflang.test.js.
 
+### `<map-title lang>`: titles in different languages (DONE)
+- Ported 1:1 from MapML.js: `Util.languageOf`/`selectByLanguage`, used by
+  map-layer.js `_setLayerTitle` (MapML.js MapLayer.js `setLayerTitle`). Of
+  several titles, the one whose language suits the map's, by
+  `selectHreflang`, a title in no language counting as `x-default`.
+- A title's language is inherited as in HTML. A remote document's titles
+  are chosen in `_loadRemoteContent` BEFORE `_copyRemoteContentToShadowRoot`,
+  while they are still in the parsed document, so they inherit its
+  `<mapml- lang>` without more ado. Everything else in a remote layer's
+  shadow root (its features' captions) gets it from `_remoteLang`, which
+  `_copyRemoteContentToShadowRoot` keeps on the layer and `Util.languageOf`
+  returns on reaching the shadow root, as in MapML.js.
+- Tests: mapml-test elements/map-layer/map-layer-title-lang.test.js.
+
+### `<map-caption lang>`: captions in different languages (DONE)
+- Ported 1:1 from MapML.js: `Util.mapCaption(viewer)` picks, among the
+  viewer's CHILD `<map-caption>`s, the one in the map's language
+  (`selectByLanguage`), used by map-caption.js (only that caption sets and
+  follows `aria-label`) and mapml-viewer.js `_observeMapCaption` (which
+  removes `aria-label` when THAT caption leaves the viewer, not when the
+  first caption changes: a caption added later must not unname the map).
+- Tests: mapml-test mapml-viewer/mapml-viewer-caption-lang.test.js.
+
+### `<map-featurecaption lang>`: feature captions in different languages (DONE)
+- Ported 1:1 from MapML.js: `Util.featureCaption(featureEl, viewer)` picks,
+  among the feature's CHILD `<map-featurecaption>`s, the one in the map's
+  language; FeatureIndex.js and FeatureInteraction.js `_featureCaption` (the
+  stop's `aria-label`, the tooltip) use it. A feature in a remote layer
+  inherits the document's `<mapml- lang>` via `_remoteLang` (see map-title
+  lang above); one in a query response, from its parsed document.
+- Tests: mapml-test elements/map-feature/map-featurecaption-lang.test.js.
+
+### `<map-layer srclang>`, `<map-layer lang>`: layers in different languages (DONE)
+- Ported 1:1 from MapML.js: `Util.layerLanguage`/`isLayerLanguageExcluded`,
+  used by map-layer.js `connectedCallback` after `viewer.whenReady()`, before
+  `media`. A layer left out sets `_languageExcluded`, calls `_onRemove()` (its
+  inline content may already have attached the group), rejects `whenReady`
+  and never runs `_onAdd`; `attributeChangedCallback` ignores it,
+  `getLayerGroup` doesn't attach its group to the map, and LayerControl.js
+  `_rebuildList` skips it. `disconnectedCallback` clears the flag and arms a
+  fresh ready promise, so a layer appended again is chosen again.
+- `_selectAlternateLanguage`: a document that doesn't list itself is in the
+  layer's `srclang`.
+- An inline `<map-feature>` forgets its run's layer on disconnect: moved with
+  its layer, it was put back by `reposition` into the run's dropped layer,
+  whose style container was gone, and drawn unstyled.
+- Tests: mapml-test elements/map-layer/map-layer-srclang.test.js.
+
 ### Phase 10 — top-left controls: Zoom, Reload, Fullscreen (DONE)
 - Ported MapML.js's `_createControls` top-left trio to OL. Order (spatial +
   tab) top-left: Zoom (anchor, mapmlOrder 0) → Reload (1) → Fullscreen (2);

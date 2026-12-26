@@ -1919,6 +1919,56 @@ own `lang`, else `navigator.language`, else `en` (`operatingLanguage`).
 
 ---
 
+#### Rm.10c `<map-title lang>`: titles in different languages
+
+**Priority**: MUST
+**Given**: a layer with several `<map-title>`s (inline, or in its
+remote document's `<map-head>`), e.g. `lang="en"` and `lang="fr"`.
+**Then**: the layer's `label` (and its name in the layer control) is the
+title whose language best matches the viewer's, as for Rm.10b, a title
+in no language counting as `x-default`; of several in that language, the
+first. A title's language is its `lang` or its nearest ancestor's, as
+in HTML; in a remote document, its `<mapml->`'s, never the page's. A
+`<map-title>` still names the layer over its `label` attribute.
+
+**Upstream reference**: MapML.js `MapLayer.js` `setLayerTitle`,
+`Util.selectByLanguage`, `Util.languageOf`.
+
+**Status**:
+| Implementation | Coverage | Notes |
+|---|---|---|
+| MapML-MapLibre | covered | mapml-test `elements/map-layer/map-layer-title-lang.test.js`. `selectByLanguage`/`languageOf` in [src/core/hreflang.ts](../src/core/hreflang.ts); the `label` getter in [src/elements/map-layer.ts](../src/elements/map-layer.ts). A remote document's `<mapml- lang>` is recorded for the layer's shadow root as its content is grafted (`setRemoteLanguage`), and `languageOf` returns it for anything in that shadow root. |
+
+---
+
+#### Rm.10d `<map-layer srclang>`, `<map-layer lang>`: layers in different languages
+
+**Priority**: MUST
+**Given**: a viewer's `<map-layer>`s with `src` and `srclang`, or
+without `src` and with a `lang` of their own, in different languages
+(e.g. `srclang="en"` and `srclang="fr"`).
+**Then**: of their languages, the one that best matches the viewer's, as
+for Rm.10b (falling back on the first), is chosen, and only the layers
+in it are used; the others aren't fetched, painted or in the layer
+control, whatever their `checked`, `media` or `src`, their `whenReady()`
+rejects, and they aren't `disabled`. Chosen as each layer connects,
+against the viewer's layers then, and for good: a later change of the
+map's language doesn't choose again. A layer without either attribute,
+or with an empty one, is always used. A document that doesn't list
+itself among its `rel="alternate" hreflang` links is in its layer's
+`srclang` (Rm.10b).
+
+**Upstream reference**: MapML.js `layer.js` `connectedCallback`,
+`_selectAlternateLanguage`, `Util.layerLanguage`,
+`Util.isLayerLanguageExcluded`.
+
+**Status**:
+| Implementation | Coverage | Notes |
+|---|---|---|
+| MapML-MapLibre | covered | mapml-test `elements/map-layer/map-layer-srclang.test.js`. `layerLanguage`/`isLayerLanguageExcluded` in [src/core/hreflang.ts](../src/core/hreflang.ts). `connectedCallback` in [src/elements/map-layer.ts](../src/elements/map-layer.ts) registers and loads at once, unlike MapML.js, which waits for the viewer: a layer in a language waits for `viewer.whenReady()` (when a page's layers have all connected) with its group un-rendered (`#languagePending`), then runs the rest (`#connect`) or stays out (`#languageExcluded`); `validateDisabled`, `attributeChangedCallback` and `whenReady` honour both. |
+
+---
+
 #### Rm.11 Query link `tref` resolves against the remote doc's URL
 
 **Priority**: MUST — **Slice C target**
@@ -2086,7 +2136,7 @@ them for the "slice-completeness gate" methodology:
 |---|---|---|
 | A. | Attribution control | TBD |
 | C. | ContextMenu (map + layer + extent) | TBD |
-| Cap. | `<map-caption>` → viewer aria-label | TBD |
+| Cap. | `<map-caption>` → viewer aria-label; `<map-featurecaption>` | **seeded below** (Cap.1, Cap.2) |
 | Ctl. | `controls` / `controlslist` attribute | TBD |
 | E. | `<map-extent>` / `<map-input>` templating (non-query rels) | TBD |
 | F. | `<map-feature>` static rendering + popups + keyboard focus | TBD |
@@ -2111,6 +2161,48 @@ Adding a section: create a new prefix, follow the Q.* pattern, seed
 from the corresponding upstream test files, and enumerate each
 observed behaviour with Given/When/Then + upstream refs + status
 per implementation.
+
+### Cap. `<map-caption>` → viewer aria-label; `<map-featurecaption>`
+
+#### Cap.1 `<map-caption lang>`: captions in different languages
+
+**Priority**: MUST
+**Given**: a viewer with several child `<map-caption>`s, e.g.
+`lang="en"` and `lang="fr"`, and no author `aria-label`.
+**Then**: the viewer's `aria-label` is the text of the caption whose
+language best matches the viewer's, chosen as for a layer's
+`<map-title>` (Rm.10c); of several in that language, the first.
+Editing that caption renames the map, editing another doesn't;
+removing it removes `aria-label`, removing another doesn't; a caption
+added later doesn't rename the map.
+
+**Upstream reference**: MapML.js `Util.mapCaption`, `map-caption.js`,
+`mapml-viewer.js` `mapCaptionObserver`.
+
+**Status**:
+| Implementation | Coverage | Notes |
+|---|---|---|
+| MapML-MapLibre | covered | mapml-test `mapml-viewer/mapml-viewer-caption-lang.test.js`. `mapCaption` in [src/core/hreflang.ts](../src/core/hreflang.ts); `#syncCaptionAriaLabel` in [src/elements/mapml-viewer.ts](../src/elements/mapml-viewer.ts). |
+
+#### Cap.2 `<map-featurecaption lang>`: feature captions in different languages
+
+**Priority**: MUST
+**Given**: a `<map-feature>` with several child `<map-featurecaption>`s,
+e.g. `lang="en"` and `lang="fr"`, inline, in a remote layer's document
+or in a query response.
+**Then**: the feature's name (its focus stop's `aria-label`, its
+tooltip, its query popup's caption) is the caption whose language best
+matches the viewer's, chosen as for Cap.1. A caption's language is its
+`lang` or its nearest ancestor's; in a remote layer's document or a
+query response, its `<mapml->`'s.
+
+**Upstream reference**: MapML.js `Util.featureCaption`,
+`MapFeatureLayer.js` `createGeometry`.
+
+**Status**:
+| Implementation | Coverage | Notes |
+|---|---|---|
+| MapML-MapLibre | covered | mapml-test `elements/map-feature/map-featurecaption-lang.test.js` (inline and remote; query responses aren't covered by a spec). `featureCaption` in [src/core/hreflang.ts](../src/core/hreflang.ts); the `featureCaption` getter in [src/elements/map-feature.ts](../src/elements/map-feature.ts); `parseQueryResponse`'s `language` in [src/core/queryResponse.ts](../src/core/queryResponse.ts). |
 
 ## Contributing
 

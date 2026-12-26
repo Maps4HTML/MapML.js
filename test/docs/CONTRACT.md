@@ -212,6 +212,15 @@ As in MapML.js (`LayerControl.js`, `createLayerControlForLayer.js`):
   its `label` its viewer's locale's `dfLayer` ("Layer"; "Couche" in a
   `lang="fr"` viewer), from the time it is ready (MapML.js `layer.js`
   `_setLocalizedDefaultLabel`).
+- A layer with `<map-title>`s (inline, or in its remote document) is named
+  by one of them, never by its `label`. Of several, the one whose language
+  suits the viewer's best, as `Util.selectHreflang` picks an `hreflang`
+  (see "Link elements"), a title in no language counting as `x-default`;
+  of several in that language, the first (MapML.js `MapLayer.js`
+  `setLayerTitle`, `Util.selectByLanguage`). A title's language is, as in
+  HTML, its `lang` or its nearest ancestor's (`Util.languageOf`): inline,
+  the layer's, the viewer's or the page's; in a remote document, its
+  `<mapml->`'s, never the page's.
 - Enter on the control's toggle opens it and moves focus to the first
   layer's checkbox (MapML.js does so a task later). Hovering the control
   opens it and leaves focus where it is, so the map, if it had focus,
@@ -370,6 +379,19 @@ feature from `geojson2mapml()`, the viewer's or `M`'s.
 | MapML-Leaflet    | yes (the reference), since its `cross-port: mapml-viewer/localization — no English` commit (the reload button was named "Reload" in every locale) and its `cross-port: mapml-viewer/localization — chrome messages` commit (the layer control's toggle, the group of a layer's extents, the popup's and the shortcuts dialog's close buttons, the logo's `alt`, the scale bar's description and the map container's name were English in every locale) and its `cross-port: mapml-viewer/localization — English fallback` commit (the Community Group link's text was English in every locale; a `<map-options>` locale without a key showed `undefined` for it)                                                                                                                                                                                                                                                                                                                                                                                         |
 | MapML-OpenLayers | yes, since its `cross-port: mapml-viewer/localization` commit (see "Keyboard shortcuts dialog") and its `cross-port: mapml-viewer/localization — chrome messages` commit (likewise, bar the map's name: its container has none) and its `cross-port: mapml-viewer/localization — English fallback` commit (the Community Group link's text was English in every locale; a `<map-options>` locale without a key showed `undefined` for it)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | MapML-MapLibre   | yes, since its `cross-port: mapml-viewer/localization` commit (the location marker's tooltip never showed: MapLibre 6's `geolocate` event has no `coords`) and its `cross-port: mapml-viewer/localization — no English` commit (the map was named "Map", MapLibre's default; `localeEn`/`localeFr` held only the keys it reads; it built in `ja`, `sv` and `uk` too, matched by `:lang()`, and took `M.options.locale` from `navigator.language`) and its `cross-port: mapml-viewer/localization — chrome messages` commit (likewise; the popup's close button was MapLibre's default, "Close popup") and its `cross-port: mapml-viewer/localization — English fallback` commit (the Community Group link's text was English in every locale; a `<map-options>` locale without a key showed `undefined` for it) and its `cross-port: mapml-viewer/localization — GeoJSON tables` commit (the headings of a GeoJSON query response's property table, and of one from the viewer's `geojson2mapml()`, were in the viewer's locale, not `M.options.locale`) |
+
+## Captions: `<map-caption>`
+
+As in MapML.js (`map-caption.js`, the viewer's `mapCaptionObserver`), a
+viewer's `<map-caption>` names the map: its text is the viewer's
+`aria-label`, unless the author gave one, which is never replaced nor
+removed. The caption is one of the viewer's own (child) `<map-caption>`s:
+the first or, of several in different languages, the one whose language
+suits the map's best, chosen as a layer's `<map-title>` is (see "Layer
+control"; MapML.js `Util.mapCaption`). Editing its text renames the map;
+editing another caption doesn't. Removing it removes the `aria-label`, even
+if other captions are left; removing another doesn't. A caption added later
+doesn't rename the map, even one whose language would have been chosen.
 
 ## Context menus: `data-id`
 
@@ -905,7 +927,13 @@ The stops are, in order of distance from the map centre:
 
 A stop is in view when its location is inside the map's extent. A feature's
 stop has an `aria-label` that is its `<map-featurecaption>`, or the locale's
-`dfFeatureCaption` ("Feature") when it has none; it is a link
+`dfFeatureCaption` ("Feature") when it has none. Of a feature's own
+`<map-featurecaption>`s in different languages, it is the one whose language
+suits the map's best, chosen as a layer's `<map-title>` is (see "Layer
+control"; MapML.js `Util.featureCaption`): a caption's language is its
+`lang` or its nearest ancestor's, which for a feature in a remote layer's
+document, or in a query response, is that document's `<mapml->`'s. The
+stop is a link
 (`role="link"`) when the feature is linked, else a button (`role="button"`,
 or a `<button>`) when it has a popup (`<map-properties>`), else neither (MapML.js
 gives its `<g>` an `aria-label` and no role). A sub-part's stop has the
@@ -1302,6 +1330,33 @@ The layer control lists each layer as a group named with the layer's
 | MapML-OpenLayers | yes                                                                                                                                                                                                                                                                                                                                                                                                        |
 | MapML-MapLibre   | yes, since its `cross-port: elements/map-layer/map-layer-media` commit (an inline `<map-extent>`'s tiles kept painting while the query didn't match)                                                                                                                                                                                                                                                       |
 
+## Layer languages: `<map-layer srclang>`, `<map-layer lang>`
+
+As in MapML.js (`layer.js` `connectedCallback`, `Util.layerLanguage`,
+`Util.isLayerLanguageExcluded`), a viewer's `<map-layer>`s with `src` and
+`srclang`, and those without `src` with a `lang` of their own, are
+alternatives in different languages:
+
+- Of their languages, the one `Util.selectHreflang` picks for the viewer's
+  language is chosen (see "Link elements", `hreflang`: the language's tag
+  or its prefix, else the same primary language, else `x-default`, else
+  `en`, else the first), and only the layers in it are used. The others
+  aren't fetched, draw nothing (their inline content, tiles included,
+  fetches nothing either), aren't in the layer control, and their
+  `whenReady()` rejects at once. They aren't `disabled`. Their `checked`,
+  `media` and `src` changing does nothing; `media` only applies to a layer
+  that is used.
+- A layer is chosen or not when it connects, against the viewer's child
+  `<map-layer>`s then (for a page's markup, all of them), and for good: a
+  change of the map's language, or of another layer, doesn't choose again.
+  A layer that connects again (e.g. appended again) is chosen again.
+- A layer without `srclang` (with `src`) or a `lang` of its own (without),
+  or whose value is empty, is an alternative to nothing, and always used.
+- `srclang` reflects the attribute (`''` without it).
+- A document that doesn't link to itself among its `<map-link
+  rel="alternate" hreflang>`s is in its layer's `srclang`, for the choice
+  of an alternate in the viewer's language (see "Link elements").
+
 ## Extent elements: `<map-extent>`
 
 As in MapML.js (`map-extent.js`), for an inline `<map-extent>` and for one
@@ -1515,10 +1570,10 @@ As in MapML.js (`map-link.js`):
   (with no `projection`, or the map's) loads the document of the one in
   the viewer's language, as it loads one in the map's projection, unless
   its content is in that language: the language of the alternate whose URL
-  is the layer's `src`, or, for inline content, the layer's `lang`. Content
-  in a known language is left for `x-default` or `en` as well; content in
-  an unknown one only for a match. A document already loaded in the
-  negotiation isn't loaded again.
+  is the layer's `src`, else the layer's `srclang`, or, for inline content,
+  the layer's `lang`. Content in a known language is left for `x-default` or
+  `en` as well; content in an unknown one only for a match. A document
+  already loaded in the negotiation isn't loaded again.
 - A `tile`, `image`, `features` or `query` link is in view while it isn't
   `disabled`, the map's extent overlaps its `extent` and the map's zoom is
   within its `zoom`, `minZoom` to `maxZoom` (MapML.js `isVisible`). Each

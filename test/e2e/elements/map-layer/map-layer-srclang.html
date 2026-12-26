@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>map-layer-srclang.html</title>
+    <script>
+      // ?locale=xx: the browser's language, given as mapml-extension gives
+      // it, in the locale of a <map-options>, before the viewer connects.
+      const locale = new URLSearchParams(location.search).get('locale');
+      if (locale) {
+        const options = document.createElement('map-options');
+        options.textContent = JSON.stringify({ locale: { lang: locale } });
+        document.head.appendChild(options);
+      }
+    </script>
+    <script type="module" src="mapml.js"></script>
+    <style>
+      map-layer {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- For map-layer-srclang.test.js: layers that are alternatives in
+         English and in French, remote (srclang, documents under srclang/)
+         and inline (their own lang), and layers that are alternatives to
+         nothing: one without either attribute, one with lang="" and one
+         with srclang="". The English inline layer draws a cyan area west of
+         the map's centre, the French one a magenta area east of it, over
+         tiles (srclang/tiles/en/ and fr/) that the spec answers. The page
+         is in English; ?lang=xx gives the viewer another language. -->
+    <mapml-viewer data-testid="viewer" projection="OSMTILE" lat="45" lon="-75" zoom="3" width="400" height="300" controls>
+      <map-layer data-testid="remote-en" src="srclang/roads-en.mapml" srclang="en" checked></map-layer>
+      <map-layer data-testid="remote-fr" src="srclang/roads-fr.mapml" srclang="fr" checked></map-layer>
+      <map-layer data-testid="inline-en" lang="en" checked>
+        <map-title>Lakes</map-title>
+        <map-meta name="projection" content="OSMTILE"></map-meta>
+        <map-meta name="cs" content="gcrs"></map-meta>
+        <map-style>.area { fill: #00ffff; stroke: #00ffff; fill-opacity: 1; }</map-style>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" min="0" max="18"></map-input>
+          <map-input name="x" type="location" units="tilematrix" axis="column"></map-input>
+          <map-input name="y" type="location" units="tilematrix" axis="row"></map-input>
+          <map-link rel="tile" tref="srclang/tiles/en/{z}/{x}/{y}.png"></map-link>
+        </map-extent>
+        <map-feature class="area">
+          <map-featurecaption>Lake</map-featurecaption>
+          <map-geometry>
+            <map-polygon>
+              <map-coordinates>-110 25 -77 25 -77 60 -110 60 -110 25</map-coordinates>
+            </map-polygon>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+      <map-layer data-testid="inline-fr" lang="fr" checked>
+        <map-title>Lacs</map-title>
+        <map-meta name="projection" content="OSMTILE"></map-meta>
+        <map-meta name="cs" content="gcrs"></map-meta>
+        <map-style>.area { fill: #ff00ff; stroke: #ff00ff; fill-opacity: 1; }</map-style>
+        <map-extent units="OSMTILE" checked hidden>
+          <map-input name="z" type="zoom" min="0" max="18"></map-input>
+          <map-input name="x" type="location" units="tilematrix" axis="column"></map-input>
+          <map-input name="y" type="location" units="tilematrix" axis="row"></map-input>
+          <map-link rel="tile" tref="srclang/tiles/fr/{z}/{x}/{y}.png"></map-link>
+        </map-extent>
+        <map-feature class="area">
+          <map-featurecaption>Lac</map-featurecaption>
+          <map-geometry>
+            <map-polygon>
+              <map-coordinates>-73 25 -40 25 -40 60 -73 60 -73 25</map-coordinates>
+            </map-polygon>
+          </map-geometry>
+        </map-feature>
+      </map-layer>
+      <map-layer data-testid="no-lang" checked>
+        <map-title>Parks</map-title>
+        <map-meta name="projection" content="OSMTILE"></map-meta>
+      </map-layer>
+      <map-layer data-testid="empty-lang" lang="" checked>
+        <map-title>Places</map-title>
+        <map-meta name="projection" content="OSMTILE"></map-meta>
+      </map-layer>
+      <map-layer data-testid="empty-srclang" src="srclang/rivers.mapml" srclang="" checked></map-layer>
+    </mapml-viewer>
+    <script>
+      // ?lang=xx: the viewer's lang
+      const lang = new URLSearchParams(location.search).get('lang');
+      if (lang) document.querySelector('mapml-viewer').setAttribute('lang', lang);
+    </script>
+  </body>
+</html>

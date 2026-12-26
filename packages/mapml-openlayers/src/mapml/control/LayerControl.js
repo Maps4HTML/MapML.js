@@ -174,7 +174,8 @@ export class LayerControl extends Control {
     }
     // `hidden` map-layers are hidden from the control (rendering follows
     // `checked` only), matching MapML.js. A layer whose `media` query no longer
-    // matches (`_mql` present and not matching) is removed entirely (MapML.js
+    // matches (`_mql` present and not matching), or that is left out for its
+    // language (`_languageExcluded`), is removed entirely (MapML.js
     // `_onRemove` drops it from the control). Skip not-yet-upgraded elements:
     // the control is built during map creation, before child <map-layer>
     // elements necessarily upgrade; each fires `mapml:layerschanged` on connect,
@@ -183,6 +184,7 @@ export class LayerControl extends Control {
       (l) =>
         !l.hasAttribute('hidden') &&
         !(l._mql && !l._mql.matches) &&
+        !l._languageExcluded &&
         typeof l.getLayerControlHTML === 'function'
     );
     if (layers.length === 0) {

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>map-layer-title-lang.html</title>
+    <script>
+      // ?locale=xx: the browser's language, given as mapml-extension gives
+      // it, in the locale of a <map-options>, before the viewer connects.
+      const locale = new URLSearchParams(location.search).get('locale');
+      if (locale) {
+        const options = document.createElement('map-options');
+        options.textContent = JSON.stringify({ locale: { lang: locale } });
+        document.head.appendChild(options);
+      }
+    </script>
+    <script type="module" src="mapml.js"></script>
+    <style>
+      map-layer {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- For map-layer-title-lang.test.js: layers with <map-title>s in
+         different languages. The page is in English; ?lang=xx gives the
+         viewer, and so its inline layers, another language. The remote
+         documents are under title-lang/: fr.mapml is in French (its
+         <mapml- lang>), default.mapml in no language. -->
+    <mapml-viewer data-testid="viewer" projection="OSMTILE" lat="45" lon="-75" zoom="3" width="400" height="300" controls>
+      <map-layer data-testid="inline" checked>
+        <map-title>Lakes</map-title>
+        <map-title lang="fr">Lacs</map-title>
+      </map-layer>
+      <map-layer data-testid="inline-fr" lang="fr" checked>
+        <map-title>Forêts</map-title>
+        <map-title lang="en">Forests</map-title>
+      </map-layer>
+      <map-layer data-testid="label" label="Parks" checked>
+        <map-title lang="fr">Parcs</map-title>
+      </map-layer>
+      <map-layer data-testid="remote-fr" src="title-lang/fr.mapml" checked></map-layer>
+      <map-layer data-testid="remote-default" src="title-lang/default.mapml" checked></map-layer>
+    </mapml-viewer>
+    <script>
+      // ?lang=xx: the viewer's lang
+      const lang = new URLSearchParams(location.search).get('lang');
+      if (lang) document.querySelector('mapml-viewer').setAttribute('lang', lang);
+    </script>
+  </body>
+</html>

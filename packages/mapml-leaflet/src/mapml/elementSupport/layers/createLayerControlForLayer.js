@@ -304,7 +304,8 @@ export var createLayerControlHTML = async function () {
           let layers = mapEl.querySelectorAll('map-layer,layer-');
           for (let i = 0; i < layers.length; i++) {
             let layer = layers[i]._layer;
-            if (layer.options.zIndex !== zIndex) {
+            // a layer left out (e.g. for its language) has no Leaflet layer
+            if (layer && layer.options.zIndex !== zIndex) {
               layer.setZIndex(zIndex);
             }
             zIndex++;

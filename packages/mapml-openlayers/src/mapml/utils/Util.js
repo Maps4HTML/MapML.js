@@ -1595,6 +1595,82 @@ export const Util = {
       null
     );
   },
+  // The language a <map-layer> is an alternative in, lowercased: with src,
+  // its srclang; without, its own lang (not one it inherits). '' if it has
+  // none: the layer is then no alternative, and always used. Ported from
+  // MapML.js Util.js.
+  layerLanguage(layer) {
+    const tag = layer.getAttribute('src')
+      ? layer.getAttribute('srclang')
+      : layer.getAttribute('lang');
+    return (tag || '').trim().toLowerCase();
+  },
+  // Whether a <map-layer> is left out of its map for its language: of the
+  // languages of the viewer's layers (layerLanguage), selectHreflang chooses
+  // the one that suits the map's best, and the layer isn't in it. Ported
+  // from MapML.js Util.js.
+  isLayerLanguageExcluded(layer, mapEl) {
+    const own = Util.layerLanguage(layer);
+    if (!own || !mapEl) return false;
+    const tags = Array.from(mapEl.children)
+      .filter((el) => el.localName === 'map-layer')
+      .map((el) => Util.layerLanguage(el));
+    return Util.selectHreflang(tags, Util.getOperatingLanguage(mapEl)) !== own;
+  },
+  // An element's language, as HTML defines it: its lang attribute or its
+  // nearest ancestor's, past shadow roots to their hosts, but not past a
+  // remote layer's shadow root, which holds a MapML document's content: its
+  // language is that document's (its <mapml-> element's lang, which the
+  // layer keeps as _remoteLang). '' if unknown. Ported from MapML.js Util.js.
+  languageOf(el) {
+    let node = el;
+    while (node) {
+      if (node.nodeType === Node.ELEMENT_NODE && node.hasAttribute('lang')) {
+        return node.getAttribute('lang');
+      }
+      if (node instanceof ShadowRoot) {
+        if ('_remoteLang' in node.host) return node.host._remoteLang || '';
+        node = node.host;
+      } else {
+        node = node.parentNode;
+      }
+    }
+    return '';
+  },
+  // Of elements that are alternatives in different languages, the one whose
+  // language (languageOf(element)) suits lang best, as selectHreflang
+  // chooses: one without a language is the default, as x-default is, and of
+  // several in the chosen language, the first. Ported from MapML.js Util.js.
+  selectByLanguage(elements, languageOf, lang) {
+    const tags = elements.map(
+      (el) => (languageOf(el) || '').trim().toLowerCase() || 'x-default'
+    );
+    return elements[tags.indexOf(Util.selectHreflang(tags, lang))];
+  },
+  // The <map-caption> that names a viewer: of its own, the one in the
+  // language that best suits the map's (as for a layer's <map-title>), or
+  // null. Ported from MapML.js Util.js.
+  mapCaption(mapEl) {
+    return (
+      Util.selectByLanguage(
+        Array.from(mapEl.querySelectorAll(':scope > map-caption')),
+        (el) => Util.languageOf(el),
+        Util.getOperatingLanguage(mapEl)
+      ) ?? null
+    );
+  },
+  // The <map-featurecaption> that names a feature: of its own, the one in the
+  // language that best suits the map's (as for a layer's <map-title>), or
+  // null. Ported from MapML.js Util.js.
+  featureCaption(feature, mapEl) {
+    return (
+      Util.selectByLanguage(
+        Array.from(feature.querySelectorAll(':scope > map-featurecaption')),
+        (el) => Util.languageOf(el),
+        Util.getOperatingLanguage(mapEl)
+      ) ?? null
+    );
+  },
   getClosest(node, selector) {
     if (!node) {
       return null;

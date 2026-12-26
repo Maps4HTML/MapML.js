@@ -109,7 +109,8 @@ export class FeatureInteraction {
   }
 
   _featureCaption(featureEl) {
-    const caption = featureEl.querySelector('map-featurecaption');
+    // of several, the one in the map's language (MapML.js Util.featureCaption)
+    const caption = Util.featureCaption(featureEl, this._viewer);
     return caption
       ? caption.textContent
       : this._viewer.locale.dfFeatureCaption;

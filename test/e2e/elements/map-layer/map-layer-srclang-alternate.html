@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>map-layer-srclang-alternate.html</title>
+    <script>
+      // ?locale=xx: the browser's language, given as mapml-extension gives
+      // it, in the locale of a <map-options>, before the viewer connects.
+      const locale = new URLSearchParams(location.search).get('locale');
+      if (locale) {
+        const options = document.createElement('map-options');
+        options.textContent = JSON.stringify({ locale: { lang: locale } });
+        document.head.appendChild(options);
+      }
+    </script>
+    <script type="module" src="mapml.js"></script>
+    <style>
+      map-layer {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- For map-layer-srclang.test.js: a layer whose document (?src, under
+         srclang/) links its rel=alternate in another language, but not
+         itself, so that its language is only known from its srclang
+         (?srclang). ?lang=xx gives the viewer a language. -->
+    <mapml-viewer data-testid="viewer" projection="OSMTILE" lat="45" lon="-75" zoom="3" width="400" height="300" controls>
+      <map-layer checked></map-layer>
+    </mapml-viewer>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const layer = document.querySelector('map-layer');
+      if (params.has('srclang')) layer.setAttribute('srclang', params.get('srclang'));
+      layer.setAttribute('src', 'srclang/' + params.get('src'));
+      if (params.get('lang')) {
+        document.querySelector('mapml-viewer').setAttribute('lang', params.get('lang'));
+      }
+    </script>
+  </body>
+</html>

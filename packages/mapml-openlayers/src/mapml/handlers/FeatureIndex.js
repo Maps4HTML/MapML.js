@@ -20,6 +20,7 @@
  */
 import { containsCoordinate, getCenter } from 'ol/extent.js';
 import { subParts } from '../features/parseGeometry.js';
+import { Util } from '../utils/Util.js';
 
 // Where a focus stop sits for the index: the centre of its extent, except
 // that a geometry collection is centred on its members' centres (MapML.js
@@ -165,7 +166,8 @@ export class FeatureIndex {
   }
 
   _featureCaption(featureEl) {
-    const caption = featureEl.querySelector('map-featurecaption');
+    // of several, the one in the map's language (MapML.js Util.featureCaption)
+    const caption = Util.featureCaption(featureEl, this._viewer);
     return caption ? caption.textContent : this._viewer.locale.dfFeatureCaption;
   }
 

@@ -489,7 +489,7 @@ export var MapFeatureLayer = FeatureGroup.extend({
     // vector tiles' feature geometries in bulk (in this case only the geomtry
     // is rendered on a tile-shaped FeatureLayer
     let zoom = feature.zoom ?? tileZoom,
-      title = feature.querySelector('map-featurecaption');
+      title = Util.featureCaption(feature, this.options.mapEl);
     title = title
       ? title.innerHTML
       : this.options.mapEl.locale.dfFeatureCaption;
