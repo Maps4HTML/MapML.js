@@ -1,3 +1,5 @@
+// First, so that no element is defined before mapml-extension's options are in
+import './mapml/mapOptionsReady.js';
 import { HTMLMapmlViewerElement } from './mapml-viewer.js';
 import { HTMLWebMapElement } from './web-map.js';
 import { HTMLMapAreaElement } from './map-area.js';

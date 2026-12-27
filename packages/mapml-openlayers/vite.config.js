@@ -19,6 +19,8 @@ export default defineConfig(({ command }) => ({
             formats: ['es'],
             fileName: 'mapml'
           },
+          // for the top-level await of mapml/mapOptionsReady.js
+          target: 'es2022',
           sourcemap: true
         }
       : undefined,

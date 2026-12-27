@@ -38,6 +38,8 @@
  * publicity pertaining to the work without specific, written prior permission.
  * Title to copyright in this work will at all times remain with copyright holders.
  */
+// First, so that no element is defined before mapml-extension's options are in
+import './mapOptionsReady.js';
 import './GlobalM.js';
 
 import { HTMLMapmlViewerElement } from '../mapml-viewer.js';
