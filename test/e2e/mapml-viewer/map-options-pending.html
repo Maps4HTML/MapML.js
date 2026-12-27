@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>map-options-pending.html</title>
+    <script>
+      // As mapml-extension inserts it as a page starts to load: empty and
+      // pending, until it has read its options, which the spec gives it.
+      const options = document.createElement('map-options');
+      options.setAttribute('pending', '');
+      options.textContent = '{}';
+      document.head.appendChild(options);
+    </script>
+    <script type="module" src="mapml.js"></script>
+    <style>
+      map-layer {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- For map-options-pending.test.js: layers that are alternatives in
+         English and in French. The viewer's lang="de" matches neither, so
+         the map's language is the <map-options> locale's, if it has one. -->
+    <mapml-viewer data-testid="viewer" lang="de" projection="OSMTILE" lat="45" lon="-75" zoom="3" width="400" height="300" controls>
+      <map-layer src="../elements/map-layer/srclang/roads-en.mapml" srclang="en" checked></map-layer>
+      <map-layer src="../elements/map-layer/srclang/roads-fr.mapml" srclang="fr" checked></map-layer>
+    </mapml-viewer>
+  </body>
+</html>

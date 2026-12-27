@@ -1,3 +1,5 @@
+// First, so that no element is defined before mapml-extension's options are in
+import './i18n/mapOptionsReady';
 import { setWorkerUrl } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { MapmlViewer } from './elements/mapml-viewer';
