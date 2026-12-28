@@ -22,8 +22,8 @@ export var ContextMenu = Handler.extend({
   _touchstart: Browser.msPointer
     ? 'MSPointerDown'
     : Browser.pointer
-    ? 'pointerdown'
-    : 'touchstart',
+      ? 'pointerdown'
+      : 'touchstart',
   _getLocale: function (map) {
     return map.options.mapEl && map.options.mapEl.locale
       ? map.options.mapEl.locale

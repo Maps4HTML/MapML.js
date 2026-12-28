@@ -109,8 +109,8 @@ export var MapLayer = LayerGroup.extend({
             this._layerEl.getProjection()
           )
         : this._layerEl.querySelector(':scope > map-meta[name=extent][content]')
-        ? Util.getBoundsFromMeta(this._layerEl, this._layerEl.getProjection())
-        : undefined;
+          ? Util.getBoundsFromMeta(this._layerEl, this._layerEl.getProjection())
+          : undefined;
     zoomBounds =
       this._layerEl.src &&
       this._layerEl.shadowRoot.querySelector(
@@ -118,8 +118,8 @@ export var MapLayer = LayerGroup.extend({
       )
         ? Util.getZoomBoundsFromMeta(this._layerEl.shadowRoot)
         : this._layerEl.querySelector(':scope > map-meta[name=zoom][content]')
-        ? Util.getZoomBoundsFromMeta(this._layerEl)
-        : undefined;
+          ? Util.getZoomBoundsFromMeta(this._layerEl)
+          : undefined;
     const mapExtents = this._layerEl.src
       ? this._layerEl.shadowRoot.querySelectorAll('map-extent')
       : this._layerEl.querySelectorAll('map-extent');
@@ -289,9 +289,9 @@ export var MapLayer = LayerGroup.extend({
       this._content.querySelector('map-base')
         ? this._content.querySelector('map-base').getAttribute('href')
         : this._content.nodeName === 'MAP-LAYER' ||
-          this._content.nodeName === 'LAYER-'
-        ? this._content.baseURI
-        : this._href,
+            this._content.nodeName === 'LAYER-'
+          ? this._content.baseURI
+          : this._href,
       this._href
     ).href;
   },
@@ -383,12 +383,12 @@ export var MapLayer = LayerGroup.extend({
           'map-extent[checked] map-link[rel=query]'
         )
       : this._layerEl.shadowRoot.querySelectorAll(
-          'map-extent[checked] map-link[rel=query]'
-        ).length
-      ? this._layerEl.shadowRoot.querySelectorAll(
-          'map-extent[checked] map-link[rel=query]'
-        )
-      : null;
+            'map-extent[checked] map-link[rel=query]'
+          ).length
+        ? this._layerEl.shadowRoot.querySelectorAll(
+            'map-extent[checked] map-link[rel=query]'
+          )
+        : null;
     if (queryLinks) {
       var templates = [];
       for (let i = 0; i < queryLinks.length; i++) {

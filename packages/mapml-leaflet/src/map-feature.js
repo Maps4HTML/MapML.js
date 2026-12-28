@@ -27,10 +27,10 @@ export class HTMLFeatureElement extends HTMLElement {
       return +(this.hasAttribute('zoom')
         ? this.getAttribute('zoom')
         : meta.value
-        ? meta.value
-        : meta.max
-        ? meta.max
-        : this._initialZoom);
+          ? meta.value
+          : meta.max
+            ? meta.max
+            : this._initialZoom);
     } else {
       // for "static" features
       // nativeZoom zoom attribute || this._initialZoom
@@ -62,16 +62,16 @@ export class HTMLFeatureElement extends HTMLElement {
       return +(this.hasAttribute('min')
         ? this.getAttribute('min')
         : meta.min
-        ? meta.min
-        : this._parentEl.getZoomBounds().minZoom);
+          ? meta.min
+          : this._parentEl.getZoomBounds().minZoom);
     } else {
       // for "static" features
       // minZoom = min attribute || map-meta zoom || projection minZoom
       return +(this.hasAttribute('min')
         ? this.getAttribute('min')
         : meta.min
-        ? meta.min
-        : projectionMinZoom);
+          ? meta.min
+          : projectionMinZoom);
     }
   }
 
@@ -103,16 +103,16 @@ export class HTMLFeatureElement extends HTMLElement {
       return +(this.hasAttribute('max')
         ? this.getAttribute('max')
         : meta.max
-        ? meta.max
-        : this._parentEl.getZoomBounds().maxZoom);
+          ? meta.max
+          : this._parentEl.getZoomBounds().maxZoom);
     } else {
       // for "static" features
       // maxZoom = max attribute || map-meta zoom max || projection maxZoom
       return +(this.hasAttribute('max')
         ? this.getAttribute('max')
         : meta.max
-        ? meta.max
-        : projectionMaxZoom);
+          ? meta.max
+          : projectionMaxZoom);
     }
   }
 
