@@ -168,10 +168,7 @@ module.exports = function(grunt) {
       }
     },
     prettier: {
-      options: {
-        // https://prettier.io/docs/en/options.html
-        progress: true
-      },
+      // options come from .prettierrc: https://prettier.io/docs/en/options.html
       files: {
         src: [
           "src/**/*.js"
@@ -185,7 +182,30 @@ module.exports = function(grunt) {
   grunt.loadNpmTasks('grunt-contrib-copy');
   grunt.loadNpmTasks('grunt-contrib-cssmin');
   grunt.loadNpmTasks('grunt-contrib-clean');
-  grunt.loadNpmTasks('grunt-prettier');
+
+  // grunt-prettier is no longer maintained and is stuck on Prettier 2
+  grunt.registerMultiTask('prettier', 'Format files in place with Prettier', async function() {
+    const done = this.async();
+    try {
+      const prettier = require('prettier');
+      let changed = 0;
+      for (const file of this.filesSrc) {
+        const options = await prettier.resolveConfig(file);
+        const source = grunt.file.read(file);
+        const formatted = await prettier.format(source, { ...options, filepath: file });
+        if (formatted !== source) {
+          grunt.file.write(file, formatted);
+          grunt.log.writeln(`Formatted ${file}`);
+          changed++;
+        }
+      }
+      grunt.log.ok(`${this.filesSrc.length} files checked, ${changed} formatted.`);
+      done();
+    } catch (error) {
+      grunt.log.error(error.message);
+      done(false);
+    }
+  });
 
   // "grunt-rollup" plugin seems no longer maintained
   grunt.registerTask('customRollup', 'A custom Rollup build task', async function() {

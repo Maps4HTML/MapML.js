@@ -9,8 +9,8 @@ export var LayerControl = Control.Layers.extend({
       return layerA.options.zIndex < layerB.options.zIndex
         ? -1
         : layerA.options.zIndex > layerB.options.zIndex
-        ? 1
-        : 0;
+          ? 1
+          : 0;
     }
   },
   initialize: function (overlays, options) {

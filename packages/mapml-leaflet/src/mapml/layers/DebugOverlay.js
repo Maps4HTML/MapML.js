@@ -260,13 +260,13 @@ export var DebugVectors = LayerGroup.extend({
                   .getLayerEl()
                   .getAttribute('data-testid')
               : layers[i].layerBounds &&
-                layers[i].options?._leafletLayer?._layerEl?.hasAttribute(
-                  'data-testid'
-                )
-              ? layers[i].options._leafletLayer._layerEl.getAttribute(
-                  'data-testid'
-                )
-              : '';
+                  layers[i].options?._leafletLayer?._layerEl?.hasAttribute(
+                    'data-testid'
+                  )
+                ? layers[i].options._leafletLayer._layerEl.getAttribute(
+                    'data-testid'
+                  )
+                : '';
           let boundsRect = projectedExtent(boundsArray, {
             className: this.options.className.concat(' ', boundsTestTag),
             color: colors[j % colors.length],

@@ -15,7 +15,7 @@ import { geometry } from '../features/geometry.js';
 export function queryResultContent(feature) {
   let properties = feature.querySelector('map-properties');
   let template = properties?.querySelector('template');
-  return template ? template.innerHTML : properties?.innerHTML ?? '';
+  return template ? template.innerHTML : (properties?.innerHTML ?? '');
 }
 
 /**

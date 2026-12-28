@@ -576,8 +576,8 @@ export class HTMLLinkElement extends HTMLElement {
       let s =
         'map-link[rel="stylesheet"][type="application/pmtiles+stylesheet"]:not([disabled])';
       let pmtilesStylesheetLink = this.getLayerEl().src
-        ? this.closest('map-extent')?.querySelector(s) ??
-          this.getRootNode().querySelector(':host > ' + s)
+        ? (this.closest('map-extent')?.querySelector(s) ??
+          this.getRootNode().querySelector(':host > ' + s))
         : Util.getClosest(
             this,
             'map-extent:has(' +
@@ -989,13 +989,14 @@ export class HTMLLinkElement extends HTMLElement {
       this.getRootNode() instanceof ShadowRoot
         ? this.getRootNode().querySelector('map-base').getAttribute('href')
         : /* local content? */ !(this.getRootNode() instanceof ShadowRoot)
-        ? /* use the baseURI algorithm which takes into account any <base> */
-          this.getRootNode().querySelector('map-base')?.getAttribute('href') ||
-          this.baseURI
-        : /* else use the resolved <map-layer src="..."> value */ new URL(
-            layer.src,
-            layer.baseURI
-          ).href;
+          ? /* use the baseURI algorithm which takes into account any <base> */
+            this.getRootNode()
+              .querySelector('map-base')
+              ?.getAttribute('href') || this.baseURI
+          : /* else use the resolved <map-layer src="..."> value */ new URL(
+              layer.src,
+              layer.baseURI
+            ).href;
 
     // when remote content, use layer.src as base else use baseURI of map-link
     let baseURL =
