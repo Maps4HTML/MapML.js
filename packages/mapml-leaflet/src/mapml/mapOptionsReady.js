@@ -27,4 +27,5 @@ function whenMapOptions() {
 }
 
 const waiting = whenMapOptions();
-if (waiting) await waiting;
+// top-level await is not supported by JSHint
+if (waiting) await waiting; // jshint ignore:line
