@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Inline layer in a custom projection defined on load</title>
+  <script type="module" src="mapml.js"></script>
+  <!-- As GeoServer's MapML preview: the custom projection is defined once
+       the page has loaded, well after the inline layer has connected (the
+       delay stands in for a page whose resources take a while to load). -->
+  <script type="module">
+    addEventListener('load', () => setTimeout(() => {
+      const map = document.querySelector('mapml-viewer');
+      map.projection = map.defineCustomProjection(`{
+        "projection": "My_BNG",
+        "proj4string" : "+proj=tmerc +lat_0=49 +lon_0=-2 +k=0.999601 +x_0=400000 +y_0=-100000 +ellps=airy +towgs84=446.448,-125.157,542.060,0.1502,0.2470,0.8421,-20.4894 +datum=OSGB36 +units=m +no_defs",
+        "origin" : [-238375,1376256],
+        "resolutions" : [896,448,224,112,56,28,14,7,3.5,1.75,0.875,0.4375,0.21875,0.109375],
+        "bounds" : [[-238375,0],[900000,1376256]],
+        "tilesize" : 256
+      }`);
+    }, 500));
+  </script>
+</head>
+
+<body>
+  <mapml-viewer width="500" height="500" zoom="0" lat="51.437097" lon="0" controls="" projection="My_BNG">
+    <!-- The extent's units are the projection's name in upper case, as
+         GeoServer writes them; the OSMTILE alternate must not be followed. -->
+    <map-layer label="Inline layer in My_BNG" checked="">
+      <map-link rel="alternate" projection="OSMTILE" href="osmtile-alternate.mapml"></map-link>
+      <map-extent units="MY_BNG" hidden="" checked="">
+        <map-input name="z" type="zoom" min="0" max="9" value="0"></map-input>
+        <map-input name="y" type="location" units="tilematrix" axis="row" min="0" max="6"></map-input>
+        <map-input name="x" type="location" units="tilematrix" axis="column" min="0" max="4.962921142578125"></map-input>
+        <map-link rel="tile" tref="tiles/bng/{z}/c{x}_r{y}.png"></map-link>
+      </map-extent>
+    </map-layer>
+  </mapml-viewer>
+</body>
+
+</html>
