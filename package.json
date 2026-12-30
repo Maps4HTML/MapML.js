@@ -1,6 +1,6 @@
 {
   "name": "@maps4html/mapml",
-  "version": "0.18.1",
+  "version": "1.0.0",
   "description": "Custom <mapml-viewer> element suite",
   "keywords": [
     "mapml-viewer",
