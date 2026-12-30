@@ -11,7 +11,7 @@ import {
   type PcrsBounds
 } from '../core/crs';
 import { resolvedOuterHTML } from '../core/outerHTML';
-import { isMapmlProjection } from '../core/projection';
+import { isMapmlProjection, whenProjectionDefined } from '../core/projection';
 import {
   isLayerLanguageExcluded,
   languageOf,
@@ -366,6 +366,13 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
    * some) stop re-arming it. Reset on disconnect.
    */
   #negotiationDone = false;
+
+  /**
+   * Bumped by each inline negotiation pass and on disconnect, so a pass
+   * still waiting for its viewer's projection to be defined can tell
+   * whether it is still current.
+   */
+  #negotiationToken = 0;
 
   /**
    * Attach the shadow root lazily on the first `src` load rather
@@ -1689,6 +1696,7 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
       this.#negotiationTimer = null;
     }
     this.#negotiationDone = false;
+    this.#negotiationToken++;
     // Clear the shadow root so a subsequent reconnect starts from
     // a clean slate. Matches MapML.js's `_onRemove` at
     // `src/layer.js:225` which likewise clears the shadowRoot.
@@ -2716,7 +2724,22 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
       // judge: stay un-run and let the next child re-arm the pass.
       if (this.#getContentProjection() === null) return;
       this.#negotiationDone = true;
-      this.#selectAlternate(null);
+      // A custom projection is often defined by a script that runs
+      // after the page has loaded; until then the viewer reports
+      // OSMTILE, so judge the content against the projection it names
+      // once that is defined, as the viewer waits for it before it
+      // draws. A disconnect in the meantime (which re-arms the pass)
+      // drops this one.
+      const token = ++this.#negotiationToken;
+      const projection = this.viewer?.getAttribute('projection');
+      const defined = projection
+        ? whenProjectionDefined(projection).catch(() => undefined)
+        : Promise.resolve();
+      void defined.then(() => {
+        if (token !== this.#negotiationToken) return;
+        if (!this.isConnected || this.hasAttribute('src')) return;
+        this.#selectAlternate(null);
+      });
     }, 0);
   }
 
@@ -2758,7 +2781,7 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
     const mapProj = this.viewer?.projection;
     const layerProj = this.#getContentProjection();
     if (!mapProj) return false;
-    if (!layerProj || layerProj === mapProj) {
+    if (!layerProj || sameProjection(layerProj, mapProj)) {
       return this.#selectAlternateLanguage(currentSrc, mapProj);
     }
     // Look for a matching alternate directly under the content root
@@ -2766,7 +2789,7 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
     // `<map-layer>`'s own children when it is authored inline. Of
     // several, the one in the language that best suits the viewer's.
     const alternates = this.#alternateLinks().filter(
-      (link) => link.getAttribute('projection') === mapProj
+      (link) => sameProjection(link.getAttribute('projection'), mapProj)
     );
     const lang = selectHreflang(
       alternates.map((link) => link.getAttribute('hreflang')),
@@ -2877,7 +2900,7 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
       (link) =>
         link.hasAttribute('hreflang') &&
         (!link.hasAttribute('projection') ||
-          link.getAttribute('projection') === mapProj)
+          sameProjection(link.getAttribute('projection'), mapProj))
     );
     const self = alternates.find((link) => url(link) === contentUrl);
     const contentLang = self
@@ -2914,6 +2937,16 @@ export class MapLayer extends HTMLElement implements MapTileRunOwner {
     this.setAttribute('src', url(selected));
     return true;
   }
+}
+
+/**
+ * Whether two projection names name the same projection. Names are
+ * case-insensitive, as in the projection registry (a custom projection
+ * is defined under its name as given and in upper case), so a server may
+ * write `<map-extent units="MY_TCRS">` for a viewer in `My_TCRS`.
+ */
+function sameProjection(a: string | null, b: string): boolean {
+  return a !== null && a.toUpperCase() === b.toUpperCase();
 }
 
 /**

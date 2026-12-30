@@ -93,6 +93,29 @@ test.describe(
       ).toBeGreaterThan(0);
     });
 
+    test('an inline layer waits for a custom projection defined on load', async ({
+      page
+    }) => {
+      // GeoServer's MapML preview defines its custom projection once the
+      // page has loaded, writes the extent's units in upper case, and
+      // offers alternates in the built-in projections.
+      const requests = trackRequests(page);
+      await page.goto('CustomProjectionInlineAlternate.html', {
+        waitUntil: 'networkidle'
+      });
+      await page.waitForLoadState('load');
+      const viewer = page.locator(VIEWER);
+      await viewer.evaluate((map) => map.whenLayersReady());
+      // MapML.js gives the projection's name in upper case.
+      expect((await viewer.getAttribute('projection')).toUpperCase()).toBe(
+        'MY_BNG'
+      );
+      expect(
+        await layer(page, 'Inline layer in My_BNG').getAttribute('src')
+      ).toBeNull();
+      expect(requests.count(/osmtile-alternate\.mapml$/)).toBe(0);
+    });
+
     test('the map-feature draws where it is in the custom projection', async ({
       page
     }) => {
