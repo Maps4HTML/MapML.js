@@ -8,11 +8,18 @@
 //   dist/mapml-maplibre/      MapML-MapLibre
 //   dist/mapml-loader.js      loads the one a page's data-impl names
 //
-// Each implementation's folder is its package's whole dist/, so every one
-// has a mapml.js at its root, and its LICENSE.md.
+// Each implementation's folder is its package's dist/ (less TypeScript
+// declarations), so every one has a mapml.js at its root, and its LICENSE.md.
 //
 // Usage: node scripts/dist.mjs [leaflet|openlayers|maplibre ...]  (default: all)
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  statSync
+} from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -41,7 +48,7 @@ export function assemble(key) {
   mkdirSync(DIST, { recursive: true });
   const to = join(DIST, dir);
   rmSync(to, { recursive: true, force: true });
-  cpSync(from, to, { recursive: true });
+  copyRelease(from, to);
   // The licenses of the packages its bundle includes go with it (the root
   // LICENSE.md has MapML.js's).
   const license = join(ROOT, pkg, 'LICENSE.md');
@@ -55,9 +62,30 @@ export function assemble(key) {
       if (!keep.has(name))
         rmSync(join(DIST, name), { recursive: true, force: true });
     }
-    cpSync(from, DIST, { recursive: true });
+    copyRelease(from, DIST);
   }
   cpSync(join(ROOT, 'scripts', LOADER), join(DIST, LOADER));
+}
+
+// TypeScript declarations (MapML-MapLibre's tsc output) serve its package's
+// own "types" entry; nothing in the release can resolve them, so they stay out.
+function declaration(name) {
+  return name.endsWith('.d.ts') || name.endsWith('.d.ts.map');
+}
+
+// Copy a build's dist/ without its declarations, or the folders that leaves
+// empty.
+function copyRelease(from, to) {
+  for (const name of readdirSync(from)) {
+    const src = join(from, name);
+    const dest = join(to, name);
+    if (statSync(src).isDirectory()) {
+      copyRelease(src, dest);
+    } else if (!declaration(name)) {
+      mkdirSync(to, { recursive: true });
+      cpSync(src, dest);
+    }
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
